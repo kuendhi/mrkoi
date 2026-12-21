@@ -104,13 +104,6 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
 
           <div className="mrkoi-banner-rule" aria-hidden="true" />
 
-          {(hero.koiLabel || hero.koiSizeLabel) && (
-            <div className="mrkoi-banner-pill">
-              <span>{hero.koiLabel}</span>
-              {hero.koiSizeLabel && <span className="pill-size">{hero.koiSizeLabel}</span>}
-            </div>
-          )}
-
           {hero.originLine && (
             <p className="mrkoi-banner-breeder">{translatePhrase(hero.originLine, lang)}</p>
           )}
