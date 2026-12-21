@@ -1,0 +1,26 @@
+{
+  "name": "MR KOI Blitar",
+  "short_name": "MR KOI",
+  "description": "Katalog koi premium dari breeder Blitar, Jawa Timur, Indonesia.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0a0a",
+  "theme_color": "#d90429",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/brand/logo-mrkoi-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/brand/logo-mrkoi.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

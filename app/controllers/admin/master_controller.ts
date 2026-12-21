@@ -1,0 +1,205 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import Variety from '#models/variety'
+import Champion from '#models/champion'
+import Banner from '#models/banner'
+import Inquiry from '#models/inquiry'
+import Setting from '#models/setting'
+import AdminService from '#services/admin_service'
+import MediaService from '#services/media_service'
+import AuditService from '#services/audit_service'
+import {
+  adminBannerValidator,
+  adminChampionValidator,
+  adminSettingsValidator,
+  adminVarietyValidator,
+} from '#validators/admin'
+import { DateTime } from 'luxon'
+
+export default class MasterController {
+  async varieties({ inertia }: HttpContext) {
+    const service = new AdminService()
+    const varieties = await service.listVarieties()
+    return inertia.render('admin/varieties', { varieties })
+  }
+
+  async storeVariety({ request, response, session }: HttpContext) {
+    const payload = await request.validateUsing(adminVarietyValidator)
+    const slug = payload.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+
+    await Variety.create({
+      name: payload.name,
+      slug,
+      showInFilter: payload.showInFilter ?? true,
+      sortOrder: payload.sortOrder ?? 0,
+      isActive: payload.isActive ?? true,
+    })
+
+    session.flash('success', `Varietas ${payload.name} berhasil ditambahkan.`)
+    return response.redirect().back()
+  }
+
+  async toggleVariety({ params, response, session }: HttpContext) {
+    const variety = await Variety.findOrFail(params.id)
+    variety.isActive = !variety.isActive
+    await variety.save()
+
+    session.flash('success', `Varietas ${variety.name} diperbarui.`)
+    return response.redirect().back()
+  }
+
+  async champions({ inertia }: HttpContext) {
+    const service = new AdminService()
+    const data = await service.listChampions()
+    return inertia.render('admin/champions', data)
+  }
+
+  async storeChampion({ request, response, session }: HttpContext) {
+    const payload = await request.validateUsing(adminChampionValidator)
+    await Champion.create({
+      koiId: payload.koiId ?? null,
+      title: payload.title,
+      eventName: payload.eventName,
+      year: payload.year,
+      location: payload.location,
+      description: payload.description || null,
+      sortOrder: 0,
+    })
+
+    session.flash('success', 'Data champion berhasil ditambahkan.')
+    return response.redirect().back()
+  }
+
+  async destroyChampion({ params, response, session }: HttpContext) {
+    const champion = await Champion.findOrFail(params.id)
+    champion.deletedAt = DateTime.utc()
+    await champion.save()
+
+    session.flash('success', 'Data champion dihapus.')
+    return response.redirect().back()
+  }
+
+  async banners({ inertia }: HttpContext) {
+    const service = new AdminService()
+    const banner = await service.getHeroBanner()
+    return inertia.render('admin/banners', { banner })
+  }
+
+  async updateBanner({ request, response, session }: HttpContext) {
+    const payload = await request.validateUsing(adminBannerValidator)
+    let banner = await Banner.query().where('placement', 'hero').first()
+    if (!banner) {
+      banner = new Banner()
+      banner.placement = 'hero'
+      banner.sortOrder = 1
+    }
+
+    const imageFile = request.file('image', {
+      size: '8mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    if (imageFile && imageFile.isValid) {
+      const mediaService = new MediaService()
+      const saved = await mediaService.saveWebpImage(imageFile, 'banners')
+      if (banner.imagePath) {
+        await mediaService.deletePublicFile(banner.imagePath)
+      }
+      banner.imagePath = saved.filePath
+    }
+
+    banner.merge({
+      eyebrow: payload.eyebrow || null,
+      title: payload.title,
+      subtitle: payload.subtitle || null,
+      eventName: payload.eventName || null,
+      eventLocation: payload.eventLocation || null,
+      koiLabel: payload.koiLabel || null,
+      koiSizeLabel: payload.koiSizeLabel || null,
+      originLine: payload.originLine || null,
+      ctaLabel: payload.ctaLabel || null,
+      ctaUrl: payload.ctaUrl || '/available-koi',
+      isActive: payload.isActive ?? true,
+    })
+    await banner.save()
+
+    session.flash('success', 'Banner hero berhasil diperbarui.')
+    return response.redirect().back()
+  }
+
+  async inquiries({ request, inertia }: HttpContext) {
+    const status = String(request.input('status', ''))
+    const service = new AdminService()
+    const inquiries = await service.listInquiries(status)
+    return inertia.render('admin/inquiries', { inquiries, activeStatus: status })
+  }
+
+  async updateInquiryStatus({ params, request, response, auth, session }: HttpContext) {
+    const status = String(request.input('status', ''))
+    if (!['new', 'followed_up', 'closed'].includes(status)) {
+      session.flash('error', 'Status inquiry tidak valid.')
+      return response.redirect().back()
+    }
+
+    const inquiry = await Inquiry.findOrFail(params.id)
+    const prev = inquiry.status
+    inquiry.status = status
+    await inquiry.save()
+
+    const audit = new AuditService()
+    await audit.log({
+      adminId: auth.user?.id ?? null,
+      action: 'inquiry.status_changed',
+      entity: 'inquiry',
+      entityId: inquiry.id,
+      changes: { from: prev, to: status },
+      ip: request.ip(),
+    })
+
+    session.flash('success', `Status inquiry ${inquiry.code} diubah.`)
+    return response.redirect().back()
+  }
+
+  async settings({ bouncer, inertia }: HttpContext) {
+    await bouncer.with('AdminPolicy').authorize('manageSettings')
+    const service = new AdminService()
+    const settings = await service.getSettingsMap()
+    return inertia.render('admin/settings', { settings })
+  }
+
+  async updateSettings({ bouncer, request, response, auth, session }: HttpContext) {
+    await bouncer.with('AdminPolicy').authorize('manageSettings')
+    const payload = await request.validateUsing(adminSettingsValidator)
+
+    const pairs = [
+      { key: 'whatsapp_number', group: 'contact', value: payload.whatsappNumber },
+      { key: 'site_title', group: 'seo', value: payload.siteTitle },
+      { key: 'seo_description', group: 'seo', value: payload.seoDescription },
+      { key: 'whatsapp_template', group: 'contact', value: payload.whatsappTemplate },
+    ]
+
+    for (const p of pairs) {
+      await Setting.updateOrCreate({ key: p.key }, p)
+    }
+
+    const audit = new AuditService()
+    await audit.log({
+      adminId: auth.user?.id ?? null,
+      action: 'settings.updated',
+      entity: 'settings',
+      changes: { whatsappNumber: payload.whatsappNumber, siteTitle: payload.siteTitle },
+      ip: request.ip(),
+    })
+
+    session.flash('success', 'Pengaturan situs berhasil disimpan.')
+    return response.redirect().back()
+  }
+
+  async activityLogs({ bouncer, inertia }: HttpContext) {
+    await bouncer.with('AdminPolicy').authorize('manageUsers')
+    const service = new AdminService()
+    const logs = await service.listActivityLogs()
+    return inertia.render('admin/activity_logs', { logs })
+  }
+}

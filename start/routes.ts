@@ -1,0 +1,125 @@
+/*
+|--------------------------------------------------------------------------
+| Routes file
+|--------------------------------------------------------------------------
+|
+| The routes file is used for defining the HTTP routes.
+|
+*/
+
+import { middleware } from '#start/kernel'
+import { controllers } from '#generated/controllers'
+import { inquiryThrottle, loginThrottle } from '#start/limiter'
+import router from '@adonisjs/core/services/router'
+
+const HomeController = () => import('#controllers/home_controller')
+const HealthController = () => import('#controllers/health_controller')
+const KoiController = () => import('#controllers/koi_controller')
+const ChampionsController = () => import('#controllers/champions_controller')
+const PagesController = () => import('#controllers/pages_controller')
+const InquiryController = () => import('#controllers/inquiry_controller')
+const SearchController = () => import('#controllers/search_controller')
+
+router.get('/', [HomeController, 'index']).as('home')
+router.get('/available-koi', [KoiController, 'index']).as('koi.index')
+router.get('/koi/:slug', [KoiController, 'show']).as('koi.show')
+router.get('/champions', [ChampionsController, 'index']).as('champions.index')
+router.get('/about', [PagesController, 'about']).as('pages.about')
+router.get('/contact', [PagesController, 'contact']).as('pages.contact')
+router.get('/inquiry', [InquiryController, 'index']).as('inquiry.index')
+router.post('/inquiry/verify', [InquiryController, 'verify']).as('inquiry.verify')
+router.post('/inquiries', [InquiryController, 'store']).use(inquiryThrottle).as('inquiries.store')
+router.get('/search', [SearchController, 'index']).as('search.index')
+router.get('/sitemap.xml', [PagesController, 'sitemap']).as('sitemap')
+router.get('/robots.txt', [PagesController, 'robots']).as('robots')
+router.get('/health', [HealthController, 'index']).as('health')
+
+router
+  .group(() => {
+    router.get('/admin/login', [controllers.Session, 'create']).as('session.create')
+    router
+      .post('/admin/login', [controllers.Session, 'store'])
+      .use(loginThrottle)
+      .as('session.store')
+  })
+  .use(middleware.guest())
+
+const AdminDashboardController = () => import('#controllers/admin/dashboard_controller')
+const AdminKoiController = () => import('#controllers/admin/koi_controller')
+const AdminMasterController = () => import('#controllers/admin/master_controller')
+const AdminTransactionsController = () => import('#controllers/admin/transactions_controller')
+
+router
+  .group(() => {
+    router.get('/admin', [AdminDashboardController, 'index']).as('dashboard')
+    router.post('/admin/logout', [controllers.Session, 'destroy']).as('session.destroy')
+
+    router.get('/admin/koi', [AdminKoiController, 'index']).as('admin.koi.index')
+    router.get('/admin/koi/create', [AdminKoiController, 'create']).as('admin.koi.create')
+    router.post('/admin/koi', [AdminKoiController, 'store']).as('admin.koi.store')
+    router.get('/admin/koi/:id/edit', [AdminKoiController, 'edit']).as('admin.koi.edit')
+    router.post('/admin/koi/:id', [AdminKoiController, 'update']).as('admin.koi.update')
+    router.post('/admin/koi/:id/status', [AdminKoiController, 'quickStatus']).as('admin.koi.status')
+    router
+      .post('/admin/koi/:id/featured', [AdminKoiController, 'toggleFeatured'])
+      .as('admin.koi.featured')
+    router
+      .post('/admin/koi/:id/duplicate', [AdminKoiController, 'duplicate'])
+      .as('admin.koi.duplicate')
+    router.delete('/admin/koi/:id', [AdminKoiController, 'destroy']).as('admin.koi.destroy')
+    router
+      .post('/admin/koi/:id/media', [AdminKoiController, 'uploadMedia'])
+      .as('admin.koi.media.store')
+    router
+      .post('/admin/koi/:id/media/:mediaId/primary', [AdminKoiController, 'setPrimaryMedia'])
+      .as('admin.koi.media.primary')
+    router
+      .delete('/admin/koi/:id/media/:mediaId', [AdminKoiController, 'deleteMedia'])
+      .as('admin.koi.media.destroy')
+
+    router.get('/admin/varieties', [AdminMasterController, 'varieties']).as('admin.varieties')
+    router
+      .post('/admin/varieties', [AdminMasterController, 'storeVariety'])
+      .as('admin.varieties.store')
+    router
+      .post('/admin/varieties/:id/toggle', [AdminMasterController, 'toggleVariety'])
+      .as('admin.varieties.toggle')
+
+    router.get('/admin/champions', [AdminMasterController, 'champions']).as('admin.champions')
+    router
+      .post('/admin/champions', [AdminMasterController, 'storeChampion'])
+      .as('admin.champions.store')
+    router
+      .delete('/admin/champions/:id', [AdminMasterController, 'destroyChampion'])
+      .as('admin.champions.destroy')
+
+    router.get('/admin/banners', [AdminMasterController, 'banners']).as('admin.banners')
+    router
+      .post('/admin/banners', [AdminMasterController, 'updateBanner'])
+      .as('admin.banners.update')
+
+    router.get('/admin/inquiries', [AdminMasterController, 'inquiries']).as('admin.inquiries')
+    router
+      .post('/admin/inquiries/:id/status', [AdminMasterController, 'updateInquiryStatus'])
+      .as('admin.inquiries.status')
+
+    router
+      .get('/admin/transactions', [AdminTransactionsController, 'index'])
+      .as('admin.transactions')
+    router
+      .post('/admin/transactions', [AdminTransactionsController, 'store'])
+      .as('admin.transactions.store')
+    router
+      .post('/admin/transactions/:id/payment', [AdminTransactionsController, 'updatePayment'])
+      .as('admin.transactions.payment')
+
+    router.get('/admin/settings', [AdminMasterController, 'settings']).as('admin.settings')
+    router
+      .post('/admin/settings', [AdminMasterController, 'updateSettings'])
+      .as('admin.settings.update')
+
+    router
+      .get('/admin/activity-logs', [AdminMasterController, 'activityLogs'])
+      .as('admin.activity_logs')
+  })
+  .use(middleware.auth())
