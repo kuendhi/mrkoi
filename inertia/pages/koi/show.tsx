@@ -127,11 +127,6 @@ export default function KoiShow({ koi, related }: ShowProps) {
                 marginBottom: 12,
               }}
             >
-              {(Boolean(koi.isChampion) || Boolean(koi.championBadge)) && (
-                <span className="mrkoi-badge-champ">
-                  {(koi.championBadge || 'JUARA').toUpperCase()}
-                </span>
-              )}
               {koi.status === 'sold' && <span className="mrkoi-sold-ribbon">SOLD</span>}
               {activeEntry?.kind === 'video' ? (
                 playingInline ? (
@@ -233,6 +228,12 @@ export default function KoiShow({ koi, related }: ShowProps) {
                 <span style={{ color: 'rgba(255,255,255,0.7)' }}>[Contoh Foto {koi.code}]</span>
               )}
             </div>
+
+            {(Boolean(koi.isChampion) || Boolean(koi.championBadge)) && (
+              <div className="mrkoi-gold-ribbon" style={{ marginTop: 0, marginBottom: 12 }}>
+                <span>{(koi.championBadge || 'JUARA').toUpperCase()}</span>
+              </div>
+            )}
 
             {galleryItems.length > 1 && (
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

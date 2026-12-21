@@ -34,11 +34,6 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
     <>
       <article className="mrkoi-card">
         <Link href={`/koi/${item.slug}`} className="mrkoi-card-media">
-          {(Boolean(item.isChampion) || Boolean(item.championBadge)) && (
-            <span className="mrkoi-badge-champ">
-              {(item.championBadge || 'JUARA').toUpperCase()}
-            </span>
-          )}
           {item.status === 'sold' && <span className="mrkoi-sold-ribbon">SOLD</span>}
           {Boolean(item.hasVideo) && (
             <span
@@ -76,6 +71,12 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
             </span>
           )}
         </Link>
+
+        {(Boolean(item.isChampion) || Boolean(item.championBadge)) && (
+          <div className="mrkoi-gold-ribbon">
+            <span>{(item.championBadge || 'JUARA').toUpperCase()}</span>
+          </div>
+        )}
 
         <div
           style={{

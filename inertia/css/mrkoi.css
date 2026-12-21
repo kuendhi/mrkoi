@@ -394,6 +394,50 @@
   border-radius: 6px;
 }
 
+.mrkoi-gold-ribbon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: -4px 0 10px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  background: linear-gradient(
+    110deg,
+    #8f6b29 0%,
+    #d4af37 18%,
+    #f9e596 36%,
+    #d4af37 52%,
+    #f5dc82 72%,
+    #9f782b 100%
+  );
+  border: 1px solid rgba(255, 241, 179, 0.72);
+  box-shadow:
+    0 4px 14px rgba(180, 134, 34, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(92, 62, 12, 0.45);
+  color: #1f1402;
+  font-family: var(--mrkoi-display);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.55);
+}
+
+.mrkoi-gold-ribbon::before,
+.mrkoi-gold-ribbon::after {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(31, 20, 2, 0.55), transparent);
+  flex-shrink: 0;
+}
+
 .mrkoi-sold-ribbon {
   position: absolute;
   top: 18px;
