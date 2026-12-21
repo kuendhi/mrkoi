@@ -26,6 +26,19 @@ jobs:
         run: npm run lint
 
       - name: Generate AdonisJS codegen & Tuyau registry
+        env:
+          NODE_ENV: production
+          PORT: 3333
+          HOST: 0.0.0.0
+          LOG_LEVEL: info
+          APP_KEY: ci-dummy-app-key-for-codegen-only-32chars
+          APP_URL: http://localhost:3333
+          SESSION_DRIVER: cookie
+          LIMITER_STORE: database
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_DATABASE: mrkoi
         run: node ace codegen
 
       - name: Typecheck
