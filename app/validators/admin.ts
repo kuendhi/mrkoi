@@ -52,6 +52,7 @@ export const adminBannerValidator = vine.compile(
     koiLabel: vine.string().trim().maxLength(150).optional(),
     koiSizeLabel: vine.string().trim().maxLength(40).optional(),
     originLine: vine.string().trim().maxLength(190).optional(),
+    ownerName: vine.string().trim().maxLength(150).optional(),
     ctaLabel: vine.string().trim().maxLength(80).optional(),
     ctaUrl: vine.string().trim().maxLength(255).optional(),
     isActive: vine.boolean().optional(),

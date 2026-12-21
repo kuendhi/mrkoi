@@ -21,6 +21,7 @@ type HeroBanner = {
   koiLabel: string | null
   koiSizeLabel: string | null
   originLine: string | null
+  ownerName?: string | null
   imagePath: string | null
   ctaLabel: string | null
   ctaUrl: string | null

@@ -9,6 +9,7 @@ export type HeroBannerProps = {
   koiLabel: string | null
   koiSizeLabel: string | null
   originLine: string | null
+  ownerName?: string | null
   imagePath: string | null
   ctaLabel: string | null
   ctaUrl: string | null
@@ -151,6 +152,11 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               </div>
             )}
             <div className="mrkoi-banner-caption-breeder">BREEDER BY MR KOI BLITAR</div>
+            {hero.ownerName && (
+              <div className="mrkoi-banner-caption-owner">
+                {/^owner\b/i.test(hero.ownerName) ? hero.ownerName : `Owner: ${hero.ownerName}`}
+              </div>
+            )}
           </div>
         </div>
       </div>

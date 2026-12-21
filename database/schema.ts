@@ -31,7 +31,7 @@ export class ActivityLogSchema extends BaseModel {
 }
 
 export class BannerSchema extends BaseModel {
-  static $columns = ['createdAt', 'ctaLabel', 'ctaUrl', 'eventLocation', 'eventName', 'eyebrow', 'id', 'imagePath', 'isActive', 'koiLabel', 'koiSizeLabel', 'originLine', 'placement', 'sortOrder', 'subtitle', 'title', 'updatedAt'] as const
+  static $columns = ['createdAt', 'ctaLabel', 'ctaUrl', 'eventLocation', 'eventName', 'eyebrow', 'id', 'imagePath', 'isActive', 'koiLabel', 'koiSizeLabel', 'originLine', 'ownerName', 'placement', 'sortOrder', 'subtitle', 'title', 'updatedAt'] as const
   $columns = BannerSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -57,6 +57,8 @@ export class BannerSchema extends BaseModel {
   declare koiSizeLabel: string | null
   @column()
   declare originLine: string | null
+  @column()
+  declare ownerName: string | null
   @column()
   declare placement: string
   @column()

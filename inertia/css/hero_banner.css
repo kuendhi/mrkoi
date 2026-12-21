@@ -421,6 +421,16 @@
   text-transform: uppercase;
 }
 
+.mrkoi-banner-caption-owner {
+  margin-top: 3px;
+  color: #f4e6c2;
+  font-size: clamp(10px, 1.5vw, 14px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
 .mrkoi-banner-features-wrap {
   position: relative;
   z-index: 4;
@@ -568,6 +578,10 @@
   .mrkoi-banner-caption-breeder {
     font-size: 8px;
     letter-spacing: 0.1em;
+  }
+  .mrkoi-banner-caption-owner {
+    font-size: 8px;
+    letter-spacing: 0.08em;
   }
   .mrkoi-banner-features {
     max-width: none;

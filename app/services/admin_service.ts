@@ -236,6 +236,7 @@ export default class AdminService {
           koiLabel: banner.koiLabel ?? '',
           koiSizeLabel: banner.koiSizeLabel ?? '',
           originLine: banner.originLine ?? '',
+          ownerName: banner.ownerName ?? '',
           imagePath: banner.imagePath ?? null,
           ctaLabel: banner.ctaLabel ?? '',
           ctaUrl: banner.ctaUrl ?? '/available-koi',

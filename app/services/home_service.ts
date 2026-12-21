@@ -105,6 +105,7 @@ export default class HomeService {
           koiLabel: heroRecord.koiLabel,
           koiSizeLabel: heroRecord.koiSizeLabel,
           originLine: heroRecord.originLine,
+          ownerName: heroRecord.ownerName ?? null,
           imagePath: heroRecord.imagePath,
           ctaLabel: heroRecord.ctaLabel,
           ctaUrl: heroRecord.ctaUrl,

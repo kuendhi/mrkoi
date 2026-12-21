@@ -1,3 +1,4 @@
+import db from '@adonisjs/lucid/services/db'
 import type { HttpContext } from '@adonisjs/core/http'
 import Variety from '#models/variety'
 import Champion from '#models/champion'
@@ -90,6 +91,13 @@ export default class MasterController {
 
   async updateBanner({ request, response, session }: HttpContext) {
     const payload = await request.validateUsing(adminBannerValidator)
+    const hasOwnerCol = await db.connection().schema.hasColumn('banners', 'owner_name')
+    if (!hasOwnerCol) {
+      await db.connection().schema.alterTable('banners', (table) => {
+        table.string('owner_name', 150).nullable().after('origin_line')
+      })
+    }
+
     let banner = await Banner.query().where('placement', 'hero').first()
     if (!banner) {
       banner = new Banner()
@@ -119,6 +127,7 @@ export default class MasterController {
       koiLabel: payload.koiLabel || null,
       koiSizeLabel: payload.koiSizeLabel || null,
       originLine: payload.originLine || null,
+      ownerName: payload.ownerName || null,
       ctaLabel: payload.ctaLabel || null,
       ctaUrl: payload.ctaUrl || '/available-koi',
       isActive: payload.isActive ?? true,

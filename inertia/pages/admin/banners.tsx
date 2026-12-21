@@ -22,6 +22,7 @@ type BannerData = {
   koiLabel: string
   koiSizeLabel: string
   originLine: string
+  ownerName: string
   imagePath: string | null
   ctaLabel: string
   ctaUrl: string
@@ -60,6 +61,7 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
     koiLabel: banner?.koiLabel ?? 'Taisho Sansoku',
     koiSizeLabel: banner?.koiSizeLabel ?? '35cm',
     originLine: banner?.originLine ?? 'Breeder dari Blitar, Jawa Timur, Indonesia',
+    ownerName: banner?.ownerName ?? '',
     ctaLabel: banner?.ctaLabel ?? 'Lihat Koi Tersedia',
     ctaUrl: banner?.ctaUrl ?? '/available-koi',
     isActive: banner?.isActive ?? true,
@@ -287,6 +289,18 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
             type="text"
             value={form.data.originLine}
             onChange={(e) => form.setData('originLine', e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>
+            Owner
+          </label>
+          <input
+            type="text"
+            placeholder="Contoh: Mr. Koi Blitar / Bapak Andi"
+            value={form.data.ownerName}
+            onChange={(e) => form.setData('ownerName', e.target.value)}
             style={inputStyle}
           />
         </div>
