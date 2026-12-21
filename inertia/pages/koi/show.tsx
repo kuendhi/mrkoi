@@ -9,6 +9,7 @@ import type { KoiCardItem } from '../../components/koi_card.js'
 import SocialShareButtons from '../../components/social_share_buttons.js'
 import { addToCart } from '../../lib/cart.js'
 import { formatRupiah, formatSex, formatStatus } from '../../lib/format.js'
+import { translatePhrase, useLang } from '../../lib/i18n.js'
 import { buildThermalWhatsAppMessage } from '../../lib/wa_receipt.js'
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '../../lib/youtube.js'
 
@@ -48,6 +49,7 @@ export default function KoiShow({ koi, related }: ShowProps) {
   const { site } = usePage<{
     site?: { name: string; whatsappNumber: string }
   }>().props
+  const { lang } = useLang()
 
   const photos = koi.media.filter((m) => m.type === 'photo' && m.filePath)
   const videoItem = koi.media.find((m) => m.type === 'video' && m.videoUrl)
@@ -246,7 +248,7 @@ export default function KoiShow({ koi, related }: ShowProps) {
 
             {(Boolean(koi.isChampion) || Boolean(koi.championBadge)) && (
               <div className="mrkoi-gold-ribbon" style={{ marginTop: 0, marginBottom: 12 }}>
-                <span>{(koi.championBadge || 'JUARA').toUpperCase()}</span>
+                <span>{translatePhrase(koi.championBadge || 'JUARA', lang).toUpperCase()}</span>
               </div>
             )}
 

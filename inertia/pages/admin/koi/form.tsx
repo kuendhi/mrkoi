@@ -86,7 +86,10 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
     status: koi?.status ?? ('available' as 'available' | 'reserved' | 'sold'),
     isFeatured: koi?.isFeatured ?? false,
     isChampion: koi?.isChampion ?? false,
-    championBadge: koi?.championBadge ?? (koi?.isChampion ? 'Juara' : ''),
+    championBadge: (koi?.championBadge ?? (koi?.isChampion ? 'Juara' : '')).replace(
+      /\bbibit\s+(juara|champion)\b/gi,
+      'Show Quality'
+    ),
     showWhenSold: koi?.showWhenSold ?? true,
     description: koi?.description ?? '',
     youtubeUrl: koi?.youtubeUrl ?? '',

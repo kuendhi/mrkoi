@@ -138,7 +138,9 @@ export default class HomeService {
         status: k.status as KoiCardDto['status'],
         isFeatured: Boolean(k.isFeatured),
         isChampion: Boolean(k.isChampion),
-        championBadge: k.championBadge ?? null,
+        championBadge: k.championBadge
+          ? k.championBadge.replace(/\bbibit\s+(juara|champion)\b/gi, 'Show Quality')
+          : null,
         hasVideo,
         primaryPhotoUrl: primaryMedia?.filePath ?? null,
       }
