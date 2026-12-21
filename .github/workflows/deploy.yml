@@ -25,11 +25,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Build AdonisJS & Vite
-        run: npm run build
+      - name: Generate AdonisJS codegen & Tuyau registry
+        run: node ace codegen
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Build AdonisJS & Vite
+        run: npm run build
 
       - name: Prepare Passenger restart trigger
         run: |
