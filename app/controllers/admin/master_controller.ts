@@ -60,17 +60,67 @@ export default class MasterController {
 
   async storeChampion({ request, response, session }: HttpContext) {
     const payload = await request.validateUsing(adminChampionValidator)
+    let photoPath: string | null = null
+    const photoFile = request.file('photo', {
+      size: '15mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    if (photoFile && photoFile.isValid) {
+      const mediaService = new MediaService()
+      const saved = await mediaService.saveWebpImage(photoFile, 'champions')
+      photoPath = saved.filePath
+    }
+
     await Champion.create({
       koiId: payload.koiId ?? null,
       title: payload.title,
       eventName: payload.eventName,
       year: payload.year,
       location: payload.location,
+      photoPath,
       description: payload.description || null,
       sortOrder: 0,
     })
 
     session.flash('success', 'Data champion berhasil ditambahkan.')
+    return response.redirect().back()
+  }
+
+  async updateChampion({ params, request, response, session }: HttpContext) {
+    const payload = await request.validateUsing(adminChampionValidator)
+    const champion = await Champion.query()
+      .where('id', params.id)
+      .whereNull('deleted_at')
+      .firstOrFail()
+
+    const mediaService = new MediaService()
+    const photoFile = request.file('photo', {
+      size: '15mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+
+    if (photoFile && photoFile.isValid) {
+      const saved = await mediaService.saveWebpImage(photoFile, 'champions')
+      if (champion.photoPath) {
+        await mediaService.deletePublicFile(champion.photoPath)
+      }
+      champion.photoPath = saved.filePath
+    } else if (payload.removePhoto && champion.photoPath) {
+      await mediaService.deletePublicFile(champion.photoPath)
+      champion.photoPath = null
+    }
+
+    champion.merge({
+      koiId: payload.koiId ?? null,
+      title: payload.title,
+      eventName: payload.eventName,
+      year: payload.year,
+      location: payload.location,
+      description: payload.description || null,
+    })
+    await champion.save()
+
+    session.flash('success', 'Data champion berhasil diperbarui.')
     return response.redirect().back()
   }
 

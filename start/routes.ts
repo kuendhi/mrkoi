@@ -113,6 +113,9 @@ router
       .post('/admin/champions', [AdminMasterController, 'storeChampion'])
       .as('admin.champions.store')
     router
+      .post('/admin/champions/:id', [AdminMasterController, 'updateChampion'])
+      .as('admin.champions.update')
+    router
       .delete('/admin/champions/:id', [AdminMasterController, 'destroyChampion'])
       .as('admin.champions.destroy')
 

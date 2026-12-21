@@ -214,6 +214,7 @@ export default class AdminService {
         eventName: c.eventName,
         year: c.year,
         location: c.location,
+        photoPath: c.photoPath ?? null,
         description: c.description,
       })),
       koiOptions: koiList.map((k) => ({ id: k.id, label: `[${k.code}] ${k.name}` })),
