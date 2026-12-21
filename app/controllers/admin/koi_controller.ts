@@ -46,7 +46,8 @@ export default class AdminKoiController {
       priceCurrency: 'IDR',
       status: payload.status,
       isFeatured: Boolean(payload.isFeatured),
-      isChampion: Boolean(payload.isChampion),
+      isChampion: Boolean(payload.isChampion || payload.championBadge?.trim()),
+      championBadge: payload.championBadge?.trim() || null,
       showWhenSold: payload.showWhenSold ?? true,
       description: payload.description || null,
       publishedAt: DateTime.utc(),
@@ -99,6 +100,7 @@ export default class AdminKoiController {
         status: koi.status as 'available' | 'reserved' | 'sold',
         isFeatured: koi.isFeatured,
         isChampion: koi.isChampion,
+        championBadge: koi.championBadge ?? (koi.isChampion ? 'Juara' : ''),
         showWhenSold: koi.showWhenSold,
         description: koi.description ?? '',
         media: koi.media.map((m) => ({
@@ -132,7 +134,8 @@ export default class AdminKoiController {
       priceAmount: payload.priceAmount,
       status: payload.status,
       isFeatured: Boolean(payload.isFeatured),
-      isChampion: Boolean(payload.isChampion),
+      isChampion: Boolean(payload.isChampion || payload.championBadge?.trim()),
+      championBadge: payload.championBadge?.trim() || null,
       showWhenSold: payload.showWhenSold ?? true,
       description: payload.description || null,
     })

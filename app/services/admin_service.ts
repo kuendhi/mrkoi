@@ -128,6 +128,7 @@ export default class AdminService {
       status: k.status as 'available' | 'reserved' | 'sold',
       isFeatured: Boolean(k.isFeatured),
       isChampion: Boolean(k.isChampion),
+      championBadge: k.championBadge ?? null,
       primaryPhotoUrl: k.media[0]?.filePath ?? null,
     }))
   }
@@ -171,6 +172,7 @@ export default class AdminService {
       status: 'available',
       isFeatured: false,
       isChampion: src.isChampion,
+      championBadge: src.championBadge,
       showWhenSold: src.showWhenSold,
       description: src.description,
       publishedAt: DateTime.utc(),

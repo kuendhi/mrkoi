@@ -96,7 +96,11 @@ export default function KoiShow({ koi, related }: ShowProps) {
                 marginBottom: 12,
               }}
             >
-              {Boolean(koi.isChampion) && <span className="mrkoi-badge-champ">JUARA</span>}
+              {(Boolean(koi.isChampion) || Boolean(koi.championBadge)) && (
+                <span className="mrkoi-badge-champ">
+                  {(koi.championBadge || 'JUARA').toUpperCase()}
+                </span>
+              )}
               {activePhoto ? (
                 <img
                   src={activePhoto}

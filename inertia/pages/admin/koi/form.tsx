@@ -28,6 +28,7 @@ type KoiFormValue = {
   status: 'available' | 'reserved' | 'sold'
   isFeatured: boolean
   isChampion: boolean
+  championBadge?: string
   showWhenSold: boolean
   description: string
   media: { id: number; filePath: string | null; isPrimary: boolean; altText: string | null }[]
@@ -83,6 +84,7 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
     status: koi?.status ?? ('available' as 'available' | 'reserved' | 'sold'),
     isFeatured: koi?.isFeatured ?? false,
     isChampion: koi?.isChampion ?? false,
+    championBadge: koi?.championBadge ?? (koi?.isChampion ? 'Juara' : ''),
     showWhenSold: koi?.showWhenSold ?? true,
     description: koi?.description ?? '',
   })
@@ -380,19 +382,62 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5 }}>
             <input
               type="checkbox"
-              checked={form.data.isChampion}
-              onChange={(e) => form.setData('isChampion', e.target.checked)}
-            />
-            Badge Juara (Champion)
-          </label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5 }}>
-            <input
-              type="checkbox"
               checked={form.data.showWhenSold}
               onChange={(e) => form.setData('showWhenSold', e.target.checked)}
             />
             Tampilkan saat Terjual (Portofolio)
           </label>
+        </div>
+
+        <div style={{ gridColumn: '1 / -1' }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', marginBottom: 8 }}>
+            Opsi Bibit Juara / Prestasi (Opsional)
+          </div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            {['Bibit Juara', 'Juara', 'Champion', 'Best in Size', 'Best in Variety'].map((opt) => {
+              const selectedList = form.data.championBadge
+                ? form.data.championBadge
+                    .split(',')
+                    .map((s) => s.trim())
+                    .filter(Boolean)
+                : []
+              const isChecked = selectedList.includes(opt)
+              return (
+                <label
+                  key={opt}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 7,
+                    fontSize: 13.5,
+                    padding: '7px 12px',
+                    borderRadius: 10,
+                    border: isChecked ? '1px solid #dc2626' : '1px solid #cbd5e1',
+                    background: isChecked ? '#fef2f2' : '#ffffff',
+                    color: '#0f172a',
+                    fontWeight: isChecked ? 700 : 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={(e) => {
+                      const next = e.target.checked
+                        ? [...selectedList, opt]
+                        : selectedList.filter((item) => item !== opt)
+                      form.setData((prev) => ({
+                        ...prev,
+                        championBadge: next.join(', '),
+                        isChampion: next.length > 0,
+                      }))
+                    }}
+                  />
+                  {opt}
+                </label>
+              )
+            })}
+          </div>
         </div>
 
         <div style={{ gridColumn: '1 / -1' }}>

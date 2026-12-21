@@ -26,6 +26,7 @@ function mapKoiToCard(k: Koi): KoiCardDto {
     status: k.status as KoiCardDto['status'],
     isFeatured: Boolean(k.isFeatured),
     isChampion: Boolean(k.isChampion),
+    championBadge: k.championBadge ?? null,
     primaryPhotoUrl: primaryMedia?.filePath ?? null,
   }
 }

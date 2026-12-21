@@ -14,6 +14,7 @@ export const adminKoiValidator = vine.compile(
     status: vine.enum(['available', 'reserved', 'sold'] as const),
     isFeatured: vine.boolean().optional(),
     isChampion: vine.boolean().optional(),
+    championBadge: vine.string().trim().maxLength(190).nullable().optional(),
     showWhenSold: vine.boolean().optional(),
     description: vine.string().trim().maxLength(5000).optional(),
   })

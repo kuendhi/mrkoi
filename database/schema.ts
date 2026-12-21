@@ -149,7 +149,7 @@ export class InquiryItemSchema extends BaseModel {
 }
 
 export class KoiSchema extends BaseModel {
-  static $columns = ['ageMonths', 'bloodline', 'breeder', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'isChampion', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'publishedAt', 'sex', 'showWhenSold', 'sizeCm', 'slug', 'status', 'updatedAt', 'varietyId'] as const
+  static $columns = ['ageMonths', 'bloodline', 'breeder', 'championBadge', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'isChampion', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'publishedAt', 'sex', 'showWhenSold', 'sizeCm', 'slug', 'status', 'updatedAt', 'varietyId'] as const
   $columns = KoiSchema.$columns
   @column()
   declare ageMonths: number | null
@@ -157,6 +157,8 @@ export class KoiSchema extends BaseModel {
   declare bloodline: string | null
   @column()
   declare breeder: string | null
+  @column()
+  declare championBadge: string | null
   @column()
   declare code: string
   @column.dateTime({ autoCreate: true })

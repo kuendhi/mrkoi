@@ -34,6 +34,7 @@ export interface KoiCardDto {
   status: 'available' | 'reserved' | 'sold'
   isFeatured: boolean
   isChampion: boolean
+  championBadge: string | null
   primaryPhotoUrl: string | null
 }
 
