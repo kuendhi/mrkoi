@@ -5,6 +5,7 @@ type VarietyItem = {
   id: number
   name: string
   slug: string
+  category: string | null
   showInFilter: boolean
   sortOrder: number
   isActive: boolean
@@ -13,6 +14,7 @@ type VarietyItem = {
 export default function AdminVarieties({ varieties }: { varieties: VarietyItem[] }) {
   const form = useForm({
     name: '',
+    category: 'A - GOSANKE',
     showInFilter: true,
     sortOrder: varieties.length + 1,
   })
@@ -27,11 +29,8 @@ export default function AdminVarieties({ varieties }: { varieties: VarietyItem[]
           e.preventDefault()
           form.post('/admin/varieties', { onSuccess: () => form.reset('name') })
         }}
+        className="admin-card"
         style={{
-          background: '#fff',
-          border: '1px solid #e4e4e7',
-          borderRadius: 12,
-          padding: 16,
           display: 'flex',
           gap: 12,
           flexWrap: 'wrap',
@@ -51,6 +50,21 @@ export default function AdminVarieties({ varieties }: { varieties: VarietyItem[]
             minWidth: 220,
           }}
         />
+        <select
+          value={form.data.category}
+          onChange={(e) => form.setData('category', e.target.value)}
+          style={{
+            padding: '8px 12px',
+            borderRadius: 8,
+            border: '1px solid #d4d4d8',
+          }}
+        >
+          <option value="A - GOSANKE">A - GOSANKE</option>
+          <option value="B - MELATI">B - MELATI</option>
+          <option value="C - ANGGREK">C - ANGGREK</option>
+          <option value="D - CEMPAKA">D - CEMPAKA</option>
+          <option value="E - KAMBOJA">E - KAMBOJA</option>
+        </select>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5 }}>
           <input
             type="checkbox"
@@ -62,7 +76,7 @@ export default function AdminVarieties({ varieties }: { varieties: VarietyItem[]
         <button
           type="submit"
           style={{
-            background: '#dc2626',
+            background: '#e11d48',
             color: '#fff',
             padding: '8px 16px',
             borderRadius: 8,
@@ -74,11 +88,12 @@ export default function AdminVarieties({ varieties }: { varieties: VarietyItem[]
         </button>
       </form>
 
-      <div style={{ background: '#fff', border: '1px solid #e4e4e7', borderRadius: 12 }}>
+      <div className="admin-card" style={{ padding: 0, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
           <thead>
-            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e4e4e7', color: '#71717a' }}>
+            <tr style={{ textAlign: 'left', borderBottom: '1px solid #e4e4e7', color: '#64748b' }}>
               <th style={{ padding: '12px 14px' }}>Nama</th>
+              <th style={{ padding: '12px 14px' }}>Kategori</th>
               <th style={{ padding: '12px 14px' }}>Slug</th>
               <th style={{ padding: '12px 14px' }}>Pill Utama</th>
               <th style={{ padding: '12px 14px' }}>Status</th>
@@ -88,7 +103,10 @@ export default function AdminVarieties({ varieties }: { varieties: VarietyItem[]
             {varieties.map((v) => (
               <tr key={v.id} style={{ borderBottom: '1px solid #f4f4f5' }}>
                 <td style={{ padding: '10px 14px', fontWeight: 700 }}>{v.name}</td>
-                <td style={{ padding: '10px 14px', color: '#71717a' }}>{v.slug}</td>
+                <td style={{ padding: '10px 14px', color: '#be123c', fontWeight: 600 }}>
+                  {v.category || '-'}
+                </td>
+                <td style={{ padding: '10px 14px', color: '#64748b' }}>{v.slug}</td>
                 <td style={{ padding: '10px 14px' }}>{v.showInFilter ? 'Ya' : 'Masuk Lainnya'}</td>
                 <td style={{ padding: '10px 14px' }}>
                   <button
