@@ -462,10 +462,10 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
 
         <div style={{ gridColumn: '1 / -1' }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a', marginBottom: 8 }}>
-            Opsi Bibit Juara / Prestasi (Opsional)
+            Opsi Show Quality / Prestasi (Opsional)
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            {['Bibit Juara', 'Juara', 'Champion', 'Best in Size', 'Best in Variety'].map((opt) => {
+            {['Show Quality', 'Juara', 'Champion', 'Best in Size', 'Best in Variety'].map((opt) => {
               const selectedList = form.data.championBadge
                 ? form.data.championBadge
                     .split(',')
