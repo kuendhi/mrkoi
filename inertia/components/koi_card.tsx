@@ -95,7 +95,10 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
         </div>
 
         <div className="mrkoi-card-meta">
-          {item.varietyName} • {item.sizeCm} cm • {formatSex(item.sex)}
+          <div>{item.varietyName}</div>
+          <div>
+            {item.sizeCm} cm • {formatSex(item.sex)}
+          </div>
         </div>
 
         <div className="mrkoi-status" style={{ color: statusColor }}>
