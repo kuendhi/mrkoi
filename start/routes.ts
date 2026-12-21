@@ -22,6 +22,7 @@ const InquiryController = () => import('#controllers/inquiry_controller')
 const SearchController = () => import('#controllers/search_controller')
 
 router.get('/', [HomeController, 'index']).as('home')
+router.get('/api/live-version', [HomeController, 'liveVersion']).as('home.live_version')
 router.get('/available-koi', [KoiController, 'index']).as('koi.index')
 router.get('/koi/:slug', [KoiController, 'show']).as('koi.show')
 router.get('/produk', [ProductsController, 'index']).as('products.index')

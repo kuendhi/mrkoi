@@ -9,4 +9,11 @@ export default class HomeController {
 
     return inertia.render('home', data)
   }
+
+  async liveVersion({ response }: HttpContext) {
+    const service = new HomeService()
+    const version = await service.getLiveVersion()
+    response.header('Cache-Control', 'no-store, no-cache, must-revalidate')
+    return response.ok({ version })
+  }
 }

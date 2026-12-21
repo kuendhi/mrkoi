@@ -1,11 +1,21 @@
 import { Head, router, usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { Award, PackageCheck, ShieldCheck, ArrowRight, Trophy } from 'lucide-react'
+import {
+  Award,
+  ChevronDown,
+  PackageCheck,
+  ShieldCheck,
+  SlidersHorizontal,
+  ArrowRight,
+  Trophy,
+} from 'lucide-react'
+import { useState } from 'react'
 import PublicLayout from '../components/mrkoi_layout.js'
 import KoiCard from '../components/koi_card.js'
 import type { KoiCardItem } from '../components/koi_card.js'
 import ProductCard from '../components/product_card.js'
 import type { ProductCardItem } from '../components/product_card.js'
+import { useSmartPolling } from '../lib/use_smart_polling.js'
 
 type HeroBanner = {
   id: number
@@ -47,6 +57,7 @@ type HomeProps = {
   featuredProducts: ProductCardItem[]
   champions: ChampionItem[]
   activeVariety: string
+  liveVersion?: string
 }
 
 export default function Home({
@@ -56,10 +67,24 @@ export default function Home({
   featuredProducts = [],
   champions,
   activeVariety,
+  liveVersion,
 }: HomeProps) {
   const { site } = usePage<{
     site?: { name: string; whatsappNumber: string; seoDescription: string }
   }>().props
+
+  useSmartPolling({
+    initialVersion: liveVersion,
+    only: ['hero', 'varieties', 'featuredKoi', 'featuredProducts', 'champions', 'liveVersion'],
+  })
+
+  const [filterOpen, setFilterOpen] = useState(false)
+  const activeVarietyLabel =
+    activeVariety === 'all'
+      ? 'Semua'
+      : activeVariety === 'other'
+        ? 'Lainnya'
+        : (varieties.find((v) => v.slug === activeVariety)?.name ?? activeVariety)
 
   const selectVariety = (slug: string) => {
     router.get('/', slug === 'all' ? {} : { variety: slug }, {
@@ -276,31 +301,66 @@ export default function Home({
           </Link>
         </div>
 
-        <div className="mrkoi-pills" role="tablist" aria-label="Filter varietas koi">
+        <div style={{ marginBottom: 20 }}>
           <button
             type="button"
-            className={`mrkoi-pill ${activeVariety === 'all' ? 'is-active' : ''}`}
-            onClick={() => selectVariety('all')}
+            aria-expanded={filterOpen}
+            aria-controls="home-variety-filter"
+            onClick={() => setFilterOpen((prev) => !prev)}
+            className="mrkoi-pill"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              color: '#fff',
+              padding: '9px 15px',
+            }}
           >
-            Semua
+            <SlidersHorizontal size={14} />
+            <span>Filter Varietas: {activeVarietyLabel}</span>
+            <ChevronDown
+              size={15}
+              style={{
+                transform: filterOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 180ms ease',
+              }}
+            />
           </button>
-          {varieties.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              className={`mrkoi-pill ${activeVariety === v.slug ? 'is-active' : ''}`}
-              onClick={() => selectVariety(v.slug)}
+
+          {filterOpen && (
+            <div
+              id="home-variety-filter"
+              className="mrkoi-pills"
+              role="tablist"
+              aria-label="Filter varietas koi"
+              style={{ marginTop: 12, marginBottom: 0 }}
             >
-              {v.name}
-            </button>
-          ))}
-          <button
-            type="button"
-            className={`mrkoi-pill ${activeVariety === 'other' ? 'is-active' : ''}`}
-            onClick={() => selectVariety('other')}
-          >
-            Lainnya
-          </button>
+              <button
+                type="button"
+                className={`mrkoi-pill ${activeVariety === 'all' ? 'is-active' : ''}`}
+                onClick={() => selectVariety('all')}
+              >
+                Semua
+              </button>
+              {varieties.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  className={`mrkoi-pill ${activeVariety === v.slug ? 'is-active' : ''}`}
+                  onClick={() => selectVariety(v.slug)}
+                >
+                  {v.name}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={`mrkoi-pill ${activeVariety === 'other' ? 'is-active' : ''}`}
+                onClick={() => selectVariety('other')}
+              >
+                Lainnya
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mrkoi-grid">

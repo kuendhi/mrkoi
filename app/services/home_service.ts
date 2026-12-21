@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import db from '@adonisjs/lucid/services/db'
 import Banner from '#models/banner'
 import Koi from '#models/koi'
 import Variety from '#models/variety'
@@ -5,7 +7,44 @@ import Champion from '#models/champion'
 import ProductService from '#services/product_service'
 import type { ChampionDto, HeroBannerDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
 
+let cachedVersion: { value: string; expiresAt: number } | null = null
+
 export default class HomeService {
+  async getLiveVersion(): Promise<string> {
+    const now = Date.now()
+    if (cachedVersion && cachedVersion.expiresAt > now) {
+      return cachedVersion.value
+    }
+
+    const tables = ['koi', 'koi_media', 'banners', 'products', 'champions', 'varieties', 'settings']
+    const results = await Promise.all(
+      tables.map((tbl) => {
+        if (tbl === 'koi' || tbl === 'products' || tbl === 'champions') {
+          return db
+            .from(tbl)
+            .count('* as total')
+            .max('updated_at as lastUpdated')
+            .max('deleted_at as lastDeleted')
+            .first()
+        }
+        return db.from(tbl).count('* as total').max('updated_at as lastUpdated').first()
+      })
+    )
+
+    const rawSignature = results
+      .map((row, idx) => {
+        const total = Number(row?.total ?? 0)
+        const updated = row?.lastUpdated ? String(row.lastUpdated) : ''
+        const deleted = row?.lastDeleted ? String(row.lastDeleted) : ''
+        return `${tables[idx]}:${total}:${updated}:${deleted}`
+      })
+      .join('|')
+
+    const hash = createHash('sha1').update(rawSignature).digest('hex').slice(0, 12)
+    cachedVersion = { value: hash, expiresAt: now + 2000 }
+    return hash
+  }
+
   async getHomeData(selectedVarietySlug?: string) {
     const [heroRecord, varietiesRecords, championsRecords] = await Promise.all([
       Banner.query()
@@ -113,7 +152,10 @@ export default class HomeService {
       koiSlug: c.koi?.slug ?? null,
     }))
 
-    const productService = new ProductService()
+    const [productService, liveVersion] = await Promise.all([
+      Promise.resolve(new ProductService()),
+      this.getLiveVersion(),
+    ])
     const featuredProducts = await productService.listFeaturedProducts(4)
 
     return {
@@ -123,6 +165,7 @@ export default class HomeService {
       featuredProducts,
       champions,
       activeVariety: selectedVarietySlug || 'all',
+      liveVersion,
     }
   }
 }
