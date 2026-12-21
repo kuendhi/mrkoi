@@ -17,18 +17,21 @@ export default class ProductsController {
     })
   }
 
-  async show({ params, inertia }: HttpContext) {
+  async show({ params, request, inertia }: HttpContext) {
     const service = new ProductService()
     const data = await service.getProductBySlug(params.slug)
 
-    const baseUrl = env.get('APP_URL').replace(/\/$/, '')
+    const host = request.host()
+    const baseUrl = host ? `${request.protocol()}://${host}` : env.get('APP_URL').replace(/\/$/, '')
 
     return inertia.render('products/show', data, {
       ogTitle: `${data.product.name} - MR KOI Blitar`,
       ogDescription:
         data.product.description ||
         `${data.product.name} - Rp ${data.product.priceAmount.toLocaleString('id-ID')}`,
-      ogImage: data.product.imagePath ? `${baseUrl}${data.product.imagePath}` : undefined,
+      ogImage: data.product.imagePath
+        ? `${baseUrl}/og-image/produk/${data.product.slug}.jpg`
+        : undefined,
       ogUrl: `${baseUrl}/produk/${data.product.slug}`,
     })
   }

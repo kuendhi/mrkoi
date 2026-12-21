@@ -9,6 +9,7 @@ import {
   saveCustomerProfile,
 } from '../lib/customer_profile.js'
 import { formatRupiah, formatSex, formatStatus } from '../lib/format.js'
+import { buildThermalWhatsAppMessage } from '../lib/wa_receipt.js'
 import type { KoiCardItem } from './koi_card.js'
 
 type Props = {
@@ -72,21 +73,28 @@ export default function QuickInquiryModal({ item, onClose }: Props) {
     if (isSoldOnly) {
       saveCustomerProfile({ customerName, customerWhatsapp, shippingDestination })
       const origin = typeof window !== 'undefined' ? window.location.origin : ''
-      const photoUrl = item.primaryPhotoUrl && origin ? `${origin}${item.primaryPhotoUrl}` : ''
       const pageUrl = origin ? `${origin}/koi/${item.slug}` : ''
-      const lines = [
-        `Halo MR KOI Blitar, saya melihat koi [${item.code}] ${item.name} berstatus ${formatStatus(item.status)}. Saya ingin inquiry / menanyakan ketersediaan koi serupa:`,
-        '',
-        photoUrl ? `Foto: ${photoUrl}` : '',
-        pageUrl ? `Link: ${pageUrl}` : '',
-        `Varietas: ${item.varietyName} • ${item.sizeCm} cm • ${formatSex(item.sex)}`,
-        customerName ? `Nama: ${customerName}` : '',
-        customerWhatsapp ? `WhatsApp: ${customerWhatsapp}` : '',
-        shippingDestination ? `Kota Tujuan: ${shippingDestination}` : '',
-        note ? `Catatan: ${note}` : '',
-      ].filter(Boolean)
+      const message = buildThermalWhatsAppMessage({
+        previewUrl: pageUrl,
+        heading: `INQUIRY KOI (${formatStatus(item.status).toUpperCase()})`,
+        items: [
+          {
+            code: item.code,
+            name: item.name,
+            spec: `${item.varietyName} • ${item.sizeCm} cm • ${formatSex(item.sex)}`,
+            unitPrice: item.priceAmount,
+            subtotal: item.priceAmount,
+          },
+        ],
+        totalAmount: item.priceAmount,
+        customerName,
+        customerWhatsapp,
+        shippingDestination,
+        note,
+        footerLine: 'Saya ingin menanyakan koi ini atau rekomendasi koi serupa. Terima kasih!',
+      })
 
-      const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join('\n'))}`
+      const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`
       window.open(url, '_blank', 'noopener,noreferrer')
       onClose()
       return

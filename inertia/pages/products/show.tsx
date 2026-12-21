@@ -10,6 +10,7 @@ import ProductCard, {
 import SocialShareButtons from '../../components/social_share_buttons.js'
 import { getSavedCustomerProfile, saveCustomerProfile } from '../../lib/customer_profile.js'
 import { formatRupiah } from '../../lib/format.js'
+import { buildThermalWhatsAppMessage } from '../../lib/wa_receipt.js'
 
 type Props = {
   product: ProductCardItem
@@ -31,25 +32,30 @@ export default function ProductShow({ product, related }: Props) {
     e.preventDefault()
     saveCustomerProfile({ customerName, customerWhatsapp, shippingDestination })
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
-    const imageUrl = product.imagePath && origin ? `${origin}${product.imagePath}` : ''
     const productUrl = origin ? `${origin}/produk/${product.slug}` : ''
-    const lines = [
-      'Halo MR KOI Blitar, saya ingin memesan produk berikut:',
-      '',
-      imageUrl ? `Foto Produk: ${imageUrl}` : '',
-      productUrl ? `Link Produk: ${productUrl}` : '',
-      `Produk: [${product.code}] ${product.name}`,
-      `Kategori: ${formatProductCategory(product.category)}`,
-      `Jumlah: ${qty} pcs`,
-      `Estimasi Total: ${formatRupiah(product.priceAmount * qty)}`,
-      '',
-      customerName ? `Nama: ${customerName}` : '',
-      customerWhatsapp ? `WhatsApp: ${customerWhatsapp}` : '',
-      shippingDestination ? `Pengiriman ke: ${shippingDestination}` : '',
-    ].filter(Boolean)
+    const total = product.priceAmount * qty
+    const message = buildThermalWhatsAppMessage({
+      previewUrl: productUrl,
+      heading: 'ORDER PRODUK KOI',
+      items: [
+        {
+          code: product.code,
+          name: product.name,
+          spec: formatProductCategory(product.category),
+          qty,
+          unitPrice: product.priceAmount,
+          subtotal: total,
+        },
+      ],
+      totalAmount: total,
+      customerName,
+      customerWhatsapp,
+      shippingDestination,
+      footerLine: 'Mohon konfirmasi stok & ongkir. Terima kasih!',
+    })
 
     window.open(
-      `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join('\n'))}`,
+      `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`,
       '_blank',
       'noopener,noreferrer'
     )

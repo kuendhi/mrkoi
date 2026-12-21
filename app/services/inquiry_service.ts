@@ -104,39 +104,43 @@ export default class InquiryService {
     const waSetting = await Setting.findBy('key', 'whatsapp_number')
     const waNumber = waSetting?.value || '6281235693981'
 
-    const lines = koiRecords.map((k, idx) => {
-      const photoUrl = k.media[0]?.filePath ? `${input.baseUrl}${k.media[0].filePath}` : ''
-      const pageUrl = `${input.baseUrl}/koi/${k.slug}`
-      return [
-        `${idx + 1}. [${k.code}] ${k.name} (${k.variety?.name ?? '-'}, ${Number(k.sizeCm)} cm, ${formatSex(k.sex)}) — ${formatRupiah(Number(k.priceAmount))}`,
-        photoUrl ? `   Foto: ${photoUrl}` : '',
-        `   Link: ${pageUrl}`,
-      ]
-        .filter(Boolean)
-        .join('\n')
-    })
+    const firstPageUrl = koiRecords[0] ? `${input.baseUrl}/koi/${koiRecords[0].slug}` : ''
+    const dividerEq = '=============================='
+    const dividerDash = '------------------------------'
+
+    const itemLines = koiRecords.flatMap((k, idx) => [
+      `${idx + 1}. [${k.code}] ${k.name}`,
+      `   ${k.variety?.name ?? '-'} • ${Number(k.sizeCm)} cm • ${formatSex(k.sex)}`,
+      `   Harga: ${formatRupiah(Number(k.priceAmount))}`,
+    ])
 
     const messageParts = [
-      'Halo MR KOI Blitar, saya ingin menanyakan ketersediaan & ongkir koi berikut:',
-      '',
-      `Kode Inquiry: ${code}`,
-      ...lines,
-      '',
-      `Subtotal: ${formatRupiah(subtotalAmount)}`,
+      ...(firstPageUrl ? [firstPageUrl, ''] : []),
+      dividerEq,
+      '        MR KOI BLITAR         ',
+      '   Blitar, Jawa Timur, ID     ',
+      dividerEq,
+      'INQUIRY / ORDER KOI',
+      `No. Ref : ${code}`,
+      dividerDash,
+      ...itemLines,
+      dividerDash,
+      `TOTAL   : ${formatRupiah(subtotalAmount)}`,
+      dividerEq,
     ]
 
-    if (cleanName) {
-      messageParts.push(`Nama: ${cleanName}`)
+    const customerLines = [
+      cleanName ? `Nama    : ${cleanName}` : '',
+      cleanWa ? `WA      : ${cleanWa}` : '',
+      cleanShipping ? `Kirim   : ${cleanShipping}` : '',
+      cleanNote ? `Catatan : ${cleanNote}` : '',
+    ].filter(Boolean)
+
+    if (customerLines.length > 0) {
+      messageParts.push('DATA PELANGGAN', ...customerLines, dividerDash)
     }
-    if (cleanWa) {
-      messageParts.push(`WhatsApp: ${cleanWa}`)
-    }
-    if (cleanShipping) {
-      messageParts.push(`Pengiriman ke: ${cleanShipping}`)
-    }
-    if (cleanNote) {
-      messageParts.push(`Catatan: ${cleanNote}`)
-    }
+
+    messageParts.push('Mohon info ketersediaan & ongkir. Terima kasih!')
 
     const message = messageParts.join('\n')
     const whatsappUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`

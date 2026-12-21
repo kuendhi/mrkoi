@@ -24,7 +24,7 @@ export default class KoiController {
     return inertia.render('koi/index', data)
   }
 
-  async show({ params, inertia, response }: HttpContext) {
+  async show({ params, request, inertia, response }: HttpContext) {
     const service = new KoiService()
     const result = await service.getBySlug(params.slug)
 
@@ -32,13 +32,14 @@ export default class KoiController {
       return response.status(404).send(await inertia.render('errors/not_found', {}))
     }
 
-    const baseUrl = env.get('APP_URL').replace(/\/$/, '')
+    const host = request.host()
+    const baseUrl = host ? `${request.protocol()}://${host}` : env.get('APP_URL').replace(/\/$/, '')
     const photoPath = result.koi.primaryPhotoUrl || result.koi.media?.[0]?.filePath
 
     return inertia.render('koi/show', result, {
       ogTitle: `${result.koi.name} (${result.koi.varietyName}) - MR KOI Blitar`,
       ogDescription: `${result.koi.varietyName}, ${result.koi.sizeCm} cm - Rp ${result.koi.priceAmount.toLocaleString('id-ID')}`,
-      ogImage: photoPath ? `${baseUrl}${photoPath}` : undefined,
+      ogImage: photoPath ? `${baseUrl}/og-image/koi/${result.koi.slug}.jpg` : undefined,
       ogUrl: `${baseUrl}/koi/${result.koi.slug}`,
     })
   }

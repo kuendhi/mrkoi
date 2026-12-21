@@ -15,8 +15,10 @@
     @if(ogDescription)
       <meta property="og:description" content="{{ ogDescription }}" />
     @endif
+    <meta property="og:type" content="website" />
     @if(ogImage)
       <meta property="og:image" content="{{ ogImage }}" />
+      <meta property="og:image:type" content="image/jpeg" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:image" content="{{ ogImage }}" />
     @endif

@@ -8,6 +8,7 @@ import {
   saveCustomerProfile,
 } from '../lib/customer_profile.js'
 import { formatRupiah } from '../lib/format.js'
+import { buildThermalWhatsAppMessage } from '../lib/wa_receipt.js'
 import { useLang } from '../lib/i18n.js'
 
 export type ProductCardItem = {
@@ -52,25 +53,29 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
     saveCustomerProfile({ customerName, customerWhatsapp, shippingDestination })
     const total = item.priceAmount * qty
     const origin = typeof window !== 'undefined' ? window.location.origin : ''
-    const imageUrl = item.imagePath && origin ? `${origin}${item.imagePath}` : ''
     const productUrl = origin ? `${origin}/produk/${item.slug}` : ''
-    const lines = [
-      'Halo MR KOI Blitar, saya ingin memesan produk berikut:',
-      '',
-      imageUrl ? `Foto Produk: ${imageUrl}` : '',
-      productUrl ? `Link Produk: ${productUrl}` : '',
-      `Produk: [${item.code}] ${item.name}`,
-      `Kategori: ${formatProductCategory(item.category)}${item.unitLabel ? ` (${item.unitLabel})` : ''}`,
-      `Jumlah: ${qty} pcs`,
-      `Estimasi Total: ${formatRupiah(total)}`,
-      '',
-      customerName ? `Nama: ${customerName}` : '',
-      customerWhatsapp ? `WhatsApp: ${customerWhatsapp}` : '',
-      shippingDestination ? `Pengiriman ke: ${shippingDestination}` : '',
-      note ? `Catatan: ${note}` : '',
-    ].filter(Boolean)
+    const message = buildThermalWhatsAppMessage({
+      previewUrl: productUrl,
+      heading: 'ORDER PRODUK KOI',
+      items: [
+        {
+          code: item.code,
+          name: item.name,
+          spec: `${formatProductCategory(item.category)}${item.unitLabel ? ` (${item.unitLabel})` : ''}`,
+          qty,
+          unitPrice: item.priceAmount,
+          subtotal: total,
+        },
+      ],
+      totalAmount: total,
+      customerName,
+      customerWhatsapp,
+      shippingDestination,
+      note,
+      footerLine: 'Mohon konfirmasi stok & ongkir. Terima kasih!',
+    })
 
-    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join('\n'))}`
+    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`
     window.open(url, '_blank', 'noopener,noreferrer')
     setModalOpen(false)
   }

@@ -9,6 +9,7 @@ import type { KoiCardItem } from '../../components/koi_card.js'
 import SocialShareButtons from '../../components/social_share_buttons.js'
 import { addToCart } from '../../lib/cart.js'
 import { formatRupiah, formatSex, formatStatus } from '../../lib/format.js'
+import { buildThermalWhatsAppMessage } from '../../lib/wa_receipt.js'
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '../../lib/youtube.js'
 
 type KoiMedia = {
@@ -83,7 +84,21 @@ export default function KoiShow({ koi, related }: ShowProps) {
 
   const waNumber = site?.whatsappNumber ?? '6281235693981'
   const pageUrl = typeof window !== 'undefined' ? window.location.href : `/koi/${koi.slug}`
-  const waText = `Halo MR KOI Blitar, saya tertarik dengan koi berikut:\n\n[${koi.code}] ${koi.name}\nVarietas: ${koi.varietyName}\nUkuran: ${koi.sizeCm} cm\nJenis Kelamin: ${formatSex(koi.sex)}\nHarga: ${formatRupiah(koi.priceAmount)}\nLink: ${pageUrl}\n\nApakah masih tersedia?`
+  const waText = buildThermalWhatsAppMessage({
+    previewUrl: pageUrl,
+    heading: 'INQUIRY KOI',
+    items: [
+      {
+        code: koi.code,
+        name: koi.name,
+        spec: `${koi.varietyName} • ${koi.sizeCm} cm • ${formatSex(koi.sex)}`,
+        unitPrice: koi.priceAmount,
+        subtotal: koi.priceAmount,
+      },
+    ],
+    totalAmount: koi.priceAmount,
+    footerLine: 'Apakah koi ini masih tersedia? Terima kasih!',
+  })
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`
 
   const isAvailable = koi.status === 'available'
