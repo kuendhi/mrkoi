@@ -4,6 +4,7 @@
 
 .admin-shell {
   min-height: 100vh;
+  color-scheme: light;
   background:
     radial-gradient(circle at 12% 14%, rgba(219, 234, 254, 0.9), transparent 42%),
     radial-gradient(circle at 88% 18%, rgba(243, 232, 255, 0.75), transparent 40%),
@@ -15,6 +16,27 @@
   display: grid;
   grid-template-columns: 252px 1fr;
   gap: 18px;
+}
+
+.admin-shell input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+.admin-shell select,
+.admin-shell textarea {
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1;
+  -webkit-text-fill-color: #0f172a;
+}
+
+.admin-shell input::placeholder,
+.admin-shell textarea::placeholder {
+  color: #94a3b8 !important;
+  -webkit-text-fill-color: #94a3b8;
+  opacity: 1;
+}
+
+.admin-shell select option {
+  color: #0f172a;
+  background-color: #ffffff;
 }
 
 .admin-sidebar {
