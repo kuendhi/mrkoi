@@ -509,10 +509,10 @@ export default function AdminDashboard({
             </div>
           </div>
 
-          <div style={{ width: '100%', overflowX: 'auto' }}>
+          <div style={{ width: '100%', overflow: 'hidden' }}>
             <svg
               viewBox={`0 0 ${chartW} ${chartH}`}
-              style={{ width: '100%', minWidth: 420, height: 'auto' }}
+              style={{ width: '100%', height: 'auto', display: 'block' }}
             >
               <defs>
                 <linearGradient id="mrkoiAreaGrad" x1="0" y1="0" x2="0" y2="1">
