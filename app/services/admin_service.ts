@@ -4,6 +4,7 @@ import Variety from '#models/variety'
 import Champion from '#models/champion'
 import Banner from '#models/banner'
 import Inquiry from '#models/inquiry'
+import Transaction from '#models/transaction'
 import Setting from '#models/setting'
 import ActivityLog from '#models/activity_log'
 import { DateTime } from 'luxon'
@@ -11,31 +12,70 @@ import { escapeLike } from '../utils/sanitize.js'
 
 export default class AdminService {
   async getDashboardData() {
-    const [availableRow, reservedRow, soldRow, newInqRow, noPhotoRows, recentInquiries] =
-      await Promise.all([
-        Koi.query()
-          .whereNull('deleted_at')
-          .where('status', 'available')
-          .count('* as total')
-          .first(),
-        Koi.query().whereNull('deleted_at').where('status', 'reserved').count('* as total').first(),
-        Koi.query().whereNull('deleted_at').where('status', 'sold').count('* as total').first(),
-        Inquiry.query().where('status', 'new').count('* as total').first(),
-        Koi.query()
-          .whereNull('deleted_at')
-          .whereDoesntHave('media', () => {})
-          .select('id', 'code', 'name')
-          .limit(5),
-        Inquiry.query().preload('items').orderBy('id', 'desc').limit(5),
-      ])
+    const start14d = DateTime.utc().minus({ days: 13 }).startOf('day')
+
+    const [
+      availableRow,
+      reservedRow,
+      soldRow,
+      totalInqRow,
+      newInqRow,
+      pendingTrxRow,
+      paidTrxRow,
+      revenueRow,
+      noPhotoRows,
+      recentInquiries,
+      recentTransactions,
+      inquiries14d,
+      transactions14d,
+    ] = await Promise.all([
+      Koi.query().whereNull('deleted_at').where('status', 'available').count('* as total').first(),
+      Koi.query().whereNull('deleted_at').where('status', 'reserved').count('* as total').first(),
+      Koi.query().whereNull('deleted_at').where('status', 'sold').count('* as total').first(),
+      Inquiry.query().count('* as total').first(),
+      Inquiry.query().where('status', 'new').count('* as total').first(),
+      Transaction.query().where('payment_status', 'pending').count('* as total').first(),
+      Transaction.query().where('payment_status', 'paid').count('* as total').first(),
+      Transaction.query().where('payment_status', 'paid').sum('total_amount as total').first(),
+      Koi.query()
+        .whereNull('deleted_at')
+        .whereDoesntHave('media', () => {})
+        .select('id', 'code', 'name')
+        .limit(6),
+      Inquiry.query().preload('items').orderBy('id', 'desc').limit(5),
+      Transaction.query().orderBy('id', 'desc').limit(5),
+      Inquiry.query().where('created_at', '>=', start14d.toSQL()!),
+      Transaction.query().where('created_at', '>=', start14d.toSQL()!),
+    ])
+
+    const chartDays: { date: string; label: string; revenue: number; inquiries: number }[] = []
+    for (let i = 0; i < 14; i++) {
+      const d = start14d.plus({ days: i })
+      const iso = d.toISODate()!
+      const dayInq = inquiries14d.filter((r) => r.createdAt.toISODate() === iso).length
+      const dayRev = transactions14d
+        .filter((r) => r.paymentStatus === 'paid' && r.createdAt.toISODate() === iso)
+        .reduce((sum, r) => sum + Number(r.totalAmount), 0)
+      chartDays.push({
+        date: iso,
+        label: d.toFormat('dd/MM'),
+        revenue: dayRev,
+        inquiries: dayInq,
+      })
+    }
 
     return {
       stats: {
         available: Number(availableRow?.$extras.total ?? 0),
         reserved: Number(reservedRow?.$extras.total ?? 0),
         sold: Number(soldRow?.$extras.total ?? 0),
+        totalInquiries: Number(totalInqRow?.$extras.total ?? 0),
         newInquiries: Number(newInqRow?.$extras.total ?? 0),
+        pendingTransactions: Number(pendingTrxRow?.$extras.total ?? 0),
+        paidTransactions: Number(paidTrxRow?.$extras.total ?? 0),
+        totalRevenue: Number(revenueRow?.$extras.total ?? 0),
       },
+      chartDays,
       koiWithoutPhoto: noPhotoRows.map((k) => ({ id: k.id, code: k.code, name: k.name })),
       recentInquiries: recentInquiries.map((inq) => ({
         id: inq.id,
@@ -45,7 +85,17 @@ export default class AdminService {
         subtotalAmount: Number(inq.subtotalAmount),
         status: inq.status,
         itemCount: inq.items.length,
-        createdAt: inq.createdAt.toFormat('dd LLL yyyy HH:mm'),
+        createdAt: inq.createdAt.toFormat('dd LLL HH:mm'),
+      })),
+      recentTransactions: recentTransactions.map((t) => ({
+        id: t.id,
+        code: t.code,
+        buyerName: t.buyerName,
+        itemsSummary: t.itemsSummary,
+        totalAmount: Number(t.totalAmount),
+        paymentMethod: t.paymentMethod,
+        paymentStatus: t.paymentStatus,
+        createdAt: t.createdAt.toFormat('dd LLL HH:mm'),
       })),
     }
   }

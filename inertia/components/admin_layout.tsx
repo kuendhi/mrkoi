@@ -3,16 +3,21 @@ import { Link } from '@adonisjs/inertia/react'
 import {
   Activity,
   Award,
+  ChevronRight,
   ExternalLink,
   Fish,
   Image,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquare,
+  Phone,
   Receipt,
   Settings,
   Tags,
+  X,
 } from 'lucide-react'
+import { useState } from 'react'
 import type { PropsWithChildren } from 'react'
 
 type AdminLayoutProps = PropsWithChildren<{
@@ -20,10 +25,13 @@ type AdminLayoutProps = PropsWithChildren<{
 }>
 
 export default function AdminLayout({ children, activePath }: AdminLayoutProps) {
-  const { user, flash } = usePage<{
-    user?: { fullName?: string | null; email: string; role?: string }
+  const { user, flash, site } = usePage<{
+    user?: { fullName?: string | null; email: string; role?: string; initials?: string }
     flash?: { success?: string; error?: string }
+    site?: { whatsappNumber?: string }
   }>().props
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const navItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,47 +46,76 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
   const isSuperAdmin = user?.role === 'super_admin'
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: '#f4f4f5',
-        color: '#18181b',
-        display: 'grid',
-        gridTemplateColumns: '240px 1fr',
-        fontFamily: 'Inter, system-ui, sans-serif',
-      }}
-    >
-      <aside
-        style={{
-          background: '#ffffff',
-          borderRight: '1px solid #e4e4e7',
-          padding: '20px 14px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          gap: 20,
-        }}
-      >
+    <div className="admin-shell">
+      <div className="admin-mobile-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img
+            src="/brand/logo-mrkoi.webp"
+            alt="MR KOI"
+            width={34}
+            height={34}
+            style={{ borderRadius: '999px' }}
+          />
+          <div>
+            <div style={{ fontWeight: 800, fontSize: 15 }}>MR KOI Blitar</div>
+            <div style={{ fontSize: 11, color: '#64748b' }}>Admin Dashboard</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((v) => !v)}
+          aria-label="Toggle menu admin"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 10,
+            border: '1px solid #e2e8f0',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
+      </div>
+
+      <aside className={`admin-sidebar ${mobileMenuOpen ? 'is-open' : ''}`}>
         <div>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 10,
-              padding: '4px 10px',
-              marginBottom: 18,
+              gap: 11,
+              padding: '4px 8px',
+              marginBottom: 20,
             }}
           >
-            <img
-              src="/brand/logo-mrkoi.webp"
-              alt="MR KOI"
-              width={34}
-              height={34}
-              style={{ borderRadius: '999px' }}
-            />
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                background: '#e11d48',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 6px 16px rgba(225, 29, 72, 0.28)',
+                overflow: 'hidden',
+              }}
+            >
+              <img
+                src="/brand/logo-mrkoi.webp"
+                alt="MR KOI"
+                width={34}
+                height={34}
+                style={{ borderRadius: '999px' }}
+              />
+            </div>
             <div>
-              <div style={{ fontWeight: 800, fontSize: 14 }}>MR KOI Admin</div>
-              <div style={{ fontSize: 11, color: '#71717a' }}>{user?.email}</div>
+              <div style={{ fontWeight: 800, fontSize: 16, letterSpacing: '-0.01em' }}>
+                MR KOI Blitar.
+              </div>
+              <div style={{ fontSize: 11, color: '#64748b' }}>Admin Dashboard</div>
             </div>
           </div>
 
@@ -90,20 +127,14 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
                 <Link
                   key={item.href}
                   href={item.href}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '9px 12px',
-                    borderRadius: 8,
-                    fontSize: 13.5,
-                    fontWeight: active ? 700 : 500,
-                    background: active ? '#fee2e2' : 'transparent',
-                    color: active ? '#b91c1c' : '#27272a',
-                  }}
+                  className={`admin-nav-link ${active ? 'is-active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Icon size={16} />
-                  <span>{item.label}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <Icon size={16} />
+                    <span>{item.label}</span>
+                  </span>
+                  <ChevronRight size={14} style={{ opacity: active ? 1 : 0.4 }} />
                 </Link>
               )
             })}
@@ -112,99 +143,155 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
               <>
                 <Link
                   href="/admin/settings"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '9px 12px',
-                    borderRadius: 8,
-                    fontSize: 13.5,
-                    fontWeight: activePath === '/admin/settings' ? 700 : 500,
-                    background: activePath === '/admin/settings' ? '#fee2e2' : 'transparent',
-                    color: activePath === '/admin/settings' ? '#b91c1c' : '#27272a',
-                  }}
+                  className={`admin-nav-link ${activePath === '/admin/settings' ? 'is-active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Settings size={16} />
-                  <span>Pengaturan</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <Settings size={16} />
+                    <span>Pengaturan</span>
+                  </span>
+                  <ChevronRight
+                    size={14}
+                    style={{ opacity: activePath === '/admin/settings' ? 1 : 0.4 }}
+                  />
                 </Link>
                 <Link
                   href="/admin/activity-logs"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '9px 12px',
-                    borderRadius: 8,
-                    fontSize: 13.5,
-                    fontWeight: activePath === '/admin/activity-logs' ? 700 : 500,
-                    background: activePath === '/admin/activity-logs' ? '#fee2e2' : 'transparent',
-                    color: activePath === '/admin/activity-logs' ? '#b91c1c' : '#27272a',
-                  }}
+                  className={`admin-nav-link ${
+                    activePath === '/admin/activity-logs' ? 'is-active' : ''
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Activity size={16} />
-                  <span>Log Aktivitas</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                    <Activity size={16} />
+                    <span>Log Aktivitas</span>
+                  </span>
+                  <ChevronRight
+                    size={14}
+                    style={{ opacity: activePath === '/admin/activity-logs' ? 1 : 0.4 }}
+                  />
                 </Link>
               </>
             )}
           </nav>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            borderTop: '1px solid #e4e4e7',
-            paddingTop: 14,
-          }}
-        >
-          <a
-            href="/"
-            target="_blank"
-            rel="noreferrer"
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 12px',
-              fontSize: 13,
-              color: '#52525b',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: 14,
+              padding: 12,
+              fontSize: 12,
             }}
           >
-            <ExternalLink size={15} />
-            <span>Lihat Website</span>
-          </a>
-          <button
-            type="button"
-            onClick={() => router.post('/admin/logout')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '8px 12px',
-              fontSize: 13,
-              color: '#dc2626',
-              fontWeight: 600,
-              textAlign: 'left',
-            }}
-          >
-            <LogOut size={15} />
-            <span>Keluar</span>
-          </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+              <div
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: '999px',
+                  background: '#ffe4e6',
+                  color: '#e11d48',
+                  fontWeight: 800,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {user?.initials ?? 'AD'}
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    color: '#0f172a',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {user?.fullName || 'Admin MR KOI'}
+                </div>
+                <div
+                  style={{
+                    fontSize: 11,
+                    color: '#64748b',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {user?.email}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569' }}>
+              <Phone size={12} color="#e11d48" />
+              <span>+{site?.whatsappNumber ?? '6285646555212'}</span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            <a
+              href="/"
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                flex: 1,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                padding: '8px 10px',
+                borderRadius: 10,
+                background: '#f1f5f9',
+                fontSize: 12.5,
+                fontWeight: 600,
+                color: '#334155',
+              }}
+            >
+              <ExternalLink size={14} />
+              <span>Web</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => router.post('/admin/logout')}
+              style={{
+                flex: 1,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                padding: '8px 10px',
+                borderRadius: 10,
+                background: '#fff1f2',
+                fontSize: 12.5,
+                fontWeight: 600,
+                color: '#e11d48',
+              }}
+            >
+              <LogOut size={14} />
+              <span>Keluar</span>
+            </button>
+          </div>
         </div>
       </aside>
 
-      <main style={{ padding: '28px 32px', maxWidth: 1200 }}>
+      <main className="admin-main">
         {flash?.success && (
           <div
             style={{
-              marginBottom: 16,
-              padding: '10px 14px',
-              borderRadius: 8,
-              background: '#dcfce7',
-              border: '1px solid #86efac',
-              color: '#166534',
+              padding: '11px 16px',
+              borderRadius: 14,
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              color: '#065f46',
               fontSize: 13.5,
+              fontWeight: 500,
             }}
           >
             {flash.success}
@@ -213,13 +300,13 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
         {flash?.error && (
           <div
             style={{
-              marginBottom: 16,
-              padding: '10px 14px',
-              borderRadius: 8,
-              background: '#fee2e2',
-              border: '1px solid #fca5a5',
-              color: '#991b1b',
+              padding: '11px 16px',
+              borderRadius: 14,
+              background: '#fff1f2',
+              border: '1px solid #fecdd3',
+              color: '#9f1239',
               fontSize: 13.5,
+              fontWeight: 500,
             }}
           >
             {flash.error}
