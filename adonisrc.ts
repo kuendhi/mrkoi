@@ -127,6 +127,10 @@ export default defineConfig({
       pattern: 'public/**',
       reloadServer: false,
     },
+    {
+      pattern: 'app.cjs',
+      reloadServer: false,
+    },
   ],
 
   hooks: {

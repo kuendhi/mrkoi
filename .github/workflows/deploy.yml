@@ -57,6 +57,7 @@ jobs:
         with:
           name: mrkoi-build
           path: build/
+          include-hidden-files: true
           retention-days: 3
 
   deploy:
