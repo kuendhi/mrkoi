@@ -268,9 +268,17 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
         </div>
       </footer>
 
-      <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-floating-wa">
-        <MessageCircle size={18} />
-        <span>Chat WhatsApp</span>
+      <a
+        href={waHref}
+        target="_blank"
+        rel="noreferrer"
+        className="mrkoi-floating-wa"
+        aria-label="Chat WhatsApp"
+        title="Chat WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.51 2 2 6.5 2 12.03c0 1.77.46 3.5 1.34 5.02L2 22l5.09-1.33a10.02 10.02 0 0 0 4.95 1.3h.01c5.53 0 10.03-4.5 10.03-10.03C22.08 6.5 17.57 2 12.04 2zm5.84 14.23c-.25.7-1.44 1.34-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.13.08.73-.17 1.43z" />
+        </svg>
       </a>
     </div>
   )
