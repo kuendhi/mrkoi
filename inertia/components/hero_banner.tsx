@@ -1,4 +1,3 @@
-import { Link } from '@adonisjs/inertia/react'
 import type { CSSProperties } from 'react'
 
 export type HeroBannerProps = {
@@ -110,35 +109,6 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
           )}
 
           {hero.originLine && <p className="mrkoi-banner-breeder">{hero.originLine}</p>}
-
-          <Link href={hero.ctaUrl ?? '/available-koi'} className="mrkoi-banner-cta">
-            <span>{hero.ctaLabel ?? 'Lihat Koi Tersedia'}</span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 12h15M13 6l6 6-6 6" />
-            </svg>
-          </Link>
-
-          <div className="mrkoi-banner-shipping">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z" />
-            </svg>
-            <span>Pengiriman Seluruh Indonesia & Ekspor</span>
-          </div>
         </div>
 
         <div className="mrkoi-banner-fish-wrap">
