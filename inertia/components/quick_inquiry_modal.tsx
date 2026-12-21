@@ -1,5 +1,6 @@
 import { CheckCircle2, Copy, MessageCircle, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { usePage } from '@inertiajs/react'
 import { toast } from 'sonner'
 import { addToCart } from '../lib/cart.js'
 import {
@@ -29,6 +30,10 @@ function getCsrfToken(): string {
 }
 
 export default function QuickInquiryModal({ item, onClose }: Props) {
+  const { site } = usePage<{ site?: { whatsappNumber?: string } }>().props
+  const waNumber = site?.whatsappNumber ?? '6281235693981'
+  const isSoldOnly = item.status !== 'available'
+
   const initialProfile = getSavedCustomerProfile()
   const [customerName, setCustomerName] = useState(initialProfile.customerName)
   const [customerWhatsapp, setCustomerWhatsapp] = useState(initialProfile.customerWhatsapp)
@@ -63,6 +68,30 @@ export default function QuickInquiryModal({ item, onClose }: Props) {
 
   const handleDirectCheckout = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (isSoldOnly) {
+      saveCustomerProfile({ customerName, customerWhatsapp, shippingDestination })
+      const origin = typeof window !== 'undefined' ? window.location.origin : ''
+      const photoUrl = item.primaryPhotoUrl && origin ? `${origin}${item.primaryPhotoUrl}` : ''
+      const pageUrl = origin ? `${origin}/koi/${item.slug}` : ''
+      const lines = [
+        `Halo MR KOI Blitar, saya melihat koi [${item.code}] ${item.name} berstatus ${formatStatus(item.status)}. Saya ingin inquiry / menanyakan ketersediaan koi serupa:`,
+        '',
+        photoUrl ? `Foto: ${photoUrl}` : '',
+        pageUrl ? `Link: ${pageUrl}` : '',
+        `Varietas: ${item.varietyName} • ${item.sizeCm} cm • ${formatSex(item.sex)}`,
+        customerName ? `Nama: ${customerName}` : '',
+        customerWhatsapp ? `WhatsApp: ${customerWhatsapp}` : '',
+        shippingDestination ? `Kota Tujuan: ${shippingDestination}` : '',
+        note ? `Catatan: ${note}` : '',
+      ].filter(Boolean)
+
+      const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(lines.join('\n'))}`
+      window.open(url, '_blank', 'noopener,noreferrer')
+      onClose()
+      return
+    }
+
     setSubmitting(true)
     try {
       const res = await fetch('/inquiries', {
@@ -214,8 +243,21 @@ export default function QuickInquiryModal({ item, onClose }: Props) {
             <div style={{ fontSize: 13, color: '#a1a1aa', marginTop: 2 }}>
               {item.varietyName} • {item.sizeCm} cm • {formatSex(item.sex)}
             </div>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#22c55e', marginTop: 4 }}>
+            <div
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color:
+                  item.status === 'available'
+                    ? '#22c55e'
+                    : item.status === 'reserved'
+                      ? '#f59e0b'
+                      : '#ef4444',
+                marginTop: 4,
+              }}
+            >
               ● {formatStatus(item.status)}
+              {isSoldOnly ? ' (Hanya Inquiry, tidak dapat dibeli)' : ''}
             </div>
             <div style={{ fontSize: 19, fontWeight: 800, color: '#ff2a47', marginTop: 6 }}>
               {formatRupiah(item.priceAmount)}
@@ -373,45 +415,62 @@ export default function QuickInquiryModal({ item, onClose }: Props) {
               </div>
             )}
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: 10,
-                marginTop: 6,
-              }}
-            >
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                className="mrkoi-pill"
-                style={{
-                  color: '#fff',
-                  padding: '11px 12px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                }}
-              >
-                <ShoppingBag size={15} />
-                <span>Masukkan Keranjang</span>
-              </button>
-
+            {isSoldOnly ? (
               <button
                 type="submit"
-                disabled={submitting}
                 className="mrkoi-btn-primary"
                 style={{
+                  width: '100%',
                   padding: '11px 12px',
                   justifyContent: 'center',
                   fontSize: 13.5,
+                  marginTop: 6,
                 }}
               >
                 <MessageCircle size={15} />
-                <span>{submitting ? 'Mengirim...' : 'Checkout WA'}</span>
+                <span>Kirim Inquiry ke WhatsApp</span>
               </button>
-            </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 10,
+                  marginTop: 6,
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="mrkoi-pill"
+                  style={{
+                    color: '#fff',
+                    padding: '11px 12px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <ShoppingBag size={15} />
+                  <span>Masukkan Keranjang</span>
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="mrkoi-btn-primary"
+                  style={{
+                    padding: '11px 12px',
+                    justifyContent: 'center',
+                    fontSize: 13.5,
+                  }}
+                >
+                  <MessageCircle size={15} />
+                  <span>{submitting ? 'Mengirim...' : 'Checkout WA'}</span>
+                </button>
+              </div>
+            )}
           </form>
         )}
       </div>

@@ -1,5 +1,5 @@
 import { Link } from '@adonisjs/inertia/react'
-import { Plus } from 'lucide-react'
+import { MessageCircle, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { formatRupiah, formatSex, formatStatus } from '../lib/format.js'
 import QuickInquiryModal from './quick_inquiry_modal.js'
@@ -33,6 +33,25 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
       <article className="mrkoi-card">
         <Link href={`/koi/${item.slug}`} className="mrkoi-card-media">
           {Boolean(item.isChampion) && <span className="mrkoi-badge-champ">JUARA</span>}
+          {item.status === 'sold' && (
+            <span
+              style={{
+                position: 'absolute',
+                top: 10,
+                right: 10,
+                background: 'rgba(220, 38, 38, 0.94)',
+                color: '#fff',
+                fontSize: 10.5,
+                fontWeight: 800,
+                letterSpacing: '0.1em',
+                padding: '4px 9px',
+                borderRadius: 6,
+                boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
+              }}
+            >
+              SOLD
+            </span>
+          )}
           {item.primaryPhotoUrl ? (
             <img
               src={item.primaryPhotoUrl}
@@ -77,17 +96,28 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
             <Link href={`/koi/${item.slug}`} className="mrkoi-btn-detail">
               Detail →
             </Link>
-            {item.status === 'available' && (
-              <button
-                type="button"
-                onClick={() => setModalOpen(true)}
-                title="Inquiry / Beli Koi"
-                aria-label={`Inquiry atau beli ${item.name}`}
-                className="mrkoi-btn-plus"
-              >
-                <Plus size={16} />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              title={
+                item.status === 'available'
+                  ? 'Inquiry / Beli Koi'
+                  : 'Koi sudah terjual — Kirim Inquiry / Tanya Koi Serupa'
+              }
+              aria-label={
+                item.status === 'available'
+                  ? `Inquiry atau beli ${item.name}`
+                  : `Inquiry ${item.name}`
+              }
+              className="mrkoi-btn-plus"
+              style={
+                item.status !== 'available'
+                  ? { background: '#27272a', borderColor: 'rgba(255,255,255,0.2)' }
+                  : undefined
+              }
+            >
+              {item.status === 'available' ? <Plus size={16} /> : <MessageCircle size={15} />}
+            </button>
           </div>
         </div>
       </article>

@@ -19,7 +19,13 @@ export default class HomeService {
 
     const koiQuery = Koi.query()
       .whereNull('deleted_at')
-      .where('status', 'available')
+      .where((q) => {
+        q.where('status', 'available')
+          .orWhere('status', 'reserved')
+          .orWhere((soldQ) => {
+            soldQ.where('status', 'sold').where('show_when_sold', true)
+          })
+      })
       .preload('variety')
       .preload('media', (mediaQuery) => {
         mediaQuery.orderBy('is_primary', 'desc').orderBy('sort_order', 'asc')
@@ -42,7 +48,12 @@ export default class HomeService {
       koiQuery.where('is_featured', true)
     }
 
-    const koiRecords = await koiQuery.orderBy('id', 'asc').limit(4)
+    const koiRecords = await koiQuery
+      .orderByRaw(
+        "CASE WHEN status = 'available' THEN 0 WHEN status = 'reserved' THEN 1 ELSE 2 END"
+      )
+      .orderBy('id', 'asc')
+      .limit(8)
 
     const hero: HeroBannerDto | null = heroRecord
       ? {

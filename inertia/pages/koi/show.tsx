@@ -282,19 +282,26 @@ export default function KoiShow({ koi, related }: ShowProps) {
                   </button>
                 </>
               ) : (
-                <div
-                  style={{
-                    width: '100%',
-                    padding: '12px 16px',
-                    borderRadius: 12,
-                    background: 'rgba(239, 68, 68, 0.12)',
-                    border: '1px solid rgba(239, 68, 68, 0.35)',
-                    fontSize: 13.5,
-                  }}
-                >
-                  Koi ini berstatus <strong>{formatStatus(koi.status)}</strong> dan tidak dapat
-                  di-inquiry lagi.
-                </div>
+                <>
+                  <div
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      borderRadius: 12,
+                      background: 'rgba(239, 68, 68, 0.12)',
+                      border: '1px solid rgba(239, 68, 68, 0.35)',
+                      fontSize: 13.5,
+                    }}
+                  >
+                    Koi ini berstatus <strong>{formatStatus(koi.status)} (SOLD)</strong> — tidak
+                    dapat dibeli langsung, namun Anda tetap bisa mengirim inquiry untuk menanyakan
+                    ikan serupa.
+                  </div>
+                  <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-btn-primary">
+                    <MessageCircle size={17} />
+                    <span>Kirim Inquiry via WhatsApp</span>
+                  </a>
+                </>
               )}
 
               <button
