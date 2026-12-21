@@ -61,6 +61,8 @@ export default class AdminKoiController {
       await this.savePhotosForKoi(koi, files)
     }
 
+    await this.syncYoutubeVideoForKoi(koi, payload.youtubeUrl)
+
     await audit.log({
       adminId: auth.user?.id ?? null,
       action: 'koi.created',
@@ -84,6 +86,9 @@ export default class AdminKoiController {
       Variety.query().where('is_active', true).orderBy('sort_order', 'asc'),
     ])
 
+    const photoMedia = koi.media.filter((m) => m.type === 'photo')
+    const videoMedia = koi.media.find((m) => m.type === 'video' && m.videoUrl)
+
     return inertia.render('admin/koi/form', {
       koi: {
         id: koi.id,
@@ -103,7 +108,8 @@ export default class AdminKoiController {
         championBadge: koi.championBadge ?? (koi.isChampion ? 'Juara' : ''),
         showWhenSold: koi.showWhenSold,
         description: koi.description ?? '',
-        media: koi.media.map((m) => ({
+        youtubeUrl: videoMedia?.videoUrl ?? '',
+        media: photoMedia.map((m) => ({
           id: m.id,
           filePath: m.filePath,
           isPrimary: m.isPrimary,
@@ -140,6 +146,8 @@ export default class AdminKoiController {
       description: payload.description || null,
     })
     await koi.save()
+
+    await this.syncYoutubeVideoForKoi(koi, payload.youtubeUrl)
 
     await audit.log({
       adminId: auth.user?.id ?? null,
@@ -230,6 +238,30 @@ export default class AdminKoiController {
 
     session.flash('success', `Koi ${koi.name} berhasil dihapus.`)
     return response.redirect().back()
+  }
+
+  private async syncYoutubeVideoForKoi(koi: Koi, rawUrl?: string | null) {
+    const cleanUrl = (rawUrl ?? '').trim()
+    const existing = await KoiMedia.query().where('koi_id', koi.id).where('type', 'video').first()
+
+    if (!cleanUrl) {
+      if (existing) await existing.delete()
+      return
+    }
+
+    if (existing) {
+      existing.videoUrl = cleanUrl
+      await existing.save()
+    } else {
+      await KoiMedia.create({
+        koiId: koi.id,
+        type: 'video',
+        videoUrl: cleanUrl,
+        altText: `Video ${koi.name}`,
+        sortOrder: 999,
+        isPrimary: false,
+      })
+    }
   }
 
   private async savePhotosForKoi(koi: Koi, files: ReturnType<HttpContext['request']['files']>) {

@@ -11,7 +11,8 @@ import type {
 } from '../dto/koi_dto.js'
 
 function mapKoiToCard(k: Koi): KoiCardDto {
-  const primaryMedia = k.media?.[0]
+  const primaryMedia = k.media?.find((m) => m.type === 'photo' && m.filePath) ?? k.media?.[0]
+  const hasVideo = Boolean(k.media?.some((m) => m.type === 'video' && Boolean(m.videoUrl)))
   return {
     id: k.id,
     code: k.code,
@@ -27,6 +28,7 @@ function mapKoiToCard(k: Koi): KoiCardDto {
     isFeatured: Boolean(k.isFeatured),
     isChampion: Boolean(k.isChampion),
     championBadge: k.championBadge ?? null,
+    hasVideo,
     primaryPhotoUrl: primaryMedia?.filePath ?? null,
   }
 }

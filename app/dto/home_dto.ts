@@ -35,6 +35,7 @@ export interface KoiCardDto {
   isFeatured: boolean
   isChampion: boolean
   championBadge: string | null
+  hasVideo?: boolean
   primaryPhotoUrl: string | null
 }
 

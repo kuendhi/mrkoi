@@ -17,6 +17,7 @@ export const adminKoiValidator = vine.compile(
     championBadge: vine.string().trim().maxLength(190).nullable().optional(),
     showWhenSold: vine.boolean().optional(),
     description: vine.string().trim().maxLength(5000).optional(),
+    youtubeUrl: vine.string().trim().maxLength(500).nullable().optional(),
   })
 )
 

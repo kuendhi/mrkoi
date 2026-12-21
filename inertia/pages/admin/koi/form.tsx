@@ -1,9 +1,10 @@
 import { Head, router, useForm } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { Camera, ImagePlus, Trash2, Upload } from 'lucide-react'
+import { Camera, ImagePlus, PlayCircle, Trash2, Upload } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import AdminLayout from '../../../components/admin_layout.js'
+import { extractYoutubeId, getYoutubeThumbnail } from '../../../lib/youtube.js'
 import {
   clearQueuedPhotos,
   formatBytes,
@@ -31,6 +32,7 @@ type KoiFormValue = {
   championBadge?: string
   showWhenSold: boolean
   description: string
+  youtubeUrl?: string
   media: { id: number; filePath: string | null; isPrimary: boolean; altText: string | null }[]
 }
 
@@ -87,6 +89,7 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
     championBadge: koi?.championBadge ?? (koi?.isChampion ? 'Juara' : ''),
     showWhenSold: koi?.showWhenSold ?? true,
     description: koi?.description ?? '',
+    youtubeUrl: koi?.youtubeUrl ?? '',
   })
 
   const [queued, setQueued] = useState<QueuedPhoto[]>([])
@@ -368,6 +371,74 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
             onChange={(e) => form.setData('description', e.target.value)}
             style={inputStyle}
           />
+        </div>
+
+        <div style={{ gridColumn: '1 / -1' }}>
+          <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>
+            Link Video YouTube Koi (Opsional — cukup tempel link YouTube)
+          </label>
+          <input
+            type="url"
+            value={form.data.youtubeUrl}
+            onChange={(e) => form.setData('youtubeUrl', e.target.value)}
+            placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..."
+            style={inputStyle}
+          />
+          {(() => {
+            const ytId = extractYoutubeId(form.data.youtubeUrl)
+            if (form.data.youtubeUrl.trim() && !ytId) {
+              return (
+                <div style={{ fontSize: 12, color: '#dc2626', marginTop: 6 }}>
+                  Format link YouTube belum dikenali. Gunakan link youtube.com atau youtu.be.
+                </div>
+              )
+            }
+            if (!ytId) return null
+            return (
+              <div
+                style={{
+                  marginTop: 8,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: 8,
+                  borderRadius: 10,
+                  border: '1px solid #cbd5e1',
+                  background: '#f8fafc',
+                }}
+              >
+                <div
+                  style={{
+                    position: 'relative',
+                    width: 96,
+                    height: 54,
+                    borderRadius: 6,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <img
+                    src={getYoutubeThumbnail(ytId)}
+                    alt="Preview Thumbnail YouTube"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                  <PlayCircle
+                    size={20}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      margin: 'auto',
+                      color: '#fff',
+                      filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.65))',
+                    }}
+                  />
+                </div>
+                <div style={{ fontSize: 12.5, color: '#0f172a' }}>
+                  <div style={{ fontWeight: 700 }}>Video YouTube Terdeteksi</div>
+                  <div style={{ color: '#64748b' }}>ID: {ytId}</div>
+                </div>
+              </div>
+            )
+          })()}
         </div>
 
         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 18, flexWrap: 'wrap' }}>

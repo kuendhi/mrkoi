@@ -121,7 +121,8 @@ export default class HomeService {
       }))
 
     const featuredKoi: KoiCardDto[] = koiRecords.map((k) => {
-      const primaryMedia = k.media[0]
+      const primaryMedia = k.media.find((m) => m.type === 'photo' && m.filePath) ?? k.media[0]
+      const hasVideo = k.media.some((m) => m.type === 'video' && Boolean(m.videoUrl))
       return {
         id: k.id,
         code: k.code,
@@ -137,6 +138,7 @@ export default class HomeService {
         isFeatured: Boolean(k.isFeatured),
         isChampion: Boolean(k.isChampion),
         championBadge: k.championBadge ?? null,
+        hasVideo,
         primaryPhotoUrl: primaryMedia?.filePath ?? null,
       }
     })

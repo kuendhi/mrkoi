@@ -1,6 +1,6 @@
 import { Head, usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { MessageCircle, Plus, Share2, Trophy } from 'lucide-react'
+import { Maximize2, MessageCircle, Play, Plus, Share2, Trophy, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import PublicLayout from '../../components/mrkoi_layout.js'
@@ -8,6 +8,7 @@ import KoiCard from '../../components/koi_card.js'
 import type { KoiCardItem } from '../../components/koi_card.js'
 import { addToCart } from '../../lib/cart.js'
 import { formatRupiah, formatSex, formatStatus } from '../../lib/format.js'
+import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '../../lib/youtube.js'
 
 type KoiMedia = {
   id: number
@@ -47,8 +48,37 @@ export default function KoiShow({ koi, related }: ShowProps) {
   }>().props
 
   const photos = koi.media.filter((m) => m.type === 'photo' && m.filePath)
+  const videoItem = koi.media.find((m) => m.type === 'video' && m.videoUrl)
+  const youtubeId = extractYoutubeId(videoItem?.videoUrl)
+
+  type GalleryEntry =
+    | { kind: 'photo'; id: number; src: string; alt: string }
+    | { kind: 'video'; id: number; youtubeId: string; thumb: string }
+
+  const galleryItems: GalleryEntry[] = [
+    ...photos.map((p) => ({
+      kind: 'photo' as const,
+      id: p.id,
+      src: p.filePath as string,
+      alt: p.altText ?? koi.name,
+    })),
+    ...(youtubeId && videoItem
+      ? [
+          {
+            kind: 'video' as const,
+            id: videoItem.id,
+            youtubeId,
+            thumb: getYoutubeThumbnail(youtubeId),
+          },
+        ]
+      : []),
+  ]
+
   const [selectedIdx, setSelectedIdx] = useState(0)
-  const activePhoto = photos[selectedIdx]?.filePath ?? koi.primaryPhotoUrl
+  const [playingInline, setPlayingInline] = useState(false)
+  const [expandedVideoOpen, setExpandedVideoOpen] = useState(false)
+  const activeEntry = galleryItems[selectedIdx] ?? galleryItems[0] ?? null
+  const activePhoto = activeEntry?.kind === 'photo' ? activeEntry.src : koi.primaryPhotoUrl
 
   const waNumber = site?.whatsappNumber ?? '6281235693981'
   const pageUrl = typeof window !== 'undefined' ? window.location.href : `/koi/${koi.slug}`
@@ -101,7 +131,97 @@ export default function KoiShow({ koi, related }: ShowProps) {
                   {(koi.championBadge || 'JUARA').toUpperCase()}
                 </span>
               )}
-              {activePhoto ? (
+              {activeEntry?.kind === 'video' ? (
+                playingInline ? (
+                  <>
+                    <iframe
+                      src={getYoutubeEmbedUrl(activeEntry.youtubeId, true)}
+                      title={`Video ${koi.name}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      style={{ width: '100%', height: '100%', border: 0 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setExpandedVideoOpen(true)}
+                      aria-label="Perbesar video"
+                      style={{
+                        position: 'absolute',
+                        top: 10,
+                        right: 10,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        background: 'rgba(15, 23, 42, 0.85)',
+                        color: '#fff',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        border: '1px solid rgba(255,255,255,0.2)',
+                      }}
+                    >
+                      <Maximize2 size={13} />
+                      <span>Perbesar</span>
+                    </button>
+                  </>
+                ) : (
+                  <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                    <img
+                      src={activeEntry.thumb}
+                      alt={`Thumbnail Video ${koi.name}`}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPlayingInline(true)}
+                      aria-label={`Putar video ${koi.name}`}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        margin: 'auto',
+                        width: 68,
+                        height: 68,
+                        borderRadius: '999px',
+                        background: 'rgba(220, 38, 38, 0.92)',
+                        color: '#fff',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxShadow: '0 10px 28px rgba(0,0,0,0.55)',
+                        border: '2px solid rgba(255,255,255,0.85)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Play size={28} fill="currentColor" style={{ marginLeft: 3 }} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedVideoOpen(true)}
+                      aria-label="Perbesar video"
+                      style={{
+                        position: 'absolute',
+                        bottom: 12,
+                        right: 12,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        padding: '6px 11px',
+                        borderRadius: 8,
+                        background: 'rgba(15, 23, 42, 0.85)',
+                        color: '#fff',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        border: '1px solid rgba(255,255,255,0.2)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Maximize2 size={13} />
+                      <span>Perbesar</span>
+                    </button>
+                  </div>
+                )
+              ) : activePhoto ? (
                 <img
                   src={activePhoto}
                   alt={koi.name}
@@ -112,18 +232,23 @@ export default function KoiShow({ koi, related }: ShowProps) {
               )}
             </div>
 
-            {photos.length > 1 && (
+            {galleryItems.length > 1 && (
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {photos.map((m, idx) => (
+                {galleryItems.map((entry, idx) => (
                   <button
-                    key={m.id}
+                    key={`${entry.kind}-${entry.id}`}
                     type="button"
-                    onClick={() => setSelectedIdx(idx)}
+                    onClick={() => {
+                      setSelectedIdx(idx)
+                      setPlayingInline(false)
+                    }}
                     style={{
+                      position: 'relative',
                       width: 68,
                       height: 82,
                       borderRadius: 10,
                       overflow: 'hidden',
+                      background: '#062140',
                       border:
                         idx === selectedIdx
                           ? '2px solid var(--mrkoi-red)'
@@ -131,12 +256,89 @@ export default function KoiShow({ koi, related }: ShowProps) {
                     }}
                   >
                     <img
-                      src={m.filePath ?? ''}
-                      alt={m.altText ?? koi.name}
+                      src={entry.kind === 'photo' ? entry.src : entry.thumb}
+                      alt={entry.kind === 'photo' ? entry.alt : `Video ${koi.name}`}
                       style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                     />
+                    {entry.kind === 'video' && (
+                      <span
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: 'rgba(0,0,0,0.38)',
+                          color: '#fff',
+                        }}
+                      >
+                        <Play size={18} fill="currentColor" />
+                      </span>
+                    )}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {expandedVideoOpen && youtubeId && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Video ${koi.name}`}
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) setExpandedVideoOpen(false)
+                }}
+                style={{
+                  position: 'fixed',
+                  inset: 0,
+                  zIndex: 90,
+                  background: 'rgba(0,0,0,0.86)',
+                  backdropFilter: 'blur(6px)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: 16,
+                }}
+              >
+                <div style={{ width: '100%', maxWidth: 880, position: 'relative' }}>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedVideoOpen(false)}
+                    aria-label="Tutup video"
+                    style={{
+                      position: 'absolute',
+                      top: -40,
+                      right: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      color: '#fff',
+                      fontSize: 13,
+                      fontWeight: 600,
+                    }}
+                  >
+                    <X size={18} />
+                    <span>Tutup</span>
+                  </button>
+                  <div
+                    style={{
+                      width: '100%',
+                      aspectRatio: '16 / 9',
+                      borderRadius: 14,
+                      overflow: 'hidden',
+                      background: '#000',
+                      boxShadow: '0 24px 60px rgba(0,0,0,0.7)',
+                    }}
+                  >
+                    <iframe
+                      src={getYoutubeEmbedUrl(youtubeId, true)}
+                      title={`Video ${koi.name}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      style={{ width: '100%', height: '100%', border: 0 }}
+                    />
+                  </div>
+                </div>
               </div>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { Link } from '@adonisjs/inertia/react'
-import { MessageCircle, Plus } from 'lucide-react'
+import { MessageCircle, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { formatRupiah, formatSex, formatStatus } from '../lib/format.js'
 import QuickInquiryModal from './quick_inquiry_modal.js'
@@ -16,6 +16,7 @@ export type KoiCardItem = {
   status: 'available' | 'reserved' | 'sold'
   isChampion: boolean
   championBadge?: string | null
+  hasVideo?: boolean
   primaryPhotoUrl: string | null
 }
 
@@ -55,6 +56,29 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
               }}
             >
               SOLD
+            </span>
+          )}
+          {Boolean(item.hasVideo) && (
+            <span
+              style={{
+                position: 'absolute',
+                bottom: 10,
+                left: 10,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                background: 'rgba(15, 23, 42, 0.84)',
+                border: '1px solid rgba(255,255,255,0.2)',
+                color: '#fff',
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                padding: '3px 7px',
+                borderRadius: 6,
+              }}
+            >
+              <Play size={10} fill="currentColor" />
+              VIDEO
             </span>
           )}
           {item.primaryPhotoUrl ? (
