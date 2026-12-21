@@ -76,6 +76,7 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
   const [offsetY, setOffsetY] = useState(0)
   const [processing, setProcessing] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [removeImage, setRemoveImage] = useState(false)
 
   const cameraRef = useRef<HTMLInputElement | null>(null)
   const galleryRef = useRef<HTMLInputElement | null>(null)
@@ -180,6 +181,8 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
     if (queued) {
       const ext = queued.blob.type === 'image/webp' ? 'webp' : 'jpg'
       fd.append('image', queued.blob, `hero-banner.${ext}`)
+    } else if (removeImage) {
+      fd.append('removeImage', 'true')
     }
     setSubmitting(true)
     router.post('/admin/banners', fd, {
@@ -187,6 +190,7 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
       onSuccess: () => {
         void clearQueuedPhotos(BANNER_SCOPE)
         setQueued(null)
+        setRemoveImage(false)
       },
       onFinish: () => setSubmitting(false),
     })
@@ -550,7 +554,7 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
             </div>
           )}
 
-          {banner?.imagePath && !queued && (
+          {banner?.imagePath && !queued && !removeImage && (
             <div style={{ marginTop: 8 }}>
               <div style={{ fontSize: 12, color: '#64748b', marginBottom: 6 }}>
                 Banner Aktif Saat Ini:
@@ -564,8 +568,67 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
                   objectFit: 'cover',
                   borderRadius: 10,
                   border: '1px solid #cbd5e1',
+                  display: 'block',
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setRemoveImage(true)}
+                style={{
+                  marginTop: 8,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 12px',
+                  borderRadius: 8,
+                  border: '1px solid #fecaca',
+                  background: '#fef2f2',
+                  color: '#dc2626',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <Trash2 size={13} />
+                <span>Hapus Gambar Ikan</span>
+              </button>
+            </div>
+          )}
+
+          {banner?.imagePath && !queued && removeImage && (
+            <div
+              style={{
+                marginTop: 8,
+                padding: '10px 12px',
+                borderRadius: 10,
+                border: '1px solid #fecaca',
+                background: '#fef2f2',
+                color: '#991b1b',
+                fontSize: 12.5,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                maxWidth: 380,
+              }}
+            >
+              <span>Gambar ikan akan dihapus saat Anda klik Simpan Banner Hero.</span>
+              <button
+                type="button"
+                onClick={() => setRemoveImage(false)}
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 6,
+                  border: '1px solid #cbd5e1',
+                  background: '#fff',
+                  color: '#0f172a',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Urungkan
+              </button>
             </div>
           )}
         </div>

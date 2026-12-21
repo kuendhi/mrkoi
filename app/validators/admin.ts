@@ -56,6 +56,7 @@ export const adminBannerValidator = vine.compile(
     ctaLabel: vine.string().trim().maxLength(80).optional(),
     ctaUrl: vine.string().trim().maxLength(255).optional(),
     isActive: vine.boolean().optional(),
+    removeImage: vine.boolean().optional(),
   })
 )
 

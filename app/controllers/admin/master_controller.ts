@@ -109,13 +109,16 @@ export default class MasterController {
       size: '8mb',
       extnames: ['jpg', 'jpeg', 'png', 'webp'],
     })
+    const mediaService = new MediaService()
     if (imageFile && imageFile.isValid) {
-      const mediaService = new MediaService()
       const saved = await mediaService.saveWebpImage(imageFile, 'banners')
       if (banner.imagePath) {
         await mediaService.deletePublicFile(banner.imagePath)
       }
       banner.imagePath = saved.filePath
+    } else if (payload.removeImage && banner.imagePath) {
+      await mediaService.deletePublicFile(banner.imagePath)
+      banner.imagePath = null
     }
 
     banner.merge({
