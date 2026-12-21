@@ -1,14 +1,9 @@
 import { Head, router, useForm } from '@inertiajs/react'
-import { Camera, Crop, Edit, ImagePlus, Trash2, Trophy, X } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { Edit, Trash2, Trophy, X } from 'lucide-react'
+import { useState } from 'react'
 import AdminLayout from '../../components/admin_layout.js'
-import {
-  clearQueuedPhotos,
-  compressCroppedCanvasToLocal,
-  formatBytes,
-  removeQueuedPhoto,
-} from '../../lib/local_photo_queue.js'
+import FreeCropUploader from '../../components/free_crop_uploader.js'
+import { clearQueuedPhotos } from '../../lib/local_photo_queue.js'
 import type { QueuedPhoto } from '../../lib/local_photo_queue.js'
 
 type ReadyChampionItem = {
@@ -29,25 +24,8 @@ type Props = {
   koiOptions: { id: number; label: string }[]
 }
 
-const READY_CHAMPION_SCOPE = 'ready-champion-edit'
-
-function ReadyChampionPhotoPreview({ item }: { item: QueuedPhoto }) {
-  const url = useMemo(() => URL.createObjectURL(item.blob), [item.blob])
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
-  return (
-    <img
-      src={url}
-      alt="Preview Foto Ready for Champion"
-      style={{
-        maxHeight: 220,
-        maxWidth: '100%',
-        objectFit: 'contain',
-        borderRadius: 8,
-        border: '1px solid #cbd5e1',
-      }}
-    />
-  )
-}
+const CREATE_SCOPE = 'ready-champion-create'
+const EDIT_SCOPE = 'ready-champion-edit'
 
 export default function AdminReadyChampions({ items, koiOptions }: Props) {
   const form = useForm({
@@ -59,6 +37,10 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
     description: '',
   })
 
+  const [createQueued, setCreateQueued] = useState<QueuedPhoto | null>(null)
+  const [createProcessing, setCreateProcessing] = useState(false)
+  const [submittingCreate, setSubmittingCreate] = useState(false)
+
   const [editing, setEditing] = useState<ReadyChampionItem | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [editEventName, setEditEventName] = useState('')
@@ -67,25 +49,9 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
   const [editKoiId, setEditKoiId] = useState<string>('')
   const [editDescription, setEditDescription] = useState('')
   const [removePhoto, setRemovePhoto] = useState(false)
+  const [editQueued, setEditQueued] = useState<QueuedPhoto | null>(null)
+  const [editProcessing, setEditProcessing] = useState(false)
   const [submittingEdit, setSubmittingEdit] = useState(false)
-
-  const [queued, setQueued] = useState<QueuedPhoto | null>(null)
-  const [rawFile, setRawFile] = useState<File | null>(null)
-  const [rawUrl, setRawUrl] = useState<string | null>(null)
-  const [cropTop, setCropTop] = useState(0)
-  const [cropBottom, setCropBottom] = useState(0)
-  const [cropLeft, setCropLeft] = useState(0)
-  const [cropRight, setCropRight] = useState(0)
-  const [processing, setProcessing] = useState(false)
-
-  const cameraRef = useRef<HTMLInputElement | null>(null)
-  const galleryRef = useRef<HTMLInputElement | null>(null)
-
-  useEffect(() => {
-    return () => {
-      if (rawUrl) URL.revokeObjectURL(rawUrl)
-    }
-  }, [rawUrl])
 
   const openEditModal = (c: ReadyChampionItem) => {
     setEditing(c)
@@ -96,82 +62,43 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
     setEditKoiId(c.koiId ? String(c.koiId) : '')
     setEditDescription(c.description ?? '')
     setRemovePhoto(false)
-    setQueued(null)
-    if (rawUrl) URL.revokeObjectURL(rawUrl)
-    setRawFile(null)
-    setRawUrl(null)
-    void clearQueuedPhotos(READY_CHAMPION_SCOPE)
+    setEditQueued(null)
+    void clearQueuedPhotos(EDIT_SCOPE)
   }
 
   const closeEditModal = () => {
     setEditing(null)
-    if (rawUrl) URL.revokeObjectURL(rawUrl)
-    setRawFile(null)
-    setRawUrl(null)
-    setQueued(null)
-    void clearQueuedPhotos(READY_CHAMPION_SCOPE)
+    setEditQueued(null)
+    void clearQueuedPhotos(EDIT_SCOPE)
   }
 
-  const handlePickFile = (files: FileList | null) => {
-    const file = files?.[0]
-    if (!file) return
-    if (rawUrl) URL.revokeObjectURL(rawUrl)
-    const url = URL.createObjectURL(file)
-    setCropTop(0)
-    setCropBottom(0)
-    setCropLeft(0)
-    setCropRight(0)
-    setRawFile(file)
-    setRawUrl(url)
-    setRemovePhoto(false)
-
-    if (cameraRef.current) cameraRef.current.value = ''
-    if (galleryRef.current) galleryRef.current.value = ''
-  }
-
-  const handleApplyFreeCrop = async () => {
-    if (!rawFile || !rawUrl) return
-    const widthPct = Math.max(10, 100 - cropLeft - cropRight)
-    const heightPct = Math.max(10, 100 - cropTop - cropBottom)
-
-    setProcessing(true)
-    try {
-      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const el = new Image()
-        el.onload = () => resolve(el)
-        el.onerror = () => reject(new Error('Gagal memuat gambar.'))
-        el.src = rawUrl
-      })
-
-      const sx = Math.round((cropLeft / 100) * img.naturalWidth)
-      const sy = Math.round((cropTop / 100) * img.naturalHeight)
-      const sw = Math.max(10, Math.round((widthPct / 100) * img.naturalWidth))
-      const sh = Math.max(10, Math.round((heightPct / 100) * img.naturalHeight))
-
-      const canvas = document.createElement('canvas')
-      canvas.width = sw
-      canvas.height = sh
-      const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('Canvas tidak tersedia.')
-
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh)
-
-      const saved = await compressCroppedCanvasToLocal(
-        READY_CHAMPION_SCOPE,
-        rawFile.name,
-        rawFile.size,
-        canvas
-      )
-      setQueued(saved)
-      setRawFile(null)
-      URL.revokeObjectURL(rawUrl)
-      setRawUrl(null)
-      toast.success(`Foto disimpan lokal & diperkecil (${formatBytes(saved.compressedBytes)}).`)
-    } catch {
-      toast.error('Gagal memproses foto.')
-    } finally {
-      setProcessing(false)
+  const handleCreateSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    const fd = new FormData()
+    fd.append('title', form.data.title)
+    fd.append('eventName', form.data.eventName)
+    fd.append('year', String(form.data.year))
+    fd.append('location', form.data.location)
+    if (form.data.koiId) fd.append('koiId', String(form.data.koiId))
+    fd.append('description', form.data.description)
+    if (createQueued) {
+      const ext = createQueued.blob.type === 'image/webp' ? 'webp' : 'jpg'
+      fd.append('photo', createQueued.blob, `ready-champion.${ext}`)
     }
+
+    setSubmittingCreate(true)
+    router.post('/admin/ready-for-champions', fd, {
+      forceFormData: true,
+      onSuccess: (page) => {
+        const pageFlash = (page.props as { flash?: { error?: string } }).flash
+        if (!pageFlash?.error) {
+          form.reset('title', 'eventName', 'location', 'description')
+          setCreateQueued(null)
+          void clearQueuedPhotos(CREATE_SCOPE)
+        }
+      },
+      onFinish: () => setSubmittingCreate(false),
+    })
   }
 
   const handleSaveEdit = (e: React.FormEvent) => {
@@ -184,9 +111,9 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
     fd.append('location', editLocation)
     if (editKoiId) fd.append('koiId', editKoiId)
     fd.append('description', editDescription)
-    if (queued) {
-      const ext = queued.blob.type === 'image/webp' ? 'webp' : 'jpg'
-      fd.append('photo', queued.blob, `ready-champion-${editing.id}.${ext}`)
+    if (editQueued) {
+      const ext = editQueued.blob.type === 'image/webp' ? 'webp' : 'jpg'
+      fd.append('photo', editQueued.blob, `ready-champion-${editing.id}.${ext}`)
     } else if (removePhoto) {
       fd.append('removePhoto', 'true')
     }
@@ -217,16 +144,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
       <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 18 }}>Kelola Ready for Champion</h1>
 
       <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          form.transform((d) => ({
-            ...d,
-            koiId: d.koiId ? Number(d.koiId) : null,
-          }))
-          form.post('/admin/ready-for-champions', {
-            onSuccess: () => form.reset('title', 'eventName', 'location', 'description'),
-          })
-        }}
+        onSubmit={handleCreateSubmit}
         style={{
           background: '#fff',
           border: '1px solid #e4e4e7',
@@ -240,6 +158,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
       >
         <input
           type="text"
+          required
           placeholder="Predikat / Prospek (mis. Tategoi Show Quality)"
           value={form.data.title}
           onChange={(e) => form.setData('title', e.target.value)}
@@ -247,6 +166,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
         />
         <input
           type="text"
+          required
           placeholder="Target Ajang / Catatan (mis. ZNA / All Indonesia)"
           value={form.data.eventName}
           onChange={(e) => form.setData('eventName', e.target.value)}
@@ -254,6 +174,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
         />
         <input
           type="number"
+          required
           placeholder="Tahun"
           value={form.data.year}
           onChange={(e) => form.setData('year', Number(e.target.value))}
@@ -261,6 +182,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
         />
         <input
           type="text"
+          required
           placeholder="Lokasi / Farm (Blitar)"
           value={form.data.location}
           onChange={(e) => form.setData('location', e.target.value)}
@@ -278,19 +200,47 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
             </option>
           ))}
         </select>
-        <button
-          type="submit"
+
+        <div
           style={{
-            background: '#dc2626',
-            color: '#fff',
-            padding: '9px 16px',
-            borderRadius: 8,
-            fontWeight: 600,
-            fontSize: 13.5,
+            gridColumn: '1 / -1',
+            borderTop: '1px solid #e2e8f0',
+            paddingTop: 12,
+            marginTop: 4,
           }}
         >
-          + Tambah Ready for Champion
-        </button>
+          <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 4 }}>
+            Upload Foto Ready for Champion (Kamera HP / Galeri • Free Crop • 300–500 KB)
+          </div>
+          <p style={{ fontSize: 12, color: '#64748b', marginBottom: 10 }}>
+            Terima file ukuran berapa pun, crop bebas (default utuh 100%), simpan lokal lalu
+            diperkecil ke 300–500 KB sebelum diunggah.
+          </p>
+          <FreeCropUploader
+            scope={CREATE_SCOPE}
+            queued={createQueued}
+            onChangeQueued={setCreateQueued}
+            onProcessingChange={setCreateProcessing}
+          />
+        </div>
+
+        <div style={{ gridColumn: '1 / -1' }}>
+          <button
+            type="submit"
+            disabled={submittingCreate || createProcessing}
+            style={{
+              background: '#dc2626',
+              color: '#fff',
+              padding: '10px 18px',
+              borderRadius: 8,
+              fontWeight: 700,
+              fontSize: 13.5,
+              cursor: 'pointer',
+            }}
+          >
+            {submittingCreate ? 'Menyimpan...' : '+ Tambah Ready for Champion'}
+          </button>
+        </div>
       </form>
 
       <div
@@ -581,7 +531,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
                         display: 'block',
                       }}
                     />
-                    {editing.photoPath && !queued && (
+                    {editing.photoPath && !editQueued && (
                       <button
                         type="button"
                         onClick={() => setRemovePhoto(true)}
@@ -607,7 +557,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
                   </div>
                 )}
 
-                {editing.photoPath && !queued && removePhoto && (
+                {editing.photoPath && !editQueued && removePhoto && (
                   <div
                     style={{
                       marginBottom: 12,
@@ -641,242 +591,13 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
                   </div>
                 )}
 
-                <input
-                  ref={cameraRef}
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={(e) => handlePickFile(e.target.files)}
-                  style={{ display: 'none' }}
+                <FreeCropUploader
+                  scope={EDIT_SCOPE}
+                  queued={editQueued}
+                  onChangeQueued={setEditQueued}
+                  onPickStart={() => setRemovePhoto(false)}
+                  onProcessingChange={setEditProcessing}
                 />
-                <input
-                  ref={galleryRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => handlePickFile(e.target.files)}
-                  style={{ display: 'none' }}
-                />
-
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-                  <button
-                    type="button"
-                    onClick={() => cameraRef.current?.click()}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      background: '#0f172a',
-                      color: '#fff',
-                      padding: '8px 12px',
-                      borderRadius: 8,
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Camera size={14} />
-                    <span>Ambil dari Kamera HP</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => galleryRef.current?.click()}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      background: '#f1f5f9',
-                      border: '1px solid #cbd5e1',
-                      color: '#0f172a',
-                      padding: '8px 12px',
-                      borderRadius: 8,
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <ImagePlus size={14} />
-                    <span>Pilih dari Galeri Foto</span>
-                  </button>
-                </div>
-
-                {rawUrl && (
-                  <div
-                    style={{
-                      background: '#0f172a',
-                      color: '#fff',
-                      borderRadius: 12,
-                      padding: 14,
-                      marginBottom: 12,
-                    }}
-                  >
-                    <div
-                      style={{ fontSize: 12, fontWeight: 700, color: '#facc15', marginBottom: 8 }}
-                    >
-                      Free Crop Foto (Default Utuh 100%)
-                    </div>
-                    <div
-                      style={{
-                        position: 'relative',
-                        display: 'inline-block',
-                        maxWidth: '100%',
-                        marginBottom: 10,
-                        overflow: 'hidden',
-                        borderRadius: 8,
-                        background: '#020617',
-                      }}
-                    >
-                      <img
-                        src={rawUrl}
-                        alt="Free Crop Ready Champion"
-                        style={{ maxHeight: 240, maxWidth: '100%', display: 'block' }}
-                      />
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: `${cropTop}%`,
-                          bottom: `${cropBottom}%`,
-                          left: `${cropLeft}%`,
-                          right: `${cropRight}%`,
-                          border: '2px solid #facc15',
-                          boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.55)',
-                          pointerEvents: 'none',
-                        }}
-                      />
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
-                        gap: 8,
-                        fontSize: 11.5,
-                        marginBottom: 10,
-                      }}
-                    >
-                      <label>
-                        Potong Atas ({cropTop}%)
-                        <input
-                          type="range"
-                          min={0}
-                          max={45}
-                          value={cropTop}
-                          onChange={(e) => setCropTop(Number(e.target.value))}
-                          style={{ width: '100%' }}
-                        />
-                      </label>
-                      <label>
-                        Potong Bawah ({cropBottom}%)
-                        <input
-                          type="range"
-                          min={0}
-                          max={45}
-                          value={cropBottom}
-                          onChange={(e) => setCropBottom(Number(e.target.value))}
-                          style={{ width: '100%' }}
-                        />
-                      </label>
-                      <label>
-                        Potong Kiri ({cropLeft}%)
-                        <input
-                          type="range"
-                          min={0}
-                          max={45}
-                          value={cropLeft}
-                          onChange={(e) => setCropLeft(Number(e.target.value))}
-                          style={{ width: '100%' }}
-                        />
-                      </label>
-                      <label>
-                        Potong Kanan ({cropRight}%)
-                        <input
-                          type="range"
-                          min={0}
-                          max={45}
-                          value={cropRight}
-                          onChange={(e) => setCropRight(Number(e.target.value))}
-                          style={{ width: '100%' }}
-                        />
-                      </label>
-                    </div>
-
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <button
-                        type="button"
-                        disabled={processing}
-                        onClick={() => void handleApplyFreeCrop()}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          background: '#e11d48',
-                          color: '#fff',
-                          padding: '7px 12px',
-                          borderRadius: 8,
-                          fontSize: 12.5,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <Crop size={14} />
-                        <span>{processing ? 'Memproses...' : 'Terapkan Crop & Perkecil'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (rawUrl) URL.revokeObjectURL(rawUrl)
-                          setRawUrl(null)
-                          setRawFile(null)
-                        }}
-                        style={{
-                          padding: '7px 12px',
-                          borderRadius: 8,
-                          background: 'rgba(255,255,255,0.12)',
-                          color: '#fff',
-                          fontSize: 12.5,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Batal
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {queued && (
-                  <div
-                    style={{
-                      border: '1px solid #86efac',
-                      background: '#f0fdf4',
-                      borderRadius: 10,
-                      padding: 10,
-                    }}
-                  >
-                    <ReadyChampionPhotoPreview item={queued} />
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#166534', marginTop: 6 }}>
-                      Siap diupload ({formatBytes(queued.compressedBytes)}) • Asli:{' '}
-                      {formatBytes(queued.originalBytes)}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void removeQueuedPhoto(queued.id)
-                        setQueued(null)
-                      }}
-                      style={{
-                        marginTop: 4,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 12,
-                        color: '#dc2626',
-                        fontWeight: 600,
-                      }}
-                    >
-                      <Trash2 size={13} />
-                      <span>Hapus Foto Antrean</span>
-                    </button>
-                  </div>
-                )}
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
@@ -898,7 +619,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingEdit || processing}
+                  disabled={submittingEdit || editProcessing}
                   style={{
                     background: '#e11d48',
                     color: '#fff',
