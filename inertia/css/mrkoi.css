@@ -533,6 +533,45 @@
   justify-content: center;
 }
 
+@keyframes mrkoiKoiSwim {
+  0% {
+    transform: translate3d(0, 2px, 0) rotate(-1.5deg);
+  }
+  25% {
+    transform: translate3d(-1.5px, -2px, 0) rotate(0.4deg);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) rotate(1.5deg);
+  }
+  75% {
+    transform: translate3d(1.5px, -1px, 0) rotate(-0.4deg);
+  }
+  100% {
+    transform: translate3d(0, 2px, 0) rotate(-1.5deg);
+  }
+}
+
+.mrkoi-hof-photo-inner img {
+  transform-origin: 50% 72%;
+  will-change: transform;
+  animation: mrkoiKoiSwim 5.2s ease-in-out infinite;
+}
+
+.mrkoi-hof-card:nth-child(2n) .mrkoi-hof-photo-inner img {
+  animation-delay: -1.7s;
+}
+
+.mrkoi-hof-card:nth-child(3n) .mrkoi-hof-photo-inner img {
+  animation-delay: -3.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mrkoi-hof-photo-inner img {
+    animation: none;
+    will-change: auto;
+  }
+}
+
 .mrkoi-hof-id-badge {
   position: absolute;
   top: 10px;
