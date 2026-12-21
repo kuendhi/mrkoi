@@ -6,9 +6,12 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Hand,
   Image,
   MessageSquare,
+  Play,
   Receipt,
+  RotateCcw,
   Search,
   Smartphone,
   Sparkles,
@@ -17,12 +20,21 @@ import {
 import { useMemo, useState } from 'react'
 import AdminLayout from '../../components/admin_layout.js'
 
+type HotspotBox = {
+  top: string
+  left: string
+  width: string
+  height: string
+  label: string
+}
+
 type TutorialStep = {
   stepNumber: number
   title: string
   instruction: string
   tip?: string
   screenshot?: string
+  hotspot?: HotspotBox
 }
 
 type TutorialItem = {
@@ -43,6 +55,7 @@ const SYNONYMS: Record<string, string[]> = {
   bayar: ['transfer', 'cash', 'tunai', 'bukti', 'transaksi', 'lunas', 'dp'],
   banner: ['hero', 'utama', 'crop', '4:3'],
   wa: ['whatsapp', 'pesan', 'inquiry', 'pelanggan', 'nomor', 'chat'],
+  simulasi: ['latihan', 'coba', 'praktik', 'klik'],
 }
 
 const TUTORIALS: TutorialItem[] = [
@@ -74,16 +87,24 @@ const TUTORIALS: TutorialItem[] = [
         stepNumber: 1,
         title: 'Buka Menu "Koi" Setelah Login',
         instruction:
-          'Setelah berhasil masuk ke Dashboard Admin dari HP, ketuk tombol garis tiga (≡) di kanan atas untuk membuka menu, lalu ketuk menu "Koi".',
-        tip: 'Menu Koi berwarna merah jika sedang aktif.',
+          'Setelah berhasil masuk ke Dashboard Admin dari HP, ketuk tombol garis tiga (≡) di kanan atas untuk membuka menu, lalu ketuk menu "Koi" yang diberi tanda kotak merah.',
+        tip: 'Menu Koi adalah tempat semua daftar stok ikan Anda.',
         screenshot: '/tutorials/step-1-menu-koi.webp',
+        hotspot: { top: '26.8%', left: '6%', width: '88%', height: '5.5%', label: 'Klik menu Koi' },
       },
       {
         stepNumber: 2,
         title: 'Ketuk Tombol "+ Tambah Koi"',
         instruction:
-          'Di halaman Kelola Koi, Anda akan melihat daftar semua ikan yang sudah ada. Ketuk tombol merah "+ Tambah Koi" di bagian kanan atas untuk mulai mengisi stok ikan baru.',
+          'Di halaman Kelola Koi, ketuk tombol merah "+ Tambah Koi" di pojok kanan atas untuk mulai mengisi data ikan baru.',
         screenshot: '/tutorials/step-2-kelola-koi.webp',
+        hotspot: {
+          top: '9.8%',
+          left: '64.5%',
+          width: '33%',
+          height: '6%',
+          label: 'Klik + Tambah Koi',
+        },
       },
       {
         stepNumber: 3,
@@ -92,22 +113,43 @@ const TUTORIALS: TutorialItem[] = [
           'Isi Kode Koi (misal: MRK-006), Nama Koi (misal: Kohaku Hinata), pilih Varietas, Ukuran (cm), Jenis Kelamin, dan Harga dalam Rupiah utuh (contoh: 8500000 untuk Rp8.500.000).',
         tip: 'Centang "Unggulan di Beranda" jika ingin ikan ini langsung tampil di halaman depan.',
         screenshot: '/tutorials/step-3-isi-form-koi.webp',
+        hotspot: {
+          top: '21.5%',
+          left: '6%',
+          width: '88%',
+          height: '7.8%',
+          label: 'Isi form data koi',
+        },
       },
       {
         stepNumber: 4,
         title: 'Ambil Foto dari Kamera HP / Galeri (Otomatis 300–500 KB)',
         instruction:
-          'Gulir ke kotak "Siapkan Foto Koi". Pilih "Ambil dari Kamera HP" untuk langsung memotret ikan, atau "Pilih dari Galeri Foto" untuk memilih foto dari HP. Foto ukuran berapapun akan disimpan sementara di HP Anda dan otomatis diperkecil ke 300–500 KB hingga muncul label hijau "Siap diupload".',
+          'Gulir ke kotak "Siapkan Foto Koi". Ketuk "Ambil dari Kamera HP" untuk memotret langsung, atau ketuk "Pilih dari Galeri Foto". Foto ukuran berapapun disimpan di HP Anda dan otomatis diperkecil ke 300–500 KB hingga muncul label hijau "Siap diupload".',
         tip: 'Anda bisa memilih lebih dari 1 foto sekaligus sebelum menekan tombol simpan.',
         screenshot: '/tutorials/step-4-siap-upload.webp',
+        hotspot: {
+          top: '29.6%',
+          left: '7%',
+          width: '51%',
+          height: '5.5%',
+          label: 'Klik Kamera / Galeri',
+        },
       },
       {
         stepNumber: 5,
         title: 'Simpan & Cek Foto Sudah Terupload di Server',
         instruction:
-          'Ketuk tombol merah "Simpan Koi & Upload Foto". Sistem akan menyimpan data ikan sekaligus mengunggah foto ke server. Setelah selesai, foto akan muncul di bagian "Foto Tersimpan di Server" dengan tanda "Foto Utama".',
-        tip: 'Jika mengupload beberapa foto, Anda bisa mengetuk "Jadikan Utama" pada foto terbaik untuk dijadikan sampul katalog.',
+          'Ketuk tombol merah "Simpan Data Koi" (atau "Simpan Koi & Upload Foto"). Setelah selesai, foto otomatis muncul di bagian "Foto Tersimpan di Server" sebagai Foto Utama.',
+        tip: 'Jika mengupload beberapa foto, ketuk "Jadikan Utama" pada foto terbaik untuk dijadikan sampul katalog.',
         screenshot: '/tutorials/step-5-berhasil-terupload.webp',
+        hotspot: {
+          top: '2.2%',
+          left: '7%',
+          width: '42%',
+          height: '5.8%',
+          label: 'Klik Simpan Koi',
+        },
       },
     ],
   },
@@ -265,6 +307,476 @@ function matchesSmartSearch(tutorial: TutorialItem, rawQuery: string): boolean {
   })
 }
 
+function InteractiveSimulator() {
+  const [simMode, setSimMode] = useState<'status' | 'upload'>('status')
+  const [step, setStep] = useState(1)
+
+  const reset = (mode: 'status' | 'upload') => {
+    setSimMode(mode)
+    setStep(1)
+  }
+
+  const pulseBtnStyle: React.CSSProperties = {
+    border: '2px solid #e11d48',
+    boxShadow: '0 0 0 4px rgba(225, 29, 72, 0.25)',
+    position: 'relative',
+  }
+
+  return (
+    <div
+      className="admin-card"
+      style={{
+        border: '1px solid rgba(225, 29, 72, 0.28)',
+        background: 'linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,241,242,0.75))',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 10,
+          marginBottom: 14,
+        }}
+      >
+        <div>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 11.5,
+              fontWeight: 800,
+              color: '#e11d48',
+              textTransform: 'uppercase',
+            }}
+          >
+            <Play size={13} />
+            <span>Simulasi Latihan Interaktif (Aman — Tidak Mengubah Data Asli)</span>
+          </div>
+          <h2 style={{ fontSize: 18, fontWeight: 800, marginTop: 4 }}>
+            Coba Klik Sendiri Langkah demi Langkah
+          </h2>
+        </div>
+
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => reset('status')}
+            style={{
+              padding: '7px 13px',
+              borderRadius: 10,
+              fontSize: 12.5,
+              fontWeight: 700,
+              background: simMode === 'status' ? '#e11d48' : '#fff',
+              color: simMode === 'status' ? '#fff' : '#334155',
+              border: '1px solid #e2e8f0',
+            }}
+          >
+            Simulasi 1: Ubah Status Koi
+          </button>
+          <button
+            type="button"
+            onClick={() => reset('upload')}
+            style={{
+              padding: '7px 13px',
+              borderRadius: 10,
+              fontSize: 12.5,
+              fontWeight: 700,
+              background: simMode === 'upload' ? '#e11d48' : '#fff',
+              color: simMode === 'upload' ? '#fff' : '#334155',
+              border: '1px solid #e2e8f0',
+            }}
+          >
+            Simulasi 2: Upload Koi Baru
+          </button>
+        </div>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: 20,
+          alignItems: 'center',
+        }}
+      >
+        {/* Left: Guided Instruction */}
+        <div>
+          {simMode === 'status' ? (
+            <>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 4 }}>
+                Langkah {step} dari 3 • Simulasi Ubah Status Koi (Saat Pembeli Sudah Bayar)
+              </div>
+              {step === 1 && (
+                <p style={{ fontSize: 14, color: '#0f172a', lineHeight: 1.6 }}>
+                  Misalkan ada pembeli sudah transfer untuk <strong>Kohaku Hinata</strong>. Langkah
+                  pertama, ketuk menu <strong>&ldquo;Koi&rdquo;</strong> yang berkedip di layar HP
+                  sebelah kanan.
+                </p>
+              )}
+              {step === 2 && (
+                <p style={{ fontSize: 14, color: '#0f172a', lineHeight: 1.6 }}>
+                  Bagus! Sekarang Anda sudah masuk ke halaman daftar koi. Ketuk tombol status{' '}
+                  <strong>&ldquo;Tersedia → Ubah ke Terjual&rdquo;</strong> yang berkedip merah.
+                </p>
+              )}
+              {step === 3 && (
+                <div
+                  style={{
+                    padding: 14,
+                    borderRadius: 12,
+                    background: '#ecfdf5',
+                    border: '1px solid #86efac',
+                    color: '#065f46',
+                  }}
+                >
+                  <strong>Selesai!</strong> Status koi otomatis berubah menjadi{' '}
+                  <strong>Terjual</strong>. Di website publik, tombol beli untuk ikan tersebut
+                  otomatis terkunci agar tidak dibeli orang lain.
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b', marginBottom: 4 }}>
+                Langkah {step} dari 4 • Simulasi Upload Stok Koi Baru
+              </div>
+              {step === 1 && (
+                <p style={{ fontSize: 14, color: '#0f172a', lineHeight: 1.6 }}>
+                  Ketuk tombol merah <strong>&ldquo;+ Tambah Koi&rdquo;</strong> yang ditandai di
+                  layar HP.
+                </p>
+              )}
+              {step === 2 && (
+                <p style={{ fontSize: 14, color: '#0f172a', lineHeight: 1.6 }}>
+                  Data koi sudah diisi (Kohaku Hinata • Rp8.500.000). Sekarang ketuk tombol{' '}
+                  <strong>&ldquo;Pilih dari Galeri Foto&rdquo;</strong> yang berkedip.
+                </p>
+              )}
+              {step === 3 && (
+                <p style={{ fontSize: 14, color: '#0f172a', lineHeight: 1.6 }}>
+                  Foto otomatis disimpan lokal &amp; diperkecil ke <strong>380 KB</strong> (Siap
+                  diupload). Ketuk tombol merah{' '}
+                  <strong>&ldquo;Simpan Koi &amp; Upload 1 Foto&rdquo;</strong>.
+                </p>
+              )}
+              {step === 4 && (
+                <div
+                  style={{
+                    padding: 14,
+                    borderRadius: 12,
+                    background: '#ecfdf5',
+                    border: '1px solid #86efac',
+                    color: '#065f46',
+                  }}
+                >
+                  <strong>Hebat!</strong> Ikan koi baru + fotonya berhasil tersimpan di server dan
+                  langsung tampil di katalog website.
+                </div>
+              )}
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            style={{
+              marginTop: 14,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '8px 14px',
+              borderRadius: 10,
+              background: '#fff',
+              border: '1px solid #cbd5e1',
+              fontSize: 12.5,
+              fontWeight: 700,
+              color: '#334155',
+            }}
+          >
+            <RotateCcw size={14} />
+            <span>Ulangi Simulasi</span>
+          </button>
+        </div>
+
+        {/* Right: Interactive Mobile Screen Mockup */}
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div
+            style={{
+              width: 280,
+              background: '#0f172a',
+              borderRadius: 28,
+              padding: 10,
+              boxShadow: '0 18px 40px rgba(15, 23, 42, 0.25)',
+            }}
+          >
+            <div
+              style={{
+                width: 54,
+                height: 4,
+                borderRadius: 999,
+                background: '#334155',
+                margin: '2px auto 8px',
+              }}
+            />
+            <div
+              style={{
+                background: '#f1f5f9',
+                borderRadius: 18,
+                padding: 12,
+                minHeight: 270,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 10,
+              }}
+            >
+              {simMode === 'status' && step === 1 && (
+                <>
+                  <div style={{ fontWeight: 800, fontSize: 13 }}>Menu Admin MR KOI</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        background: '#fff',
+                        fontSize: 12,
+                      }}
+                    >
+                      Dashboard
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="tutorial-hotspot"
+                      style={{
+                        ...pulseBtnStyle,
+                        padding: '9px 10px',
+                        borderRadius: 8,
+                        background: '#fff1f2',
+                        color: '#e11d48',
+                        fontWeight: 800,
+                        fontSize: 12.5,
+                        textAlign: 'left',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span>🐟 Koi</span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          background: '#e11d48',
+                          color: '#fff',
+                          padding: '2px 6px',
+                          borderRadius: 999,
+                        }}
+                      >
+                        Klik ini
+                      </span>
+                    </button>
+                    <div
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        background: '#fff',
+                        fontSize: 12,
+                      }}
+                    >
+                      Transaksi
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>
+                    Ketuk menu yang berkedip merah.
+                  </div>
+                </>
+              )}
+
+              {simMode === 'status' && step === 2 && (
+                <>
+                  <div style={{ fontWeight: 800, fontSize: 13 }}>Daftar Kelola Koi</div>
+                  <div
+                    style={{
+                      background: '#fff',
+                      borderRadius: 10,
+                      padding: 10,
+                      border: '1px solid #e2e8f0',
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, fontSize: 13 }}>[MRK-006] Kohaku Hinata</div>
+                    <div style={{ fontSize: 11.5, color: '#64748b', marginBottom: 10 }}>
+                      38 cm • Rp8.500.000
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="tutorial-hotspot"
+                      style={{
+                        ...pulseBtnStyle,
+                        width: '100%',
+                        padding: '8px 10px',
+                        borderRadius: 8,
+                        background: '#fff1f2',
+                        color: '#e11d48',
+                        fontWeight: 700,
+                        fontSize: 12,
+                      }}
+                    >
+                      Tersedia → Ubah ke Terjual 👆
+                    </button>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>Ketuk tombol status di atas.</div>
+                </>
+              )}
+
+              {simMode === 'status' && step === 3 && (
+                <div style={{ margin: 'auto', textAlign: 'center', padding: 14 }}>
+                  <CheckCircle2 size={42} color="#10b981" style={{ margin: '0 auto 8px' }} />
+                  <div style={{ fontWeight: 800, fontSize: 14, color: '#065f46' }}>
+                    Status: Terjual (Sold)
+                  </div>
+                  <div style={{ fontSize: 12, color: '#475569', marginTop: 4 }}>
+                    Simulasi selesai! Anda siap melakukannya di menu Koi asli.
+                  </div>
+                </div>
+              )}
+
+              {simMode === 'upload' && step === 1 && (
+                <>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <strong style={{ fontSize: 13 }}>Kelola Koi</strong>
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="tutorial-hotspot"
+                      style={{
+                        ...pulseBtnStyle,
+                        background: '#e11d48',
+                        color: '#fff',
+                        padding: '6px 10px',
+                        borderRadius: 8,
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                      }}
+                    >
+                      + Tambah Koi 👆
+                    </button>
+                  </div>
+                  <div
+                    style={{
+                      background: '#fff',
+                      borderRadius: 10,
+                      padding: 12,
+                      fontSize: 12,
+                      color: '#64748b',
+                    }}
+                  >
+                    Daftar stok ikan Anda tampil di sini.
+                  </div>
+                  <div style={{ fontSize: 11, color: '#64748b' }}>
+                    Ketuk + Tambah Koi di kanan atas.
+                  </div>
+                </>
+              )}
+
+              {simMode === 'upload' && step === 2 && (
+                <>
+                  <div style={{ fontWeight: 800, fontSize: 13 }}>Tambah Koi Baru</div>
+                  <div
+                    style={{ background: '#fff', borderRadius: 10, padding: 10, fontSize: 11.5 }}
+                  >
+                    <div>
+                      Kode: <strong>MRK-006</strong>
+                    </div>
+                    <div>
+                      Nama: <strong>Kohaku Hinata</strong>
+                    </div>
+                    <div>
+                      Harga: <strong>Rp8.500.000</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="tutorial-hotspot"
+                    style={{
+                      ...pulseBtnStyle,
+                      background: '#fff',
+                      color: '#0f172a',
+                      padding: '9px 10px',
+                      borderRadius: 8,
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    🖼️ Pilih dari Galeri Foto 👆
+                  </button>
+                </>
+              )}
+
+              {simMode === 'upload' && step === 3 && (
+                <>
+                  <div style={{ fontWeight: 800, fontSize: 13 }}>Foto Siap Diupload</div>
+                  <div
+                    style={{
+                      background: '#f0fdf4',
+                      border: '1px solid #86efac',
+                      borderRadius: 10,
+                      padding: 10,
+                      fontSize: 11.5,
+                      color: '#166534',
+                    }}
+                  >
+                    <strong>hinata-1.webp</strong>
+                    <div>Siap diupload (380 KB)</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStep(4)}
+                    className="tutorial-hotspot"
+                    style={{
+                      ...pulseBtnStyle,
+                      background: '#e11d48',
+                      color: '#fff',
+                      padding: '10px 12px',
+                      borderRadius: 8,
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    Simpan Koi &amp; Upload 1 Foto 👆
+                  </button>
+                </>
+              )}
+
+              {simMode === 'upload' && step === 4 && (
+                <div style={{ margin: 'auto', textAlign: 'center', padding: 14 }}>
+                  <CheckCircle2 size={42} color="#10b981" style={{ margin: '0 auto 8px' }} />
+                  <div style={{ fontWeight: 800, fontSize: 14, color: '#065f46' }}>
+                    Koi &amp; Foto Tersimpan!
+                  </div>
+                  <div style={{ fontSize: 12, color: '#475569', marginTop: 4 }}>
+                    Simulasi selesai! Silakan praktikkan di menu Koi.
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function AdminTutorials() {
   const [query, setQuery] = useState('')
   const [openIds, setOpenIds] = useState<string[]>(['upload-koi-baru'])
@@ -304,11 +816,11 @@ export default function AdminTutorials() {
           <span>PUSAT PANDUAN MR KOI BLITAR</span>
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 800, marginTop: 6, letterSpacing: '-0.02em' }}>
-          Tutorial Admin (Versi Mudah & Lengkap)
+          Tutorial Admin (Versi Mudah &amp; Lengkap)
         </h1>
         <p style={{ fontSize: 13.5, opacity: 0.92, marginTop: 6, maxWidth: 680, lineHeight: 1.6 }}>
-          Panduan praktis langkah demi langkah lengkap dengan screenshot versi handphone agar siapa
-          pun bisa langsung mengelola stok ikan koi, banner, dan transaksi dengan cepat.
+          Panduan praktis langkah demi langkah lengkap dengan tanda tombol yang harus diklik pada
+          screenshot HP, ditambah simulasi latihan interaktif.
         </p>
 
         {/* Smart Search Box */}
@@ -383,6 +895,9 @@ export default function AdminTutorials() {
         </div>
       </div>
 
+      {/* Interactive Simulator */}
+      <InteractiveSimulator />
+
       {/* Results Count */}
       <div
         style={{
@@ -398,7 +913,7 @@ export default function AdminTutorials() {
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <Smartphone size={14} color="#e11d48" />
-          <span>Dilengkapi screenshot tampilan HP</span>
+          <span>Setiap tombol yang diklik diberi tanda merah</span>
         </span>
       </div>
 
@@ -588,7 +1103,7 @@ export default function AdminTutorials() {
                           <div style={{ display: 'flex', justifyContent: 'center' }}>
                             <div
                               style={{
-                                width: 220,
+                                width: 230,
                                 background: '#0f172a',
                                 borderRadius: 24,
                                 padding: 8,
@@ -604,16 +1119,58 @@ export default function AdminTutorials() {
                                   margin: '2px auto 6px',
                                 }}
                               />
-                              <img
-                                src={step.screenshot}
-                                alt={`Langkah ${step.stepNumber}: ${step.title}`}
-                                loading="lazy"
+                              <div
                                 style={{
-                                  width: '100%',
+                                  position: 'relative',
                                   borderRadius: 16,
-                                  display: 'block',
+                                  overflow: 'hidden',
                                 }}
-                              />
+                              >
+                                <img
+                                  src={step.screenshot}
+                                  alt={`Langkah ${step.stepNumber}: ${step.title}`}
+                                  loading="lazy"
+                                  style={{ width: '100%', display: 'block' }}
+                                />
+                                {step.hotspot && (
+                                  <div
+                                    className="tutorial-hotspot"
+                                    style={{
+                                      position: 'absolute',
+                                      top: step.hotspot.top,
+                                      left: step.hotspot.left,
+                                      width: step.hotspot.width,
+                                      height: step.hotspot.height,
+                                      border: '2.5px solid #e11d48',
+                                      borderRadius: 10,
+                                      background: 'rgba(225, 29, 72, 0.12)',
+                                      pointerEvents: 'none',
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        position: 'absolute',
+                                        bottom: -22,
+                                        left: 0,
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 4,
+                                        background: '#e11d48',
+                                        color: '#fff',
+                                        fontSize: 10,
+                                        fontWeight: 800,
+                                        padding: '2px 7px',
+                                        borderRadius: 999,
+                                        whiteSpace: 'nowrap',
+                                        boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+                                      }}
+                                    >
+                                      <Hand size={10} />
+                                      <span>{step.hotspot.label}</span>
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         )}
