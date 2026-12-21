@@ -4,6 +4,8 @@ import { Award, PackageCheck, ShieldCheck, ArrowRight, Trophy } from 'lucide-rea
 import PublicLayout from '../components/mrkoi_layout.js'
 import KoiCard from '../components/koi_card.js'
 import type { KoiCardItem } from '../components/koi_card.js'
+import ProductCard from '../components/product_card.js'
+import type { ProductCardItem } from '../components/product_card.js'
 
 type HeroBanner = {
   id: number
@@ -42,6 +44,7 @@ type HomeProps = {
   hero: HeroBanner | null
   varieties: VarietyPill[]
   featuredKoi: KoiCardItem[]
+  featuredProducts: ProductCardItem[]
   champions: ChampionItem[]
   activeVariety: string
 }
@@ -50,6 +53,7 @@ export default function Home({
   hero,
   varieties,
   featuredKoi,
+  featuredProducts = [],
   champions,
   activeVariety,
 }: HomeProps) {
@@ -256,6 +260,44 @@ export default function Home({
           ))}
         </div>
       </section>
+
+      {featuredProducts.length > 0 && (
+        <section className="mrkoi-container" style={{ paddingBottom: 48 }}>
+          <div className="mrkoi-section-head">
+            <div>
+              <div
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: '0.16em',
+                  color: 'var(--mrkoi-red-bright)',
+                  textTransform: 'uppercase',
+                  marginBottom: 6,
+                }}
+              >
+                KEBUTUHAN KOLAM & KOI
+              </div>
+              <h2 className="mrkoi-section-title">
+                Pakan, Obat & <span>Aksesoris Koi</span>
+              </h2>
+            </div>
+
+            <Link
+              href="/produk"
+              className="mrkoi-pill"
+              style={{ color: '#fff', padding: '9px 16px' }}
+            >
+              Lihat Semua Produk →
+            </Link>
+          </div>
+
+          <div className="mrkoi-grid">
+            {featuredProducts.map((item) => (
+              <ProductCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {champions.length > 0 && (
         <section className="mrkoi-container" style={{ paddingBottom: 40 }}>

@@ -15,6 +15,7 @@ import router from '@adonisjs/core/services/router'
 const HomeController = () => import('#controllers/home_controller')
 const HealthController = () => import('#controllers/health_controller')
 const KoiController = () => import('#controllers/koi_controller')
+const ProductsController = () => import('#controllers/products_controller')
 const ChampionsController = () => import('#controllers/champions_controller')
 const PagesController = () => import('#controllers/pages_controller')
 const InquiryController = () => import('#controllers/inquiry_controller')
@@ -23,6 +24,8 @@ const SearchController = () => import('#controllers/search_controller')
 router.get('/', [HomeController, 'index']).as('home')
 router.get('/available-koi', [KoiController, 'index']).as('koi.index')
 router.get('/koi/:slug', [KoiController, 'show']).as('koi.show')
+router.get('/produk', [ProductsController, 'index']).as('products.index')
+router.get('/produk/:slug', [ProductsController, 'show']).as('products.show')
 router.get('/champions', [ChampionsController, 'index']).as('champions.index')
 router.get('/about', [PagesController, 'about']).as('pages.about')
 router.get('/contact', [PagesController, 'contact']).as('pages.contact')
@@ -46,6 +49,7 @@ router
 
 const AdminDashboardController = () => import('#controllers/admin/dashboard_controller')
 const AdminKoiController = () => import('#controllers/admin/koi_controller')
+const AdminProductsController = () => import('#controllers/admin/products_controller')
 const AdminMasterController = () => import('#controllers/admin/master_controller')
 const AdminTransactionsController = () => import('#controllers/admin/transactions_controller')
 
@@ -76,6 +80,24 @@ router
     router
       .delete('/admin/koi/:id/media/:mediaId', [AdminKoiController, 'deleteMedia'])
       .as('admin.koi.media.destroy')
+
+    router.get('/admin/products', [AdminProductsController, 'index']).as('admin.products.index')
+    router
+      .get('/admin/products/create', [AdminProductsController, 'create'])
+      .as('admin.products.create')
+    router.post('/admin/products', [AdminProductsController, 'store']).as('admin.products.store')
+    router
+      .get('/admin/products/:id/edit', [AdminProductsController, 'edit'])
+      .as('admin.products.edit')
+    router
+      .post('/admin/products/:id', [AdminProductsController, 'update'])
+      .as('admin.products.update')
+    router
+      .post('/admin/products/:id/photo', [AdminProductsController, 'uploadPhoto'])
+      .as('admin.products.photo')
+    router
+      .delete('/admin/products/:id', [AdminProductsController, 'destroy'])
+      .as('admin.products.destroy')
 
     router.get('/admin/varieties', [AdminMasterController, 'varieties']).as('admin.varieties')
     router

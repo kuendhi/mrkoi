@@ -226,6 +226,45 @@ export class KoiMediaSchema extends BaseModel {
   declare width: number | null
 }
 
+export class ProductSchema extends BaseModel {
+  static $columns = ['brand', 'category', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'imagePath', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'slug', 'status', 'stock', 'unitLabel', 'updatedAt'] as const
+  $columns = ProductSchema.$columns
+  @column()
+  declare brand: string | null
+  @column()
+  declare category: string
+  @column()
+  declare code: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare imagePath: string | null
+  @column()
+  declare isFeatured: boolean
+  @column()
+  declare name: string
+  @column()
+  declare priceAmount: bigint | number
+  @column()
+  declare priceCurrency: string
+  @column()
+  declare slug: string
+  @column()
+  declare status: string
+  @column()
+  declare stock: number
+  @column()
+  declare unitLabel: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class RateLimitSchema extends BaseModel {
   static $columns = ['expire', 'key', 'points'] as const
   $columns = RateLimitSchema.$columns

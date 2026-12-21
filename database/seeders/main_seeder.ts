@@ -5,6 +5,7 @@ import Variety from '#models/variety'
 import Setting from '#models/setting'
 import Banner from '#models/banner'
 import Koi from '#models/koi'
+import Product from '#models/product'
 import Champion from '#models/champion'
 import { DateTime } from 'luxon'
 
@@ -403,5 +404,102 @@ export default class MainSeeder extends BaseSeeder {
         sortOrder: 1,
       }
     )
+
+    const productsSeed = [
+      {
+        code: 'PKN-001',
+        slug: 'hikari-wheat-germ-5kg',
+        name: 'Hikari Wheat Germ Floating 5kg',
+        category: 'pakan' as const,
+        brand: 'Hikari',
+        unitLabel: '5 kg',
+        stock: 15,
+        priceAmount: 650000,
+        priceCurrency: 'IDR',
+        status: 'available' as const,
+        isFeatured: true,
+        description:
+          '[Simulasi] Pakan koi premium mudah cerna untuk pertumbuhan optimal dan menjaga kualitas air.',
+      },
+      {
+        code: 'PKN-002',
+        slug: 'takari-koi-color-1kg',
+        name: 'Takari Koi Color Enhancer 1kg',
+        category: 'pakan' as const,
+        brand: 'Takari',
+        unitLabel: '1 kg',
+        stock: 30,
+        priceAmount: 85000,
+        priceCurrency: 'IDR',
+        status: 'available' as const,
+        isFeatured: false,
+        description:
+          '[Simulasi] Pelet pakan harian dengan spirulina untuk mencerahkan warna merah dan putih koi.',
+      },
+      {
+        code: 'OBT-001',
+        slug: 'elbayou-obat-jamur-koi-50gr',
+        name: 'Elbayou Obat Jamur & Luka Koi',
+        category: 'obat' as const,
+        brand: 'Nippon Pet',
+        unitLabel: '50 gr',
+        stock: 20,
+        priceAmount: 120000,
+        priceCurrency: 'IDR',
+        status: 'available' as const,
+        isFeatured: true,
+        description:
+          '[Simulasi] Obat karantina ampuh untuk mengatasi jamur, borok, fin rot, dan infeksi bakteri pada koi.',
+      },
+      {
+        code: 'OBT-002',
+        slug: 'dimilin-anti-kutu-kolam-100gr',
+        name: 'Dimilin Anti Kutu & Parasit Kolam',
+        category: 'obat' as const,
+        brand: 'Sakaime',
+        unitLabel: '100 gr',
+        stock: 12,
+        priceAmount: 145000,
+        priceCurrency: 'IDR',
+        status: 'available' as const,
+        isFeatured: false,
+        description:
+          '[Simulasi] Pembasmi kutu jarum (Lernaea) dan kutu bulat (Argulus) aman untuk kolam koi.',
+      },
+      {
+        code: 'AKS-001',
+        slug: 'seser-koi-bulat-50cm',
+        name: 'Seser Koi Bulat Premium 50cm',
+        category: 'aksesoris' as const,
+        brand: 'MR KOI Gear',
+        unitLabel: '1 pcs (50 cm)',
+        stock: 8,
+        priceAmount: 275000,
+        priceCurrency: 'IDR',
+        status: 'available' as const,
+        isFeatured: true,
+        description:
+          '[Simulasi] Serokan / seser jaring halus anti-lecet dengan gagang aluminium ringan dan kokoh.',
+      },
+      {
+        code: 'AKS-002',
+        slug: 'bak-ukur-koi-80cm',
+        name: 'Bak Ukur Koi Fiberglass 80cm',
+        category: 'aksesoris' as const,
+        brand: 'MR KOI Gear',
+        unitLabel: '80 cm',
+        stock: 5,
+        priceAmount: 490000,
+        priceCurrency: 'IDR',
+        status: 'available' as const,
+        isFeatured: false,
+        description:
+          '[Simulasi] Bak ukur fiberglass biru standar kontes dengan skala centimeter jelas untuk foto dan ukur koi.',
+      },
+    ]
+
+    for (const p of productsSeed) {
+      await Product.updateOrCreate({ code: p.code }, p)
+    }
   }
 }

@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MessageSquare,
+  Package,
   Phone,
   Receipt,
   Settings,
@@ -37,6 +38,7 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
   const navItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/koi', label: 'Koi', icon: Fish },
+    { href: '/admin/products', label: 'Pakan & Aksesoris', icon: Package },
     { href: '/admin/varieties', label: 'Varietas', icon: Tags },
     { href: '/admin/champions', label: 'Champions', icon: Award },
     { href: '/admin/banners', label: 'Banner Hero', icon: Image },

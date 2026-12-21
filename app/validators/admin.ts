@@ -78,3 +78,18 @@ export const adminTransactionValidator = vine.compile(
     paymentNote: vine.string().trim().maxLength(2000).optional(),
   })
 )
+
+export const adminProductValidator = vine.compile(
+  vine.object({
+    code: vine.string().trim().minLength(2).maxLength(30),
+    name: vine.string().trim().minLength(2).maxLength(150),
+    category: vine.enum(['pakan', 'obat', 'aksesoris'] as const),
+    brand: vine.string().trim().maxLength(100).optional(),
+    unitLabel: vine.string().trim().maxLength(60).optional(),
+    stock: vine.number().min(0).max(100000),
+    priceAmount: vine.number().min(0),
+    status: vine.enum(['available', 'out_of_stock', 'draft'] as const),
+    isFeatured: vine.boolean().optional(),
+    description: vine.string().trim().maxLength(5000).optional(),
+  })
+)

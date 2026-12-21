@@ -6,7 +6,10 @@ import { join } from 'node:path'
 import sharp from 'sharp'
 
 export default class MediaService {
-  async saveWebpImage(file: MultipartFile, folder: 'koi' | 'banners' | 'champions' | 'proofs') {
+  async saveWebpImage(
+    file: MultipartFile,
+    folder: 'koi' | 'banners' | 'champions' | 'proofs' | 'products'
+  ) {
     const allowedExts = ['jpg', 'jpeg', 'png', 'webp']
     const ext = (file.extname ?? '').toLowerCase()
     if (!allowedExts.includes(ext)) {

@@ -30,6 +30,7 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
   const navItems = [
     { href: '/', label: 'Beranda' },
     { href: '/available-koi', label: 'Koi Tersedia' },
+    { href: '/produk', label: 'Pakan & Aksesoris' },
     { href: '/champions', label: 'Champions' },
     { href: '/about', label: 'Tentang' },
     { href: '/contact', label: 'Kontak' },

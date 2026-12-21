@@ -2,6 +2,7 @@ import Banner from '#models/banner'
 import Koi from '#models/koi'
 import Variety from '#models/variety'
 import Champion from '#models/champion'
+import ProductService from '#services/product_service'
 import type { ChampionDto, HeroBannerDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
 
 export default class HomeService {
@@ -100,10 +101,14 @@ export default class HomeService {
       koiSlug: c.koi?.slug ?? null,
     }))
 
+    const productService = new ProductService()
+    const featuredProducts = await productService.listFeaturedProducts(4)
+
     return {
       hero,
       varieties,
       featuredKoi,
+      featuredProducts,
       champions,
       activeVariety: selectedVarietySlug || 'all',
     }
