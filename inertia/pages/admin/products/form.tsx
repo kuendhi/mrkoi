@@ -165,8 +165,9 @@ export default function AdminProductForm({ product }: Props) {
 
     router.post('/admin/products', fd, {
       forceFormData: true,
-      onSuccess: async () => {
-        if (queued[0]) {
+      onSuccess: async (page) => {
+        const pageFlash = (page.props as { flash?: { error?: string } }).flash
+        if (!pageFlash?.error && queued[0]) {
           await removeQueuedPhoto(queued[0].id)
           setQueued([])
         }

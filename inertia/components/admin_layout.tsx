@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import type { PropsWithChildren } from 'react'
+import FlashToasts from './flash_toasts.js'
 
 type AdminLayoutProps = PropsWithChildren<{
   activePath?: string
@@ -325,6 +326,7 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
       </aside>
 
       <main className="admin-main">
+        <FlashToasts />
         {flash?.success && (
           <div
             style={{

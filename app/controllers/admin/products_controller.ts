@@ -60,10 +60,29 @@ export default class AdminProductsController {
     const existingSlug = await Product.findBy('slug', baseSlug)
     const slug = existingSlug ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug
 
-    const existingCode = await Product.findBy('code', payload.code)
+    const existingCode = await Product.query()
+      .where('code', payload.code)
+      .whereNull('deleted_at')
+      .first()
     if (existingCode) {
       session.flash('error', `Kode produk "${payload.code}" sudah digunakan.`)
       return response.redirect().back()
+    }
+
+    const softDeletedMatches = await Product.query()
+      .whereNotNull('deleted_at')
+      .where((q) => {
+        q.where('code', payload.code).orWhere('slug', baseSlug)
+      })
+    for (const stale of softDeletedMatches) {
+      const suffix = `-del-${stale.id}`
+      if (stale.code === payload.code) {
+        stale.code = `${stale.code.slice(0, Math.max(1, 30 - suffix.length))}${suffix}`
+      }
+      if (stale.slug === baseSlug) {
+        stale.slug = `${stale.slug.slice(0, Math.max(1, 190 - suffix.length))}${suffix}`
+      }
+      await stale.save()
     }
 
     let imagePath: string | null = null
@@ -141,11 +160,22 @@ export default class AdminProductsController {
 
     const duplicateCode = await Product.query()
       .where('code', payload.code)
+      .whereNull('deleted_at')
       .whereNot('id', product.id)
       .first()
     if (duplicateCode) {
       session.flash('error', `Kode produk "${payload.code}" sudah dipakai produk lain.`)
       return response.redirect().back()
+    }
+
+    const staleCodeRow = await Product.query()
+      .whereNotNull('deleted_at')
+      .where('code', payload.code)
+      .first()
+    if (staleCodeRow) {
+      const suffix = `-del-${staleCodeRow.id}`
+      staleCodeRow.code = `${staleCodeRow.code.slice(0, Math.max(1, 30 - suffix.length))}${suffix}`
+      await staleCodeRow.save()
     }
 
     product.merge({
@@ -212,6 +242,9 @@ export default class AdminProductsController {
       .firstOrFail()
     const audit = new AuditService()
 
+    const suffix = `-del-${product.id}`
+    product.code = `${product.code.slice(0, Math.max(1, 30 - suffix.length))}${suffix}`
+    product.slug = `${product.slug.slice(0, Math.max(1, 190 - suffix.length))}${suffix}`
     product.deletedAt = DateTime.utc()
     await product.save()
 
