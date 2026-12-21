@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import env from '#start/env'
 import KoiService from '#services/koi_service'
 import type { KoiFiltersDto } from '../dto/koi_dto.js'
 
@@ -31,6 +32,14 @@ export default class KoiController {
       return response.status(404).send(await inertia.render('errors/not_found', {}))
     }
 
-    return inertia.render('koi/show', result)
+    const baseUrl = env.get('APP_URL').replace(/\/$/, '')
+    const photoPath = result.koi.primaryPhotoUrl || result.koi.media?.[0]?.filePath
+
+    return inertia.render('koi/show', result, {
+      ogTitle: `${result.koi.name} (${result.koi.varietyName}) - MR KOI Blitar`,
+      ogDescription: `${result.koi.varietyName}, ${result.koi.sizeCm} cm - Rp ${result.koi.priceAmount.toLocaleString('id-ID')}`,
+      ogImage: photoPath ? `${baseUrl}${photoPath}` : undefined,
+      ogUrl: `${baseUrl}/koi/${result.koi.slug}`,
+    })
   }
 }

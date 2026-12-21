@@ -49,9 +49,14 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
     e.preventDefault()
     saveCustomerProfile({ customerName, customerWhatsapp, shippingDestination })
     const total = item.priceAmount * qty
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    const imageUrl = item.imagePath && origin ? `${origin}${item.imagePath}` : ''
+    const productUrl = origin ? `${origin}/produk/${item.slug}` : ''
     const lines = [
       'Halo MR KOI Blitar, saya ingin memesan produk berikut:',
       '',
+      imageUrl ? `Foto Produk: ${imageUrl}` : '',
+      productUrl ? `Link Produk: ${productUrl}` : '',
       `Produk: [${item.code}] ${item.name}`,
       `Kategori: ${formatProductCategory(item.category)}${item.unitLabel ? ` (${item.unitLabel})` : ''}`,
       `Jumlah: ${qty} pcs`,

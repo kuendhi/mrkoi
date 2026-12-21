@@ -38,6 +38,9 @@ export default class InquiryService {
       .whereIn('id', uniqueIds)
       .whereNull('deleted_at')
       .preload('variety')
+      .preload('media', (mediaQuery) => {
+        mediaQuery.orderBy('is_primary', 'desc').orderBy('sort_order', 'asc')
+      })
 
     if (koiRecords.length !== uniqueIds.length) {
       return {
@@ -101,10 +104,17 @@ export default class InquiryService {
     const waSetting = await Setting.findBy('key', 'whatsapp_number')
     const waNumber = waSetting?.value || '6281235693981'
 
-    const lines = koiRecords.map(
-      (k, idx) =>
-        `${idx + 1}. [${k.code}] ${k.name} (${k.variety?.name ?? '-'}, ${Number(k.sizeCm)} cm, ${formatSex(k.sex)}) — ${formatRupiah(Number(k.priceAmount))}\n   ${input.baseUrl}/koi/${k.slug}`
-    )
+    const lines = koiRecords.map((k, idx) => {
+      const photoUrl = k.media[0]?.filePath ? `${input.baseUrl}${k.media[0].filePath}` : ''
+      const pageUrl = `${input.baseUrl}/koi/${k.slug}`
+      return [
+        `${idx + 1}. [${k.code}] ${k.name} (${k.variety?.name ?? '-'}, ${Number(k.sizeCm)} cm, ${formatSex(k.sex)}) — ${formatRupiah(Number(k.priceAmount))}`,
+        photoUrl ? `   Foto: ${photoUrl}` : '',
+        `   Link: ${pageUrl}`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    })
 
     const messageParts = [
       'Halo MR KOI Blitar, saya ingin menanyakan ketersediaan & ongkir koi berikut:',

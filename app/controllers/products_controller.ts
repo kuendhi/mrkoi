@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import env from '#start/env'
 import ProductService from '#services/product_service'
 
 export default class ProductsController {
@@ -20,6 +21,15 @@ export default class ProductsController {
     const service = new ProductService()
     const data = await service.getProductBySlug(params.slug)
 
-    return inertia.render('products/show', data)
+    const baseUrl = env.get('APP_URL').replace(/\/$/, '')
+
+    return inertia.render('products/show', data, {
+      ogTitle: `${data.product.name} - MR KOI Blitar`,
+      ogDescription:
+        data.product.description ||
+        `${data.product.name} - Rp ${data.product.priceAmount.toLocaleString('id-ID')}`,
+      ogImage: data.product.imagePath ? `${baseUrl}${data.product.imagePath}` : undefined,
+      ogUrl: `${baseUrl}/produk/${data.product.slug}`,
+    })
   }
 }

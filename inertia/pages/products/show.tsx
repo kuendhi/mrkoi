@@ -29,9 +29,14 @@ export default function ProductShow({ product, related }: Props) {
   const handleOrder = (e: React.FormEvent) => {
     e.preventDefault()
     saveCustomerProfile({ customerName, customerWhatsapp, shippingDestination })
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    const imageUrl = product.imagePath && origin ? `${origin}${product.imagePath}` : ''
+    const productUrl = origin ? `${origin}/produk/${product.slug}` : ''
     const lines = [
       'Halo MR KOI Blitar, saya ingin memesan produk berikut:',
       '',
+      imageUrl ? `Foto Produk: ${imageUrl}` : '',
+      productUrl ? `Link Produk: ${productUrl}` : '',
       `Produk: [${product.code}] ${product.name}`,
       `Kategori: ${formatProductCategory(product.category)}`,
       `Jumlah: ${qty} pcs`,
