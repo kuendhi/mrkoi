@@ -7,7 +7,7 @@ export default function Contact() {
     site?: { whatsappNumber: string }
   }>().props
 
-  const waNumber = site?.whatsappNumber ?? '6285646555212'
+  const waNumber = site?.whatsappNumber ?? '6281235693981'
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     'Halo MR KOI Blitar, saya ingin berkonsultasi mengenai pembelian koi.'
   )}`

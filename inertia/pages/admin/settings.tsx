@@ -3,7 +3,7 @@ import AdminLayout from '../../components/admin_layout.js'
 
 export default function AdminSettings({ settings }: { settings: Record<string, string> }) {
   const form = useForm({
-    whatsappNumber: settings.whatsapp_number ?? '6285646555212',
+    whatsappNumber: settings.whatsapp_number ?? '6281235693981',
     siteTitle: settings.site_title ?? 'MR KOI Blitar',
     seoDescription: settings.seo_description ?? '',
     whatsappTemplate: settings.whatsapp_template ?? '',
@@ -41,7 +41,7 @@ export default function AdminSettings({ settings }: { settings: Record<string, s
       >
         <div>
           <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
-            Nomor WhatsApp Penjualan (format E.164, mis. 6285646555212)
+            Nomor WhatsApp Penjualan (format E.164, mis. 6281235693981)
           </label>
           <input
             type="text"

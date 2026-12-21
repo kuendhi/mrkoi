@@ -50,7 +50,7 @@ export default function KoiShow({ koi, related }: ShowProps) {
   const [selectedIdx, setSelectedIdx] = useState(0)
   const activePhoto = photos[selectedIdx]?.filePath ?? koi.primaryPhotoUrl
 
-  const waNumber = site?.whatsappNumber ?? '6285646555212'
+  const waNumber = site?.whatsappNumber ?? '6281235693981'
   const pageUrl = typeof window !== 'undefined' ? window.location.href : `/koi/${koi.slug}`
   const waText = `Halo MR KOI Blitar, saya tertarik dengan koi berikut:\n\n[${koi.code}] ${koi.name}\nVarietas: ${koi.varietyName}\nUkuran: ${koi.sizeCm} cm\nJenis Kelamin: ${formatSex(koi.sex)}\nHarga: ${formatRupiah(koi.priceAmount)}\nLink: ${pageUrl}\n\nApakah masih tersedia?`
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}`

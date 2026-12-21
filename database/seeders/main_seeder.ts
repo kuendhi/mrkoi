@@ -62,7 +62,7 @@ export default class MainSeeder extends BaseSeeder {
     const tancho = await Variety.findByOrFail('slug', 'tancho')
 
     const settingsData = [
-      { key: 'whatsapp_number', group: 'contact', value: '6285646555212' },
+      { key: 'whatsapp_number', group: 'contact', value: '6281235693981' },
       { key: 'default_currency', group: 'general', value: 'IDR' },
       { key: 'site_title', group: 'seo', value: 'MR KOI Blitar — Katalog Koi Premium' },
       {

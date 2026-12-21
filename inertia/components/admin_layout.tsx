@@ -272,7 +272,7 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#475569' }}>
               <Phone size={12} color="#e11d48" />
-              <span>+{site?.whatsappNumber ?? '6285646555212'}</span>
+              <span>+{site?.whatsappNumber ?? '6281235693981'}</span>
             </div>
           </div>
 

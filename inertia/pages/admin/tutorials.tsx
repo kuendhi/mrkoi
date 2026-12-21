@@ -263,7 +263,7 @@ const TUTORIALS: TutorialItem[] = [
         stepNumber: 2,
         title: 'Ubah Nomor WhatsApp di Menu "Pengaturan"',
         instruction:
-          'Buka menu "Pengaturan" dan masukkan nomor WhatsApp format internasional tanpa tanda + (contoh: 6285646555212), lalu simpan.',
+          'Buka menu "Pengaturan" dan masukkan nomor WhatsApp format internasional tanpa tanda + (contoh: 6281235693981), lalu simpan.',
       },
     ],
   },

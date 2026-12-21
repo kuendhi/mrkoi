@@ -28,7 +28,7 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
      */
     let site = {
       name: 'MR KOI Blitar',
-      whatsappNumber: '6285646555212',
+      whatsappNumber: '6281235693981',
       currency: 'IDR',
       seoDescription: 'Katalog koi premium dari breeder Blitar, Jawa Timur.',
     }

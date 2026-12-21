@@ -22,7 +22,7 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
   )
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const waNumber = site?.whatsappNumber ?? '6285646555212'
+  const waNumber = site?.whatsappNumber ?? '6281235693981'
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
     'Halo MR KOI Blitar, saya ingin menanyakan ketersediaan koi.'
   )}`

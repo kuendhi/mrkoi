@@ -99,7 +99,7 @@ export default class InquiryService {
     })
 
     const waSetting = await Setting.findBy('key', 'whatsapp_number')
-    const waNumber = waSetting?.value || '6285646555212'
+    const waNumber = waSetting?.value || '6281235693981'
 
     const lines = koiRecords.map(
       (k, idx) =>
