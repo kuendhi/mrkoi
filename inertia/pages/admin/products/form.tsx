@@ -1,7 +1,7 @@
 import { Head, router, useForm } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { ArrowLeft, Camera, ImagePlus, Loader2, Package, Trash2, Upload } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import AdminLayout from '../../../components/admin_layout.js'
 import {
@@ -48,6 +48,56 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 600,
   color: '#0f172a',
   marginBottom: 6,
+}
+
+const cardStyle: React.CSSProperties = {
+  background: '#ffffff',
+  border: '1px solid #e2e8f0',
+  borderRadius: 16,
+  padding: 20,
+  boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
+}
+
+const primaryBtnStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 8,
+  padding: '11px 18px',
+  borderRadius: 10,
+  border: 0,
+  background: '#e11d48',
+  color: '#ffffff',
+  fontSize: 14,
+  fontWeight: 700,
+  cursor: 'pointer',
+  boxShadow: '0 4px 12px rgba(225, 29, 72, 0.24)',
+}
+
+const secondaryBtnStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  padding: '9px 14px',
+  borderRadius: 10,
+  border: '1px solid #cbd5e1',
+  background: '#f8fafc',
+  color: '#0f172a',
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer',
+}
+
+function QueuedPhotoThumb({ blob, alt }: { blob: Blob; alt: string }) {
+  const url = useMemo(() => URL.createObjectURL(blob), [blob])
+  useEffect(() => () => URL.revokeObjectURL(url), [url])
+  return (
+    <img
+      src={url}
+      alt={alt}
+      style={{ maxHeight: 220, margin: '0 auto', objectFit: 'contain', borderRadius: 8 }}
+    />
+  )
 }
 
 export default function AdminProductForm({ product }: Props) {
@@ -175,8 +225,7 @@ export default function AdminProductForm({ product }: Props) {
       >
         <form
           onSubmit={handleSubmit}
-          className="admin-panel"
-          style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+          style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}
         >
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             <div>
@@ -299,20 +348,30 @@ export default function AdminProductForm({ product }: Props) {
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={form.processing}
-            className="admin-btn-primary"
-            style={{ justifyContent: 'center', padding: '11px 16px' }}
-          >
+          <button type="submit" disabled={form.processing} style={primaryBtnStyle}>
             {form.processing ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Simpan Produk'}
           </button>
         </form>
 
-        <div className="admin-panel" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <strong style={{ fontSize: 15, color: '#0f172a' }}>Foto Produk (300–500 KB)</strong>
 
-          {product?.imagePath ? (
+          {queued[0] ? (
+            <div
+              style={{
+                borderRadius: 12,
+                border: '1px solid #bbf7d0',
+                background: '#f0fdf4',
+                padding: 12,
+                textAlign: 'center',
+              }}
+            >
+              <QueuedPhotoThumb blob={queued[0].blob} alt={queued[0].originalName} />
+              <div style={{ fontSize: 12, color: '#15803d', fontWeight: 600, marginTop: 8 }}>
+                Preview Foto Siap Upload
+              </div>
+            </div>
+          ) : product?.imagePath ? (
             <div
               style={{
                 borderRadius: 12,
@@ -344,10 +403,7 @@ export default function AdminProductForm({ product }: Props) {
           )}
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <label
-              className="admin-btn-secondary"
-              style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-            >
+            <label style={secondaryBtnStyle}>
               <Camera size={15} />
               <span>Kamera HP</span>
               <input
@@ -359,10 +415,7 @@ export default function AdminProductForm({ product }: Props) {
               />
             </label>
 
-            <label
-              className="admin-btn-secondary"
-              style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6 }}
-            >
+            <label style={secondaryBtnStyle}>
               <ImagePlus size={15} />
               <span>Pilih dari Galeri</span>
               <input
@@ -420,8 +473,7 @@ export default function AdminProductForm({ product }: Props) {
               type="button"
               disabled={uploadingPhoto}
               onClick={handleUploadPhotoOnEdit}
-              className="admin-btn-primary"
-              style={{ justifyContent: 'center' }}
+              style={primaryBtnStyle}
             >
               <Upload size={15} />
               <span>{uploadingPhoto ? 'Mengunggah...' : 'Upload Foto Produk Sekarang'}</span>

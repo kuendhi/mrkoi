@@ -75,15 +75,33 @@ export default function AdminProductsIndex({ items, filters }: Props) {
 
         <Link
           href="/admin/products/create"
-          className="admin-btn-primary"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 7,
+            background: '#e11d48',
+            color: '#ffffff',
+            padding: '10px 16px',
+            borderRadius: 10,
+            fontSize: 13.5,
+            fontWeight: 700,
+            boxShadow: '0 4px 12px rgba(225, 29, 72, 0.24)',
+          }}
         >
           <Plus size={16} />
           Tambah Produk
         </Link>
       </div>
 
-      <div className="admin-panel" style={{ marginBottom: 16 }}>
+      <div
+        style={{
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 16,
+          padding: 16,
+          marginBottom: 16,
+        }}
+      >
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
           {[
             { key: 'all', label: 'Semua' },
@@ -129,25 +147,62 @@ export default function AdminProductsIndex({ items, filters }: Props) {
                 fontSize: 13.5,
               }}
             />
-            <button type="submit" className="admin-btn-secondary" style={{ padding: '7px 12px' }}>
+            <button
+              type="submit"
+              style={{
+                padding: '8px 14px',
+                borderRadius: 10,
+                background: '#0f172a',
+                color: '#ffffff',
+                border: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+              aria-label="Cari produk"
+            >
               <Search size={15} />
             </button>
           </form>
         </div>
       </div>
 
-      <div className="admin-panel" style={{ overflowX: 'auto' }}>
-        <table className="admin-table">
+      <div
+        style={{
+          background: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: 16,
+          overflowX: 'auto',
+        }}
+      >
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
           <thead>
-            <tr>
-              <th>Foto</th>
-              <th>Kode & Nama</th>
-              <th>Kategori</th>
-              <th>Merek / Kemasan</th>
-              <th>Stok</th>
-              <th>Harga</th>
-              <th>Status</th>
-              <th>Aksi</th>
+            <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+              {[
+                'Foto',
+                'Kode & Nama',
+                'Kategori',
+                'Merek / Kemasan',
+                'Stok',
+                'Harga',
+                'Status',
+                'Aksi',
+              ].map((head) => (
+                <th
+                  key={head}
+                  style={{
+                    padding: '12px 14px',
+                    textAlign: 'left',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: '#475569',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {head}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -159,8 +214,8 @@ export default function AdminProductsIndex({ items, filters }: Props) {
               </tr>
             ) : (
               items.map((item) => (
-                <tr key={item.id}>
-                  <td>
+                <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                     {item.imagePath ? (
                       <img
                         src={item.imagePath}
@@ -191,26 +246,68 @@ export default function AdminProductsIndex({ items, filters }: Props) {
                       </div>
                     )}
                   </td>
-                  <td>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                     <div style={{ fontWeight: 700, color: '#0f172a' }}>{item.name}</div>
                     <div style={{ fontSize: 12, color: '#64748b' }}>{item.code}</div>
                   </td>
-                  <td>{categoryLabel(item.category)}</td>
-                  <td>
-                    <div>{item.brand || '-'}</div>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        background:
+                          item.category === 'pakan'
+                            ? '#fff1f2'
+                            : item.category === 'obat'
+                              ? '#e0f2fe'
+                              : '#fef3c7',
+                        color:
+                          item.category === 'pakan'
+                            ? '#be123c'
+                            : item.category === 'obat'
+                              ? '#0369a1'
+                              : '#b45309',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {categoryLabel(item.category)}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
+                    <div style={{ color: '#0f172a', fontWeight: 500 }}>{item.brand || '-'}</div>
                     <div style={{ fontSize: 12, color: '#64748b' }}>{item.unitLabel || '-'}</div>
                   </td>
-                  <td>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                     <strong style={{ color: item.stock > 0 ? '#16a34a' : '#dc2626' }}>
                       {item.stock}
                     </strong>
                   </td>
-                  <td style={{ fontWeight: 700 }}>{formatRupiah(item.priceAmount)}</td>
-                  <td>
+                  <td
+                    style={{
+                      padding: '12px 14px',
+                      verticalAlign: 'middle',
+                      fontWeight: 700,
+                      color: '#0f172a',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {formatRupiah(item.priceAmount)}
+                  </td>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                     <span
-                      className={`admin-badge ${
-                        item.status === 'available' ? 'is-green' : 'is-gray'
-                      }`}
+                      style={{
+                        display: 'inline-block',
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        background: item.status === 'available' ? '#dcfce7' : '#f1f5f9',
+                        color: item.status === 'available' ? '#15803d' : '#475569',
+                        whiteSpace: 'nowrap',
+                      }}
                     >
                       {item.status === 'available'
                         ? 'Tersedia'
@@ -219,20 +316,38 @@ export default function AdminProductsIndex({ items, filters }: Props) {
                           : 'Draft'}
                     </span>
                   </td>
-                  <td>
+                  <td style={{ padding: '12px 14px', verticalAlign: 'middle' }}>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <Link
                         href={`/admin/products/${item.id}/edit`}
-                        className="admin-btn-secondary"
-                        style={{ padding: '6px 10px', fontSize: 12.5 }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '7px 10px',
+                          borderRadius: 8,
+                          border: '1px solid #cbd5e1',
+                          background: '#ffffff',
+                          color: '#0f172a',
+                        }}
+                        aria-label={`Edit ${item.name}`}
                       >
                         <Edit size={14} />
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDelete(item)}
-                        className="admin-btn-danger"
-                        style={{ padding: '6px 10px', fontSize: 12.5 }}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          padding: '7px 10px',
+                          borderRadius: 8,
+                          border: '1px solid #fecaca',
+                          background: '#fef2f2',
+                          color: '#dc2626',
+                          cursor: 'pointer',
+                        }}
                         aria-label={`Hapus ${item.name}`}
                       >
                         <Trash2 size={14} />
