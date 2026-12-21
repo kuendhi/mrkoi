@@ -1,0 +1,114 @@
+name: CI & Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build AdonisJS & Vite
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrkoi-build
+          path: build/
+          retention-days: 3
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check SSH secrets
+        id: check
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+        run: |
+          if [ -z "$CPANEL_HOST" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "CPANEL_HOST secret belum diisi, melewati tahap deploy."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download build artifact
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: mrkoi-build
+          path: build/
+
+      - name: Setup SSH key
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CPANEL_SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_PORT: ${{ secrets.CPANEL_PORT || '22' }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$CPANEL_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$CPANEL_PORT" -H "$CPANEL_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync build to cPanel via rsync
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_PORT: ${{ secrets.CPANEL_PORT || '22' }}
+          CPANEL_APP_DIR: ${{ secrets.CPANEL_APP_DIR }}
+        run: |
+          rsync -avz --delete \
+            --exclude='.env' \
+            --exclude='node_modules' \
+            --exclude='public/uploads' \
+            --exclude='tmp' \
+            -e "ssh -i ~/.ssh/id_deploy -p $CPANEL_PORT" \
+            build/ "$CPANEL_USER@$CPANEL_HOST:$CPANEL_APP_DIR/"
+
+      - name: Install prod deps, migrate & restart cPanel Node.js app
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_PORT: ${{ secrets.CPANEL_PORT || '22' }}
+          CPANEL_APP_DIR: ${{ secrets.CPANEL_APP_DIR }}
+          CPANEL_NODE_BIN: ${{ secrets.CPANEL_NODE_BIN || '' }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -p "$CPANEL_PORT" "$CPANEL_USER@$CPANEL_HOST" bash -s <<'EOF'
+            set -e
+            if [ -n "${CPANEL_NODE_BIN}" ]; then
+              export PATH="${CPANEL_NODE_BIN}:$PATH"
+            fi
+            cd "${CPANEL_APP_DIR}"
+            mkdir -p public/uploads tmp
+            npm ci --omit=dev
+            node ace migration:run --force
+            touch tmp/restart.txt
+          EOF
