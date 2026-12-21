@@ -52,6 +52,14 @@ export default class AdminKoiController {
       publishedAt: DateTime.utc(),
     })
 
+    const files = request.files('photos', {
+      size: '10mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    if (files.length > 0) {
+      await this.savePhotosForKoi(koi, files)
+    }
+
     await audit.log({
       adminId: auth.user?.id ?? null,
       action: 'koi.created',
@@ -221,33 +229,19 @@ export default class AdminKoiController {
     return response.redirect().back()
   }
 
-  async uploadMedia({ params, request, response, session }: HttpContext) {
-    const koi = await Koi.query().where('id', params.id).whereNull('deleted_at').firstOrFail()
-    const files = request.files('photos', {
-      size: '8mb',
-      extnames: ['jpg', 'jpeg', 'png', 'webp'],
-    })
-
-    if (files.length === 0) {
-      session.flash('error', 'Pilih minimal 1 foto untuk diunggah.')
-      return response.redirect().back()
-    }
-
+  private async savePhotosForKoi(koi: Koi, files: ReturnType<HttpContext['request']['files']>) {
     const mediaService = new MediaService()
     const existingCountRow = await KoiMedia.query()
       .where('koi_id', koi.id)
       .count('* as total')
       .first()
-    let order = Number(existingCountRow?.$extras.total ?? 0)
+    const order = Number(existingCountRow?.$extras.total ?? 0)
     const hasPrimary = Boolean(
       await KoiMedia.query().where('koi_id', koi.id).where('is_primary', true).first()
     )
 
     for (const [idx, file] of files.entries()) {
-      if (!file.isValid) {
-        session.flash('error', file.errors[0]?.message ?? 'File tidak valid.')
-        continue
-      }
+      if (!file.isValid) continue
       const saved = await mediaService.saveWebpImage(file, 'koi')
       await KoiMedia.create({
         koiId: koi.id,
@@ -261,6 +255,21 @@ export default class AdminKoiController {
         sizeBytes: saved.sizeBytes,
       })
     }
+  }
+
+  async uploadMedia({ params, request, response, session }: HttpContext) {
+    const koi = await Koi.query().where('id', params.id).whereNull('deleted_at').firstOrFail()
+    const files = request.files('photos', {
+      size: '10mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+
+    if (files.length === 0) {
+      session.flash('error', 'Pilih minimal 1 foto untuk diunggah.')
+      return response.redirect().back()
+    }
+
+    await this.savePhotosForKoi(koi, files)
 
     session.flash('success', 'Foto berhasil diunggah dan dioptimasi ke WebP.')
     return response.redirect().back()

@@ -1,7 +1,17 @@
 import { Head, router, useForm } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { useState } from 'react'
+import { Camera, ImagePlus, Trash2, Upload } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import AdminLayout from '../../../components/admin_layout.js'
+import {
+  clearQueuedPhotos,
+  formatBytes,
+  listQueuedPhotos,
+  processAndSaveLocalPhotos,
+  removeQueuedPhoto,
+} from '../../../lib/local_photo_queue.js'
+import type { QueuedPhoto } from '../../../lib/local_photo_queue.js'
 
 type KoiFormValue = {
   id: number
@@ -28,8 +38,28 @@ type Props = {
   varieties: { id: number; name: string }[]
 }
 
+function QueuedThumb({ item }: { item: QueuedPhoto }) {
+  const url = useMemo(() => URL.createObjectURL(item.blob), [item.blob])
+  useEffect(() => () => URL.revokeObjectURL(url), [url])
+  return (
+    <img
+      src={url}
+      alt={item.originalName}
+      style={{
+        width: '100%',
+        aspectRatio: '4/5',
+        objectFit: 'contain',
+        background: '#082647',
+        borderRadius: 6,
+      }}
+    />
+  )
+}
+
 export default function AdminKoiForm({ koi, varieties }: Props) {
   const isEdit = Boolean(koi)
+  const queueScope = koi ? `koi-${koi.id}` : 'new'
+
   const form = useForm({
     code: koi?.code ?? '',
     name: koi?.name ?? '',
@@ -47,32 +77,88 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
     description: koi?.description ?? '',
   })
 
-  const [files, setFiles] = useState<FileList | null>(null)
+  const [queued, setQueued] = useState<QueuedPhoto[]>([])
+  const [compressing, setCompressing] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const cameraInputRef = useRef<HTMLInputElement | null>(null)
+  const galleryInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    let active = true
+    void listQueuedPhotos(queueScope).then((items) => {
+      if (active) setQueued(items)
+    })
+    return () => {
+      active = false
+    }
+  }, [queueScope])
+
+  const handleSelectFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return
+    const files = Array.from(fileList)
+    setCompressing(true)
+    try {
+      await processAndSaveLocalPhotos(queueScope, files)
+      const latest = await listQueuedPhotos(queueScope)
+      setQueued(latest)
+      toast.success(`${files.length} foto disimpan di lokal & diperkecil ke 300–500 KB.`)
+    } catch {
+      toast.error('Sebagian foto gagal diproses.')
+    } finally {
+      setCompressing(false)
+      if (cameraInputRef.current) cameraInputRef.current.value = ''
+      if (galleryInputRef.current) galleryInputRef.current.value = ''
+    }
+  }
+
+  const handleRemoveQueued = async (id: string) => {
+    await removeQueuedPhoto(id)
+    setQueued((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  const appendQueuedToFormData = (fd: FormData) => {
+    for (const [idx, item] of queued.entries()) {
+      const ext = item.blob.type === 'image/webp' ? 'webp' : 'jpg'
+      fd.append('photos', item.blob, `koi-${idx + 1}.${ext}`)
+    }
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (isEdit && koi) {
       form.post(`/admin/koi/${koi.id}`)
-    } else {
-      form.post('/admin/koi')
+      return
     }
+
+    const fd = new FormData()
+    for (const [k, v] of Object.entries(form.data)) {
+      if (v !== '' && v !== null && v !== undefined) {
+        fd.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v))
+      }
+    }
+    appendQueuedToFormData(fd)
+
+    router.post('/admin/koi', fd, {
+      forceFormData: true,
+      onSuccess: () => {
+        void clearQueuedPhotos(queueScope)
+        setQueued([])
+      },
+    })
   }
 
-  const handleUpload = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!koi || !files || files.length === 0) return
+  const handleUploadQueued = () => {
+    if (!koi || queued.length === 0) return
     const fd = new FormData()
-    for (const file of Array.from(files)) {
-      fd.append('photos', file)
-    }
+    appendQueuedToFormData(fd)
     setUploading(true)
     router.post(`/admin/koi/${koi.id}/media`, fd, {
       forceFormData: true,
-      onFinish: () => {
-        setUploading(false)
-        setFiles(null)
+      onSuccess: () => {
+        void clearQueuedPhotos(queueScope)
+        setQueued([])
       },
+      onFinish: () => setUploading(false),
     })
   }
 
@@ -298,7 +384,7 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
         <div style={{ gridColumn: '1 / -1' }}>
           <button
             type="submit"
-            disabled={form.processing}
+            disabled={form.processing || compressing}
             style={{
               background: '#dc2626',
               color: '#fff',
@@ -308,114 +394,234 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
               fontSize: 14,
             }}
           >
-            {form.processing ? 'Menyimpan...' : 'Simpan Data Koi'}
+            {form.processing
+              ? 'Menyimpan...'
+              : isEdit
+                ? 'Simpan Data Koi'
+                : queued.length > 0
+                  ? `Simpan Koi & Upload ${queued.length} Foto`
+                  : 'Simpan Data Koi'}
           </button>
         </div>
       </form>
 
-      {isEdit && koi && (
-        <div
-          style={{
-            background: '#fff',
-            border: '1px solid #e4e4e7',
-            borderRadius: 12,
-            padding: 22,
-          }}
-        >
-          <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 12 }}>
-            Foto Koi (Otomatis Dikonversi ke WebP)
-          </h2>
+      <div
+        style={{
+          background: '#fff',
+          border: '1px solid #e4e4e7',
+          borderRadius: 12,
+          padding: 22,
+          marginBottom: 24,
+        }}
+      >
+        <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>
+          Siapkan Foto Koi (Kamera / Galeri → Simpan Lokal → Otomatis 300–500 KB)
+        </h2>
+        <p style={{ fontSize: 13, color: '#71717a', marginBottom: 14 }}>
+          Foto ukuran berapapun diterima, disimpan sementara di perangkat Anda, lalu otomatis
+          diperkecil menjadi 300–500 KB sebelum siap diunggah ke server.
+        </p>
 
-          <form
-            onSubmit={handleUpload}
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={(e) => void handleSelectFiles(e.target.files)}
+          style={{ display: 'none' }}
+        />
+        <input
+          ref={galleryInputRef}
+          type="file"
+          multiple
+          accept="image/*"
+          onChange={(e) => void handleSelectFiles(e.target.files)}
+          style={{ display: 'none' }}
+        />
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+          <button
+            type="button"
+            disabled={compressing}
+            onClick={() => cameraInputRef.current?.click()}
             style={{
-              display: 'flex',
-              gap: 10,
+              display: 'inline-flex',
               alignItems: 'center',
-              marginBottom: 18,
-              flexWrap: 'wrap',
+              gap: 8,
+              background: '#18181b',
+              color: '#fff',
+              padding: '9px 15px',
+              borderRadius: 8,
+              fontSize: 13.5,
+              fontWeight: 600,
             }}
           >
-            <input
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => setFiles(e.target.files)}
-            />
+            <Camera size={16} />
+            <span>Ambil dari Kamera HP</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={compressing}
+            onClick={() => galleryInputRef.current?.click()}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              background: '#f4f4f5',
+              border: '1px solid #d4d4d8',
+              color: '#18181b',
+              padding: '9px 15px',
+              borderRadius: 8,
+              fontSize: 13.5,
+              fontWeight: 600,
+            }}
+          >
+            <ImagePlus size={16} />
+            <span>Pilih dari Galeri Foto</span>
+          </button>
+
+          {isEdit && queued.length > 0 && (
             <button
-              type="submit"
-              disabled={uploading || !files || files.length === 0}
+              type="button"
+              disabled={uploading || compressing}
+              onClick={handleUploadQueued}
               style={{
-                background: '#18181b',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                background: '#dc2626',
                 color: '#fff',
-                padding: '8px 16px',
+                padding: '9px 16px',
                 borderRadius: 8,
                 fontSize: 13.5,
+                fontWeight: 600,
               }}
             >
-              {uploading ? 'Mengunggah...' : 'Upload Foto'}
+              <Upload size={16} />
+              <span>{uploading ? 'Mengunggah...' : `Upload ${queued.length} Foto Siap Kirim`}</span>
             </button>
-          </form>
+          )}
+        </div>
 
+        {compressing && (
+          <div style={{ fontSize: 13, color: '#2563eb', fontWeight: 600, marginBottom: 12 }}>
+            Sedang menyimpan lokal & memperkecil foto ke 300–500 KB...
+          </div>
+        )}
+
+        {queued.length > 0 && (
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
               gap: 12,
+              marginBottom: isEdit && koi && koi.media.length > 0 ? 22 : 0,
             }}
           >
-            {koi.media.map((m) => (
+            {queued.map((item) => (
               <div
-                key={m.id}
+                key={item.id}
                 style={{
-                  border: m.isPrimary ? '2px solid #dc2626' : '1px solid #e4e4e7',
+                  border: '1px solid #86efac',
+                  background: '#f0fdf4',
                   borderRadius: 10,
                   padding: 8,
                 }}
               >
-                <img
-                  src={m.filePath ?? ''}
-                  alt={m.altText ?? koi.name}
+                <QueuedThumb item={item} />
+                <div style={{ fontSize: 11.5, color: '#166534', fontWeight: 700, marginTop: 6 }}>
+                  Siap diupload ({formatBytes(item.compressedBytes)})
+                </div>
+                <div style={{ fontSize: 11, color: '#52525b' }}>
+                  Asli: {formatBytes(item.originalBytes)} • {item.width}×{item.height}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleRemoveQueued(item.id)}
                   style={{
-                    width: '100%',
-                    aspectRatio: '4/5',
-                    objectFit: 'contain',
-                    background: '#082647',
-                    borderRadius: 6,
-                  }}
-                />
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    marginTop: 8,
+                    marginTop: 6,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
                     fontSize: 12,
+                    color: '#dc2626',
+                    fontWeight: 600,
                   }}
                 >
-                  {m.isPrimary ? (
-                    <span style={{ color: '#dc2626', fontWeight: 700 }}>Foto Utama</span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => router.post(`/admin/koi/${koi.id}/media/${m.id}/primary`)}
-                      style={{ color: '#2563eb', fontWeight: 600 }}
-                    >
-                      Jadikan Utama
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => router.delete(`/admin/koi/${koi.id}/media/${m.id}`)}
-                    style={{ color: '#dc2626' }}
-                  >
-                    Hapus
-                  </button>
-                </div>
+                  <Trash2 size={13} />
+                  <span>Hapus</span>
+                </button>
               </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+
+        {isEdit && koi && koi.media.length > 0 && (
+          <>
+            <h3 style={{ fontSize: 15, fontWeight: 700, marginTop: 18, marginBottom: 10 }}>
+              Foto Tersimpan di Server
+            </h3>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+                gap: 12,
+              }}
+            >
+              {koi.media.map((m) => (
+                <div
+                  key={m.id}
+                  style={{
+                    border: m.isPrimary ? '2px solid #dc2626' : '1px solid #e4e4e7',
+                    borderRadius: 10,
+                    padding: 8,
+                  }}
+                >
+                  <img
+                    src={m.filePath ?? ''}
+                    alt={m.altText ?? koi.name}
+                    style={{
+                      width: '100%',
+                      aspectRatio: '4/5',
+                      objectFit: 'contain',
+                      background: '#082647',
+                      borderRadius: 6,
+                    }}
+                  />
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      marginTop: 8,
+                      fontSize: 12,
+                    }}
+                  >
+                    {m.isPrimary ? (
+                      <span style={{ color: '#dc2626', fontWeight: 700 }}>Foto Utama</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => router.post(`/admin/koi/${koi.id}/media/${m.id}/primary`)}
+                        style={{ color: '#2563eb', fontWeight: 600 }}
+                      >
+                        Jadikan Utama
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => router.delete(`/admin/koi/${koi.id}/media/${m.id}`)}
+                      style={{ color: '#dc2626' }}
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </AdminLayout>
   )
 }
