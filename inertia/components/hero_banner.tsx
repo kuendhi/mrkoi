@@ -201,7 +201,7 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <path d="M9 11.6l2.1 2.1L15.4 9.4" />
             </svg>
             <div>
-              <div className="mrkoi-banner-feature-title">Kualitas Premium</div>
+              <div className="mrkoi-banner-feature-title">Premium</div>
               <div className="mrkoi-banner-feature-sub">Koi Pilihan</div>
             </div>
           </div>
@@ -222,7 +222,7 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <path d="M8.4 17.8h6.7M2.5 17.8h2.1M18.9 17.8h2.1" />
             </svg>
             <div>
-              <div className="mrkoi-banner-feature-title">Kemasan Aman</div>
+              <div className="mrkoi-banner-feature-title">Packing Aman</div>
               <div className="mrkoi-banner-feature-sub">Siap Kirim</div>
             </div>
           </div>
@@ -246,7 +246,7 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <path d="M8.6 14.2L6.8 21l5.2-2.7L17.2 21l-1.8-6.8" />
             </svg>
             <div>
-              <div className="mrkoi-banner-feature-title">Breeder Terbaik</div>
+              <div className="mrkoi-banner-feature-title">Best Breeder</div>
               <div className="mrkoi-banner-feature-sub">Dari Blitar</div>
             </div>
           </div>

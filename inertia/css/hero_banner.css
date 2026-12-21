@@ -569,17 +569,19 @@
     max-width: none;
   }
   .mrkoi-banner-feature {
-    gap: 7px;
-    padding: 0 9px;
+    gap: 5px;
+    padding: 0 5px;
   }
   .mrkoi-banner-feature svg {
-    width: 20px;
-    height: 20px;
+    width: 17px;
+    height: 17px;
   }
   .mrkoi-banner-feature-title {
-    font-size: 12.5px;
+    font-size: 11px;
+    white-space: nowrap;
   }
   .mrkoi-banner-feature-sub {
-    font-size: 11px;
+    font-size: 10px;
+    white-space: nowrap;
   }
 }
