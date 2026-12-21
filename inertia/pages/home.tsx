@@ -137,17 +137,26 @@ export default function Home({
 
           <div className="mrkoi-showcase">
             {hero.imagePath ? (
-              <img
-                src={hero.imagePath}
-                alt={hero.koiLabel ?? 'Hero Koi'}
+              <div
                 style={{
-                  maxHeight: 380,
-                  width: 'auto',
-                  objectFit: 'contain',
+                  width: '100%',
+                  aspectRatio: '4 / 3',
+                  borderRadius: 14,
+                  overflow: 'hidden',
                   marginBottom: 14,
-                  filter: 'drop-shadow(0 0 28px rgba(217, 4, 41, 0.45))',
+                  boxShadow: '0 0 28px rgba(217, 4, 41, 0.3)',
                 }}
-              />
+              >
+                <img
+                  src={hero.imagePath}
+                  alt={hero.koiLabel ?? 'Hero Koi'}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                  }}
+                />
+              </div>
             ) : (
               <div
                 style={{

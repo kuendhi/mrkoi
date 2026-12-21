@@ -219,3 +219,85 @@ export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
   return `${Math.round(bytes / 1024)} KB`
 }
+
+export async function compressCroppedCanvasToLocal(
+  scope: string,
+  originalName: string,
+  originalBytes: number,
+  sourceCanvas: HTMLCanvasElement
+): Promise<QueuedPhoto> {
+  const ctx = sourceCanvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas tidak tersedia.')
+
+  const maxDims = [1600, 1400, 1200, 1000, 800]
+  const workCanvas = document.createElement('canvas')
+  const workCtx = workCanvas.getContext('2d')
+  if (!workCtx) throw new Error('Canvas kerja tidak tersedia.')
+
+  let bestBlob: Blob | null = null
+  let bestW = sourceCanvas.width
+  let bestH = sourceCanvas.height
+
+  for (const maxDim of maxDims) {
+    const scale = Math.min(1, maxDim / Math.max(sourceCanvas.width, sourceCanvas.height))
+    const targetW = Math.max(1, Math.round(sourceCanvas.width * scale))
+    const targetH = Math.max(1, Math.round(sourceCanvas.height * scale))
+    workCanvas.width = targetW
+    workCanvas.height = targetH
+    workCtx.clearRect(0, 0, targetW, targetH)
+    workCtx.drawImage(sourceCanvas, 0, 0, targetW, targetH)
+
+    let low = 0.45
+    let high = 0.96
+    for (let i = 0; i < 6; i++) {
+      const mid = (low + high) / 2
+      let candidate = await canvasToBlob(workCanvas, 'image/webp', mid)
+      if (!candidate || candidate.type !== 'image/webp') {
+        candidate = await canvasToBlob(workCanvas, 'image/jpeg', mid)
+      }
+      if (!candidate) continue
+
+      if (
+        !bestBlob ||
+        Math.abs(candidate.size - 400 * 1024) < Math.abs(bestBlob.size - 400 * 1024)
+      ) {
+        bestBlob = candidate
+        bestW = targetW
+        bestH = targetH
+      }
+
+      if (candidate.size >= MIN_BYTES && candidate.size <= MAX_BYTES) {
+        bestBlob = candidate
+        bestW = targetW
+        bestH = targetH
+        break
+      }
+      if (candidate.size > MAX_BYTES) {
+        high = mid
+      } else {
+        low = mid
+      }
+    }
+
+    if (bestBlob && bestBlob.size >= MIN_BYTES && bestBlob.size <= MAX_BYTES) {
+      break
+    }
+  }
+
+  if (!bestBlob) throw new Error('Gagal mengompresi hasil crop banner.')
+
+  const item: QueuedPhoto = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    scope,
+    originalName,
+    originalBytes,
+    compressedBytes: bestBlob.size,
+    width: bestW,
+    height: bestH,
+    blob: bestBlob,
+    createdAt: Date.now(),
+  }
+  await clearQueuedPhotos(scope)
+  await putQueuedPhoto(item)
+  return item
+}
