@@ -357,26 +357,27 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
                 </td>
                 <td style={{ padding: '10px 14px' }}>{c.koiName ?? '-'}</td>
                 <td style={{ padding: '10px 14px' }}>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                     <button
                       type="button"
                       onClick={() => openEditModal(c)}
+                      aria-label={`Edit ${c.title}`}
+                      title="Edit"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 5,
-                        padding: '6px 10px',
+                        justifyContent: 'center',
+                        width: 34,
+                        height: 34,
+                        padding: 0,
                         borderRadius: 8,
                         border: '1px solid #cbd5e1',
                         background: '#ffffff',
                         color: '#0f172a',
-                        fontWeight: 600,
-                        fontSize: 12.5,
                         cursor: 'pointer',
                       }}
                     >
-                      <Edit size={13} />
-                      <span>Edit</span>
+                      <Edit size={15} />
                     </button>
                     <button
                       type="button"
@@ -385,9 +386,23 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
                           router.delete(`/admin/champions/${c.id}`)
                         }
                       }}
-                      style={{ color: '#dc2626', fontWeight: 600, cursor: 'pointer' }}
+                      aria-label={`Hapus ${c.title}`}
+                      title="Hapus"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 34,
+                        height: 34,
+                        padding: 0,
+                        borderRadius: 8,
+                        border: '1px solid #fecaca',
+                        background: '#fef2f2',
+                        color: '#dc2626',
+                        cursor: 'pointer',
+                      }}
                     >
-                      Hapus
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </td>
