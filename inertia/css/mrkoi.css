@@ -394,6 +394,26 @@
   border-radius: 6px;
 }
 
+.mrkoi-sold-ribbon {
+  position: absolute;
+  top: 18px;
+  right: -36px;
+  width: 132px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  color: #fff;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 5px 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  z-index: 3;
+}
+
 .mrkoi-card-title {
   font-size: 16px;
   font-weight: 700;

@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import PublicLayout from '../../components/mrkoi_layout.js'
 import KoiCard from '../../components/koi_card.js'
 import type { KoiCardItem } from '../../components/koi_card.js'
+import SocialShareButtons from '../../components/social_share_buttons.js'
 import { addToCart } from '../../lib/cart.js'
 import { formatRupiah, formatSex, formatStatus } from '../../lib/format.js'
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '../../lib/youtube.js'
@@ -131,6 +132,7 @@ export default function KoiShow({ koi, related }: ShowProps) {
                   {(koi.championBadge || 'JUARA').toUpperCase()}
                 </span>
               )}
+              {koi.status === 'sold' && <span className="mrkoi-sold-ribbon">SOLD</span>}
               {activeEntry?.kind === 'video' ? (
                 playingInline ? (
                   <>
@@ -526,6 +528,11 @@ export default function KoiShow({ koi, related }: ShowProps) {
                 <span>Salin Tautan</span>
               </button>
             </div>
+
+            <SocialShareButtons
+              title={`[${koi.code}] ${koi.name} (${koi.varietyName})`}
+              description={`${koi.sizeCm} cm • ${formatSex(koi.sex)} • ${formatRupiah(koi.priceAmount)}`}
+            />
           </div>
         </div>
 

@@ -7,6 +7,7 @@ import ProductCard, {
   formatProductCategory,
   type ProductCardItem,
 } from '../../components/product_card.js'
+import SocialShareButtons from '../../components/social_share_buttons.js'
 import { getSavedCustomerProfile, saveCustomerProfile } from '../../lib/customer_profile.js'
 import { formatRupiah } from '../../lib/format.js'
 
@@ -242,6 +243,11 @@ export default function ProductShow({ product, related }: Props) {
                 </span>
               </button>
             </form>
+
+            <SocialShareButtons
+              title={`[${product.code}] ${product.name}`}
+              description={`${formatProductCategory(product.category)} • ${formatRupiah(product.priceAmount)}`}
+            />
           </div>
         </div>
 

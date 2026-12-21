@@ -39,25 +39,7 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
               {(item.championBadge || 'JUARA').toUpperCase()}
             </span>
           )}
-          {item.status === 'sold' && (
-            <span
-              style={{
-                position: 'absolute',
-                top: 10,
-                right: 10,
-                background: 'rgba(220, 38, 38, 0.94)',
-                color: '#fff',
-                fontSize: 10.5,
-                fontWeight: 800,
-                letterSpacing: '0.1em',
-                padding: '4px 9px',
-                borderRadius: 6,
-                boxShadow: '0 4px 12px rgba(0,0,0,0.45)',
-              }}
-            >
-              SOLD
-            </span>
-          )}
+          {item.status === 'sold' && <span className="mrkoi-sold-ribbon">SOLD</span>}
           {Boolean(item.hasVideo) && (
             <span
               style={{
