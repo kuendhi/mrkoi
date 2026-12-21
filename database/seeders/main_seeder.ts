@@ -11,10 +11,10 @@ import { DateTime } from 'luxon'
 export default class MainSeeder extends BaseSeeder {
   async run() {
     const adminEmail = env.get('ADMIN_EMAIL') ?? 'admin@mrkoiblitar.com'
-    const adminPassword = env.get('ADMIN_PASSWORD') ?? 'AdminMrKoi2026!'
+    const adminPassword = env.get('ADMIN_PASSWORD') ?? 'katakunci1234'
 
     await User.updateOrCreate(
-      { email: adminEmail },
+      { username: 'admin' },
       {
         fullName: 'Pemilik MR KOI Blitar',
         username: 'admin',
