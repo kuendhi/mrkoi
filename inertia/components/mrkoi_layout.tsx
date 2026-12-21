@@ -4,6 +4,7 @@ import { Menu, MessageCircle, Search, ShoppingBag, X } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import type { PropsWithChildren } from 'react'
 import { getCartIds, subscribeCart } from '../lib/cart.js'
+import { useLang } from '../lib/i18n.js'
 import PwaInstallBanner from './pwa_install_banner.js'
 
 type PublicLayoutProps = PropsWithChildren<{
@@ -21,19 +22,23 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
     () => 0
   )
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { lang, setLang, t } = useLang()
 
   const waNumber = site?.whatsappNumber ?? '6281235693981'
   const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    'Halo MR KOI Blitar, saya ingin menanyakan ketersediaan koi.'
+    t(
+      'Halo MR KOI Blitar, saya ingin menanyakan ketersediaan koi.',
+      'Hello MR KOI Blitar, I would like to inquire about koi availability.'
+    )
   )}`
 
   const navItems = [
-    { href: '/', label: 'Beranda' },
-    { href: '/available-koi', label: 'Koi Tersedia' },
-    { href: '/produk', label: 'Pakan & Aksesoris' },
+    { href: '/', label: t('Beranda', 'Home') },
+    { href: '/available-koi', label: t('Koi Tersedia', 'Available Koi') },
+    { href: '/produk', label: t('Pakan & Aksesoris', 'Feed & Accessories') },
     { href: '/champions', label: 'Champions' },
-    { href: '/about', label: 'Tentang' },
-    { href: '/contact', label: 'Kontak' },
+    { href: '/about', label: t('Tentang', 'About') },
+    { href: '/contact', label: t('Kontak', 'Contact') },
   ]
 
   return (
@@ -64,10 +69,60 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
             ))}
           </nav>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div
+              role="group"
+              aria-label={t('Pilih bahasa', 'Select language')}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                padding: 2,
+                borderRadius: 999,
+                border: '1px solid var(--mrkoi-border)',
+                background: 'rgba(255,255,255,0.04)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setLang('id')}
+                aria-pressed={lang === 'id'}
+                style={{
+                  border: 0,
+                  borderRadius: 999,
+                  padding: '5px 8px',
+                  fontSize: 11,
+                  fontWeight: 800,
+                  letterSpacing: '0.04em',
+                  cursor: 'pointer',
+                  background: lang === 'id' ? 'var(--mrkoi-red)' : 'transparent',
+                  color: lang === 'id' ? '#fff' : 'var(--mrkoi-muted)',
+                }}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                style={{
+                  border: 0,
+                  borderRadius: 999,
+                  padding: '5px 8px',
+                  fontSize: 11,
+                  fontWeight: 800,
+                  letterSpacing: '0.04em',
+                  cursor: 'pointer',
+                  background: lang === 'en' ? 'var(--mrkoi-red)' : 'transparent',
+                  color: lang === 'en' ? '#fff' : 'var(--mrkoi-muted)',
+                }}
+              >
+                EN
+              </button>
+            </div>
+
             <Link
               href="/search"
-              aria-label="Cari koi"
+              aria-label={t('Cari koi', 'Search koi')}
               style={{
                 width: 38,
                 height: 38,
@@ -127,7 +182,7 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
               className="mrkoi-btn-wa mrkoi-desktop-only"
             >
               <MessageCircle size={16} />
-              <span>WhatsApp Kami</span>
+              <span>{t('WhatsApp Kami', 'WhatsApp Us')}</span>
             </a>
 
             <button
@@ -174,7 +229,7 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
             ))}
             <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-btn-wa">
               <MessageCircle size={16} />
-              <span>WhatsApp Kami</span>
+              <span>{t('WhatsApp Kami', 'WhatsApp Us')}</span>
             </a>
           </div>
         )}
@@ -210,13 +265,17 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
               <span>MR KOI BLITAR</span>
             </div>
             <p style={{ color: 'var(--mrkoi-muted)', fontSize: 13.5, lineHeight: 1.6 }}>
-              Breeder & katalog koi premium dari Blitar, Jawa Timur, Indonesia. Pemesanan langsung
-              via WhatsApp dengan konfirmasi ketersediaan, karantina, dan jadwal pengiriman.
+              {t(
+                'Breeder & katalog koi premium dari Blitar, Jawa Timur, Indonesia. Pemesanan langsung via WhatsApp dengan konfirmasi ketersediaan, karantina, dan jadwal pengiriman.',
+                'Premium koi breeder & catalog from Blitar, East Java, Indonesia. Direct ordering via WhatsApp with availability confirmation, quarantine, and shipping schedule.'
+              )}
             </p>
           </div>
 
           <div>
-            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>Navigasi</div>
+            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>
+              {t('Navigasi', 'Navigation')}
+            </div>
             <div
               style={{
                 display: 'flex',
@@ -231,20 +290,22 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
                   {item.label}
                 </Link>
               ))}
-              <Link href="/inquiry">Keranjang Inquiry</Link>
+              <Link href="/inquiry">{t('Keranjang Inquiry', 'Inquiry Cart')}</Link>
             </div>
           </div>
 
           <div>
-            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>Kontak Penjualan</div>
+            <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 14 }}>
+              {t('Kontak Penjualan', 'Sales Contact')}
+            </div>
             <p style={{ color: 'var(--mrkoi-muted)', fontSize: 13.5, marginBottom: 10 }}>
-              Blitar, Jawa Timur, Indonesia
+              {t('Blitar, Jawa Timur, Indonesia', 'Blitar, East Java, Indonesia')}
               <br />
               WhatsApp: +{waNumber}
             </p>
             <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-btn-wa">
               <MessageCircle size={15} />
-              <span>Chat WhatsApp</span>
+              <span>{t('Chat WhatsApp', 'Chat on WhatsApp')}</span>
             </a>
           </div>
         </div>

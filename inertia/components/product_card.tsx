@@ -8,6 +8,7 @@ import {
   saveCustomerProfile,
 } from '../lib/customer_profile.js'
 import { formatRupiah } from '../lib/format.js'
+import { useLang } from '../lib/i18n.js'
 
 export type ProductCardItem = {
   id: number
@@ -34,6 +35,7 @@ export function formatProductCategory(category: ProductCardItem['category']) {
 export default function ProductCard({ item }: { item: ProductCardItem }) {
   const { site } = usePage<{ site?: { whatsappNumber: string } }>().props
   const [modalOpen, setModalOpen] = useState(false)
+  const { t } = useLang()
 
   const saved = getSavedCustomerProfile()
   const [customerName, setCustomerName] = useState(saved.customerName)
@@ -134,7 +136,7 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
               whiteSpace: 'nowrap',
             }}
           >
-            ● {isAvailable ? `Stok ${item.stock}` : 'Habis'}
+            ● {isAvailable ? `${t('Stok', 'Stock')} ${item.stock}` : t('Habis', 'Out of Stock')}
           </span>
         </div>
 
@@ -146,13 +148,13 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
 
         <div className="mrkoi-card-foot">
           <div>
-            <div className="mrkoi-price-label">Harga</div>
+            <div className="mrkoi-price-label">{t('Harga', 'Price')}</div>
             <div className="mrkoi-price">{formatRupiah(item.priceAmount)}</div>
           </div>
 
           <div className="mrkoi-card-actions">
             <Link href={`/produk/${item.slug}`} className="mrkoi-btn-detail">
-              Detail →
+              {t('Detail →', 'Details →')}
             </Link>
             <button
               type="button"

@@ -2,6 +2,7 @@ import { Link } from '@adonisjs/inertia/react'
 import { MessageCircle, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { formatRupiah, formatSex, formatStatus } from '../lib/format.js'
+import { translatePhrase, useLang } from '../lib/i18n.js'
 import QuickInquiryModal from './quick_inquiry_modal.js'
 
 export type KoiCardItem = {
@@ -22,6 +23,7 @@ export type KoiCardItem = {
 
 export default function KoiCard({ item }: { item: KoiCardItem }) {
   const [modalOpen, setModalOpen] = useState(false)
+  const { lang, t } = useLang()
 
   const statusColor =
     item.status === 'available'
@@ -74,7 +76,7 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
 
         {(Boolean(item.isChampion) || Boolean(item.championBadge)) && (
           <div className="mrkoi-gold-ribbon">
-            <span>{(item.championBadge || 'JUARA').toUpperCase()}</span>
+            <span>{translatePhrase(item.championBadge || 'JUARA', lang).toUpperCase()}</span>
           </div>
         )}
 
@@ -97,19 +99,19 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
         <div className="mrkoi-card-meta">
           <div>{item.varietyName}</div>
           <div>
-            {item.sizeCm} cm • {formatSex(item.sex)}
+            {item.sizeCm} cm • {formatSex(item.sex, lang)}
           </div>
         </div>
 
         <div className="mrkoi-status" style={{ color: statusColor }}>
-          ● {formatStatus(item.status)}
+          ● {formatStatus(item.status, lang)}
         </div>
 
         <div className="mrkoi-card-foot">
           <span className="mrkoi-price">{formatRupiah(item.priceAmount)}</span>
           <div className="mrkoi-card-actions">
             <Link href={`/koi/${item.slug}`} className="mrkoi-btn-detail">
-              Detail →
+              {t('Detail →', 'Details →')}
             </Link>
             <button
               type="button"

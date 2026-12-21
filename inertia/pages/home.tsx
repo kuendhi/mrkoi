@@ -10,6 +10,7 @@ import type { KoiCardItem } from '../components/koi_card.js'
 import ProductCard from '../components/product_card.js'
 import type { ProductCardItem } from '../components/product_card.js'
 import { useSmartPolling } from '../lib/use_smart_polling.js'
+import { useLang } from '../lib/i18n.js'
 
 type HeroBanner = {
   id: number
@@ -74,11 +75,12 @@ export default function Home({
   })
 
   const [filterOpen, setFilterOpen] = useState(false)
+  const { t } = useLang()
   const activeVarietyLabel =
     activeVariety === 'all'
-      ? 'Semua'
+      ? t('Semua', 'All')
       : activeVariety === 'other'
-        ? 'Lainnya'
+        ? t('Lainnya', 'Others')
         : (varieties.find((v) => v.slug === activeVariety)?.name ?? activeVariety)
 
   const selectVariety = (slug: string) => {
@@ -108,10 +110,10 @@ export default function Home({
                 marginBottom: 6,
               }}
             >
-              KOLEKSI KAMI
+              {t('KOLEKSI KAMI', 'OUR COLLECTION')}
             </div>
             <h2 className="mrkoi-section-title">
-              Koi Tersedia <span>Untuk Dijual</span>
+              {t('Koi Tersedia', 'Available Koi')} <span>{t('Untuk Dijual', 'For Sale')}</span>
             </h2>
           </div>
 
@@ -120,7 +122,7 @@ export default function Home({
             className="mrkoi-pill"
             style={{ color: '#fff', padding: '9px 16px' }}
           >
-            Lihat Semua →
+            {t('Lihat Semua →', 'View All →')}
           </Link>
         </div>
 
@@ -140,7 +142,9 @@ export default function Home({
             }}
           >
             <SlidersHorizontal size={14} />
-            <span>Filter Varietas: {activeVarietyLabel}</span>
+            <span>
+              {t('Filter Varietas', 'Variety Filter')}: {activeVarietyLabel}
+            </span>
             <ChevronDown
               size={15}
               style={{
@@ -163,7 +167,7 @@ export default function Home({
                 className={`mrkoi-pill ${activeVariety === 'all' ? 'is-active' : ''}`}
                 onClick={() => selectVariety('all')}
               >
-                Semua
+                {t('Semua', 'All')}
               </button>
               {varieties.map((v) => (
                 <button
@@ -180,7 +184,7 @@ export default function Home({
                 className={`mrkoi-pill ${activeVariety === 'other' ? 'is-active' : ''}`}
                 onClick={() => selectVariety('other')}
               >
-                Lainnya
+                {t('Lainnya', 'Others')}
               </button>
             </div>
           )}
@@ -207,10 +211,11 @@ export default function Home({
                   marginBottom: 6,
                 }}
               >
-                KEBUTUHAN KOLAM & KOI
+                {t('KEBUTUHAN KOLAM & KOI', 'POND & KOI SUPPLIES')}
               </div>
               <h2 className="mrkoi-section-title">
-                Pakan, Obat & <span>Aksesoris Koi</span>
+                {t('Pakan, Obat &', 'Feed, Medicine &')}{' '}
+                <span>{t('Aksesoris Koi', 'Koi Accessories')}</span>
               </h2>
             </div>
 
@@ -219,7 +224,7 @@ export default function Home({
               className="mrkoi-pill"
               style={{ color: '#fff', padding: '9px 16px' }}
             >
-              Lihat Semua Produk →
+              {t('Lihat Semua Produk →', 'View All Products →')}
             </Link>
           </div>
 
@@ -245,15 +250,15 @@ export default function Home({
                   marginBottom: 6,
                 }}
               >
-                PRESTASI KONTES
+                {t('PRESTASI KONTES', 'CONTEST ACHIEVEMENTS')}
               </div>
               <h2 className="mrkoi-section-title">
-                Rekam Jejak <span>Champion</span>
+                {t('Rekam Jejak', 'Champion')} <span>{t('Champion', 'Track Record')}</span>
               </h2>
             </div>
 
             <Link href="/champions" className="mrkoi-pill" style={{ color: '#fff' }}>
-              Semua Prestasi →
+              {t('Semua Prestasi →', 'All Achievements →')}
             </Link>
           </div>
 

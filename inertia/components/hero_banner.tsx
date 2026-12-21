@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { translatePhrase, useLang } from '../lib/i18n.js'
 
 export type HeroBannerProps = {
   eyebrow: string | null
@@ -34,6 +35,7 @@ function splitChampionTitleAndRank(rawTitle: string) {
 }
 
 export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
+  const { lang, t } = useLang()
   const { words, rankValue, rankSuffix } = splitChampionTitleAndRank(hero.title)
   const longestWord = Math.max(...words.map((w) => w.length), 1)
   const ts = Math.min(1, 8.5 / longestWord)
@@ -75,7 +77,7 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M5 3h14v2h3v3a5 5 0 0 1-5 5h-.42A6 6 0 0 1 13 16.92V19h4v2H7v-2h4v-2.08A6 6 0 0 1 7.42 13H7a5 5 0 0 1-5-5V5h3V3zm0 4H4v1a3 3 0 0 0 3 3V7zm14 0v4a3 3 0 0 0 3-3V7h-3z" />
             </svg>
-            <span>{hero.eyebrow || 'Koleksi Juara'}</span>
+            <span>{translatePhrase(hero.eyebrow || 'Koleksi Juara', lang)}</span>
           </div>
 
           <div
@@ -109,7 +111,9 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
             </div>
           )}
 
-          {hero.originLine && <p className="mrkoi-banner-breeder">{hero.originLine}</p>}
+          {hero.originLine && (
+            <p className="mrkoi-banner-breeder">{translatePhrase(hero.originLine, lang)}</p>
+          )}
         </div>
 
         <div className="mrkoi-banner-fish-wrap">
@@ -177,8 +181,8 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <path d="M9 11.6l2.1 2.1L15.4 9.4" />
             </svg>
             <div>
-              <div className="mrkoi-banner-feature-title">Premium</div>
-              <div className="mrkoi-banner-feature-sub">Koi Pilihan</div>
+              <div className="mrkoi-banner-feature-title">{t('Premium', 'Premium')}</div>
+              <div className="mrkoi-banner-feature-sub">{t('Koi Pilihan', 'Selected Koi')}</div>
             </div>
           </div>
 
@@ -198,8 +202,8 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <path d="M8.4 17.8h6.7M2.5 17.8h2.1M18.9 17.8h2.1" />
             </svg>
             <div>
-              <div className="mrkoi-banner-feature-title">Packing Aman</div>
-              <div className="mrkoi-banner-feature-sub">Siap Kirim</div>
+              <div className="mrkoi-banner-feature-title">{t('Packing Aman', 'Safe Packing')}</div>
+              <div className="mrkoi-banner-feature-sub">{t('Siap Kirim', 'Ready to Ship')}</div>
             </div>
           </div>
 
@@ -222,8 +226,8 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <path d="M8.6 14.2L6.8 21l5.2-2.7L17.2 21l-1.8-6.8" />
             </svg>
             <div>
-              <div className="mrkoi-banner-feature-title">Best Breeder</div>
-              <div className="mrkoi-banner-feature-sub">Dari Blitar</div>
+              <div className="mrkoi-banner-feature-title">{t('Best Breeder', 'Best Breeder')}</div>
+              <div className="mrkoi-banner-feature-sub">{t('Dari Blitar', 'From Blitar')}</div>
             </div>
           </div>
         </footer>
