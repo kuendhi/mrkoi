@@ -129,35 +129,17 @@ export default function Home({
 
               <div className="mrkoi-mobile-hero-img">
                 {hero.imagePath ? (
-                  <div
-                    style={{
-                      width: '100%',
-                      aspectRatio: '3 / 4',
-                      borderRadius: 10,
-                      overflow: 'hidden',
-                      background: 'linear-gradient(180deg, #0b3c6e 0%, #062140 100%)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <img
-                      src={hero.imagePath}
-                      alt={hero.koiLabel ?? 'Hero Koi'}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'contain',
-                      }}
-                    />
+                  <div className="mrkoi-hero-koi-wrap">
+                    <div className="mrkoi-hero-koi-aura" />
+                    <div className="mrkoi-hero-koi-blend">
+                      <img src={hero.imagePath} alt={hero.koiLabel ?? 'Hero Koi'} />
+                    </div>
                   </div>
                 ) : (
                   <div
                     style={{
                       width: '100%',
                       aspectRatio: '3 / 4',
-                      borderRadius: 10,
-                      background: 'linear-gradient(180deg, #0b3c6e 0%, #062140 100%)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -215,25 +197,11 @@ export default function Home({
 
           <div className="mrkoi-showcase">
             {hero.imagePath ? (
-              <div
-                style={{
-                  width: '100%',
-                  aspectRatio: '4 / 3',
-                  borderRadius: 14,
-                  overflow: 'hidden',
-                  marginBottom: 14,
-                  boxShadow: '0 0 28px rgba(217, 4, 41, 0.3)',
-                }}
-              >
-                <img
-                  src={hero.imagePath}
-                  alt={hero.koiLabel ?? 'Hero Koi'}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                  }}
-                />
+              <div className="mrkoi-hero-koi-wrap">
+                <div className="mrkoi-hero-koi-aura" />
+                <div className="mrkoi-hero-koi-blend">
+                  <img src={hero.imagePath} alt={hero.koiLabel ?? 'Hero Koi'} />
+                </div>
               </div>
             ) : (
               <div
@@ -251,8 +219,10 @@ export default function Home({
             <div
               style={{
                 fontFamily: 'var(--mrkoi-display)',
-                fontSize: 28,
+                fontSize: 26,
                 fontWeight: 800,
+                marginTop: 4,
+                textShadow: '0 4px 16px rgba(0,0,0,0.8)',
               }}
             >
               {hero.koiLabel}{' '}
