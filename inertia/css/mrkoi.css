@@ -450,9 +450,32 @@
   display: none !important;
 }
 
+.mrkoi-mobile-hero-img {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   .mrkoi-hero {
     grid-template-columns: 1fr;
+    padding-top: 18px;
+  }
+  .mrkoi-showcase {
+    display: none;
+  }
+  .mrkoi-hero-head-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    gap: 12px;
+    align-items: center;
+  }
+  .mrkoi-mobile-hero-img {
+    display: block;
+    background: radial-gradient(circle at 50% 60%, rgba(217, 4, 41, 0.25), transparent 70%),
+      var(--mrkoi-surface);
+    border: 1px solid var(--mrkoi-border);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 0 24px rgba(217, 4, 41, 0.18);
   }
   .mrkoi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -479,6 +502,28 @@
   .mrkoi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+  .mrkoi-hero-head-row {
+    grid-template-columns: minmax(0, 1fr) 128px;
+    gap: 10px;
+  }
+  .mrkoi-hero-title {
+    font-size: clamp(30px, 8.2vw, 40px);
+  }
+  .mrkoi-hero-event {
+    font-size: 17px;
+    margin-top: 8px;
+  }
+  .mrkoi-hero-loc {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+  .mrkoi-hero-pill {
+    margin-top: 10px;
+    padding: 6px 11px;
+    font-size: 12px;
+    gap: 6px;
+    max-width: 100%;
   }
   .mrkoi-card {
     padding: 10px;

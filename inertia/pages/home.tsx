@@ -76,28 +76,77 @@ export default function Home({
       {hero && (
         <section className="mrkoi-container mrkoi-hero">
           <div>
-            {hero.eyebrow && (
-              <div className="mrkoi-eyebrow">
-                <Award size={15} />
-                <span>{hero.eyebrow}</span>
+            <div className="mrkoi-hero-head-row">
+              <div style={{ minWidth: 0 }}>
+                {hero.eyebrow && (
+                  <div className="mrkoi-eyebrow">
+                    <Award size={15} />
+                    <span>{hero.eyebrow}</span>
+                  </div>
+                )}
+
+                <h1 className="mrkoi-hero-title">
+                  JUNIOR <span className="is-red">1st</span>
+                  <br />
+                  CHAMPION
+                </h1>
+
+                {hero.eventName && <div className="mrkoi-hero-event">{hero.eventName}</div>}
+                {hero.eventLocation && <div className="mrkoi-hero-loc">{hero.eventLocation}</div>}
+
+                {hero.koiLabel && (
+                  <div className="mrkoi-hero-pill">
+                    <strong>{hero.koiLabel}</strong>
+                    {hero.koiSizeLabel && <span>{hero.koiSizeLabel}</span>}
+                  </div>
+                )}
               </div>
-            )}
 
-            <h1 className="mrkoi-hero-title">
-              JUNIOR <span className="is-red">1st</span>
-              <br />
-              CHAMPION
-            </h1>
-
-            {hero.eventName && <div className="mrkoi-hero-event">{hero.eventName}</div>}
-            {hero.eventLocation && <div className="mrkoi-hero-loc">{hero.eventLocation}</div>}
-
-            {hero.koiLabel && (
-              <div className="mrkoi-hero-pill">
-                <strong>{hero.koiLabel}</strong>
-                {hero.koiSizeLabel && <span>{hero.koiSizeLabel}</span>}
+              <div className="mrkoi-mobile-hero-img">
+                {hero.imagePath ? (
+                  <div
+                    style={{
+                      width: '100%',
+                      aspectRatio: '3 / 4',
+                      borderRadius: 10,
+                      overflow: 'hidden',
+                      background: 'linear-gradient(180deg, #0b3c6e 0%, #062140 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <img
+                      src={hero.imagePath}
+                      alt={hero.koiLabel ?? 'Hero Koi'}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'contain',
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      width: '100%',
+                      aspectRatio: '3 / 4',
+                      borderRadius: 10,
+                      background: 'linear-gradient(180deg, #0b3c6e 0%, #062140 100%)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 11,
+                      color: 'var(--mrkoi-muted)',
+                      padding: 8,
+                      textAlign: 'center',
+                    }}
+                  >
+                    Foto Hero Champion
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             {hero.originLine && <p className="mrkoi-hero-origin">{hero.originLine}</p>}
 
