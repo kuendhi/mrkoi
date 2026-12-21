@@ -1,4 +1,4 @@
-name: CI & Deploy to cPanel
+name: CI & Deploy to cPanel (FTP)
 
 on:
   push:
@@ -31,6 +31,11 @@ jobs:
       - name: Build AdonisJS & Vite
         run: npm run build
 
+      - name: Prepare Passenger restart trigger
+        run: |
+          mkdir -p build/tmp
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > build/tmp/restart.txt
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -44,14 +49,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check SSH secrets
+      - name: Check FTP secrets
         id: check
         env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
         run: |
-          if [ -z "$CPANEL_HOST" ]; then
+          if [ -z "$FTP_SERVER" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "CPANEL_HOST secret belum diisi, melewati tahap deploy."
+            echo "FTP_SERVER secret belum diisi, melewati tahap deploy."
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
@@ -63,52 +68,20 @@ jobs:
           name: mrkoi-build
           path: build/
 
-      - name: Setup SSH key
+      - name: Deploy build to cPanel via FTP
         if: steps.check.outputs.ready == 'true'
-        env:
-          CPANEL_SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
-          CPANEL_PORT: ${{ secrets.CPANEL_PORT || '22' }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$CPANEL_SSH_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "$CPANEL_PORT" -H "$CPANEL_HOST" >> ~/.ssh/known_hosts
-
-      - name: Sync build to cPanel via rsync
-        if: steps.check.outputs.ready == 'true'
-        env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
-          CPANEL_PORT: ${{ secrets.CPANEL_PORT || '22' }}
-          CPANEL_APP_DIR: ${{ secrets.CPANEL_APP_DIR }}
-        run: |
-          rsync -avz --delete \
-            --exclude='.env' \
-            --exclude='node_modules' \
-            --exclude='public/uploads' \
-            --exclude='tmp' \
-            -e "ssh -i ~/.ssh/id_deploy -p $CPANEL_PORT" \
-            build/ "$CPANEL_USER@$CPANEL_HOST:$CPANEL_APP_DIR/"
-
-      - name: Install prod deps, migrate & restart cPanel Node.js app
-        if: steps.check.outputs.ready == 'true'
-        env:
-          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
-          CPANEL_USER: ${{ secrets.CPANEL_USER }}
-          CPANEL_PORT: ${{ secrets.CPANEL_PORT || '22' }}
-          CPANEL_APP_DIR: ${{ secrets.CPANEL_APP_DIR }}
-          CPANEL_NODE_BIN: ${{ secrets.CPANEL_NODE_BIN || '' }}
-        run: |
-          ssh -i ~/.ssh/id_deploy -p "$CPANEL_PORT" "$CPANEL_USER@$CPANEL_HOST" bash -s <<'EOF'
-            set -e
-            if [ -n "${CPANEL_NODE_BIN}" ]; then
-              export PATH="${CPANEL_NODE_BIN}:$PATH"
-            fi
-            cd "${CPANEL_APP_DIR}"
-            mkdir -p public/uploads tmp
-            npm ci --omit=dev
-            node ace migration:run --force
-            touch tmp/restart.txt
-          EOF
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || '21' }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./build/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .env
+            node_modules/**
+            public/uploads/**
