@@ -201,7 +201,14 @@ export default class AdminService {
 
   async listChampions() {
     const [champions, koiList] = await Promise.all([
-      Champion.query().whereNull('deleted_at').preload('koi').orderBy('year', 'desc'),
+      Champion.query()
+        .whereNull('deleted_at')
+        .preload('koi', (kq) => {
+          kq.preload('media', (mq) => {
+            mq.orderBy('is_primary', 'desc').orderBy('sort_order', 'asc')
+          })
+        })
+        .orderBy('year', 'desc'),
       Koi.query().whereNull('deleted_at').select('id', 'code', 'name').orderBy('id', 'desc'),
     ])
 
@@ -215,6 +222,7 @@ export default class AdminService {
         year: c.year,
         location: c.location,
         photoPath: c.photoPath ?? null,
+        linkedKoiPhotoPath: c.koi?.media?.[0]?.filePath ?? null,
         description: c.description,
       })),
       koiOptions: koiList.map((k) => ({ id: k.id, label: `[${k.code}] ${k.name}` })),

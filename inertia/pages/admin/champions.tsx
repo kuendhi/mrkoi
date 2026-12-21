@@ -20,6 +20,7 @@ type ChampionItem = {
   year: number
   location: string
   photoPath: string | null
+  linkedKoiPhotoPath?: string | null
   description: string | null
 }
 
@@ -319,9 +320,9 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
             {champions.map((c) => (
               <tr key={c.id} style={{ borderBottom: '1px solid #f4f4f5' }}>
                 <td style={{ padding: '10px 14px' }}>
-                  {c.photoPath ? (
+                  {c.photoPath || c.linkedKoiPhotoPath ? (
                     <img
-                      src={c.photoPath}
+                      src={c.photoPath || c.linkedKoiPhotoPath || ''}
                       alt={c.title}
                       style={{
                         width: 48,
@@ -550,10 +551,17 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
                   100%, bebas disesuaikan, lalu otomatis diperkecil ke 300–500 KB.
                 </p>
 
-                {editing.photoPath && !queued && !removePhoto && (
+                {(editing.photoPath || editing.linkedKoiPhotoPath) && !removePhoto && (
                   <div style={{ marginBottom: 12 }}>
+                    <div
+                      style={{ fontSize: 12, fontWeight: 600, color: '#475569', marginBottom: 6 }}
+                    >
+                      {editing.photoPath
+                        ? 'Foto Lama Champion:'
+                        : 'Foto Saat Ini (dari Item Koi Tertaut):'}
+                    </div>
                     <img
-                      src={editing.photoPath}
+                      src={editing.photoPath || editing.linkedKoiPhotoPath || ''}
                       alt={editing.title}
                       style={{
                         maxHeight: 180,
@@ -563,27 +571,29 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
                         display: 'block',
                       }}
                     />
-                    <button
-                      type="button"
-                      onClick={() => setRemovePhoto(true)}
-                      style={{
-                        marginTop: 8,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        padding: '6px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #fecaca',
-                        background: '#fef2f2',
-                        color: '#dc2626',
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <Trash2 size={13} />
-                      <span>Hapus Foto Ini</span>
-                    </button>
+                    {editing.photoPath && !queued && (
+                      <button
+                        type="button"
+                        onClick={() => setRemovePhoto(true)}
+                        style={{
+                          marginTop: 8,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '6px 12px',
+                          borderRadius: 8,
+                          border: '1px solid #fecaca',
+                          background: '#fef2f2',
+                          color: '#dc2626',
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Trash2 size={13} />
+                        <span>Hapus Foto Ini</span>
+                      </button>
+                    )}
                   </div>
                 )}
 
