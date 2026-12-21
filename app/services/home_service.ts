@@ -5,6 +5,7 @@ import Koi from '#models/koi'
 import Variety from '#models/variety'
 import Champion from '#models/champion'
 import ProductService from '#services/product_service'
+import ReadyChampionService, { ensureReadyChampionsTable } from '#services/ready_champion_service'
 import type { ChampionDto, HeroBannerDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
 
 let cachedVersion: { value: string; expiresAt: number } | null = null
@@ -16,10 +17,25 @@ export default class HomeService {
       return cachedVersion.value
     }
 
-    const tables = ['koi', 'koi_media', 'banners', 'products', 'champions', 'varieties', 'settings']
+    await ensureReadyChampionsTable()
+    const tables = [
+      'koi',
+      'koi_media',
+      'banners',
+      'products',
+      'champions',
+      'ready_champions',
+      'varieties',
+      'settings',
+    ]
     const results = await Promise.all(
       tables.map((tbl) => {
-        if (tbl === 'koi' || tbl === 'products' || tbl === 'champions') {
+        if (
+          tbl === 'koi' ||
+          tbl === 'products' ||
+          tbl === 'champions' ||
+          tbl === 'ready_champions'
+        ) {
           return db
             .from(tbl)
             .count('* as total')
@@ -53,7 +69,15 @@ export default class HomeService {
         .orderBy('sort_order', 'asc')
         .first(),
       Variety.query().where('is_active', true).orderBy('sort_order', 'asc'),
-      Champion.query().whereNull('deleted_at').preload('koi').orderBy('sort_order', 'asc').limit(4),
+      Champion.query()
+        .whereNull('deleted_at')
+        .preload('koi', (kq) => {
+          kq.preload('media', (mq) => {
+            mq.orderBy('is_primary', 'desc').orderBy('sort_order', 'asc')
+          })
+        })
+        .orderBy('year', 'desc')
+        .orderBy('sort_order', 'asc'),
     ])
 
     const koiQuery = Koi.query()
@@ -84,7 +108,7 @@ export default class HomeService {
         })
       }
     } else {
-      koiQuery.where('is_featured', true)
+      koiQuery.orderBy('is_featured', 'desc')
     }
 
     const koiRecords = await koiQuery
@@ -92,7 +116,6 @@ export default class HomeService {
         "CASE WHEN status = 'available' THEN 0 WHEN status = 'reserved' THEN 1 ELSE 2 END"
       )
       .orderBy('id', 'asc')
-      .limit(8)
 
     const hero: HeroBannerDto | null = heroRecord
       ? {
@@ -152,24 +175,27 @@ export default class HomeService {
       eventName: c.eventName,
       year: c.year,
       location: c.location,
-      photoPath: c.photoPath,
+      photoPath: c.photoPath || c.koi?.media?.[0]?.filePath || null,
       koiId: c.koi?.id ?? null,
       koiCode: c.koi?.code ?? null,
       koiName: c.koi?.name ?? null,
       koiSlug: c.koi?.slug ?? null,
     }))
 
-    const [productService, liveVersion] = await Promise.all([
-      Promise.resolve(new ProductService()),
+    const productService = new ProductService()
+    const readyChampionService = new ReadyChampionService()
+    const [featuredProducts, readyChampions, liveVersion] = await Promise.all([
+      productService.listFeaturedProducts(100),
+      readyChampionService.listPublic(),
       this.getLiveVersion(),
     ])
-    const featuredProducts = await productService.listFeaturedProducts(4)
 
     return {
       hero,
       varieties,
       featuredKoi,
       featuredProducts,
+      readyChampions,
       champions,
       activeVariety: selectedVarietySlug || 'all',
       liveVersion,

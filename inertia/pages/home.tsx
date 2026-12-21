@@ -1,6 +1,6 @@
 import { Head, router, usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { ChevronDown, SlidersHorizontal, Trophy } from 'lucide-react'
+import { ChevronDown, Crown, ExternalLink, MapPin, SlidersHorizontal, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import '../css/hero_banner.css'
 import HeroBannerSection from '../components/hero_banner.js'
@@ -9,6 +9,7 @@ import KoiCard from '../components/koi_card.js'
 import type { KoiCardItem } from '../components/koi_card.js'
 import ProductCard from '../components/product_card.js'
 import type { ProductCardItem } from '../components/product_card.js'
+import PaginationBar from '../components/pagination_bar.js'
 import { useSmartPolling } from '../lib/use_smart_polling.js'
 import { useLang } from '../lib/i18n.js'
 
@@ -42,6 +43,8 @@ type ChampionItem = {
   year: number
   location: string
   photoPath: string | null
+  koiId?: number | null
+  koiCode?: string | null
   koiName: string | null
   koiSlug: string | null
 }
@@ -51,16 +54,20 @@ type HomeProps = {
   varieties: VarietyPill[]
   featuredKoi: KoiCardItem[]
   featuredProducts: ProductCardItem[]
+  readyChampions?: ChampionItem[]
   champions: ChampionItem[]
   activeVariety: string
   liveVersion?: string
 }
+
+const PAGE_SIZE = 10
 
 export default function Home({
   hero,
   varieties,
   featuredKoi,
   featuredProducts = [],
+  readyChampions = [],
   champions,
   activeVariety,
   liveVersion,
@@ -71,11 +78,31 @@ export default function Home({
 
   useSmartPolling({
     initialVersion: liveVersion,
-    only: ['hero', 'varieties', 'featuredKoi', 'featuredProducts', 'champions', 'liveVersion'],
+    only: [
+      'hero',
+      'varieties',
+      'featuredKoi',
+      'featuredProducts',
+      'readyChampions',
+      'champions',
+      'liveVersion',
+    ],
   })
 
   const [filterOpen, setFilterOpen] = useState(false)
+  const [koiPage, setKoiPage] = useState(1)
+  const [productPage, setProductPage] = useState(1)
+  const [readyPage, setReadyPage] = useState(1)
+  const [championPage, setChampionPage] = useState(1)
   const { t } = useLang()
+
+  const pagedKoi = featuredKoi.slice((koiPage - 1) * PAGE_SIZE, koiPage * PAGE_SIZE)
+  const pagedProducts = featuredProducts.slice(
+    (productPage - 1) * PAGE_SIZE,
+    productPage * PAGE_SIZE
+  )
+  const pagedReady = readyChampions.slice((readyPage - 1) * PAGE_SIZE, readyPage * PAGE_SIZE)
+  const pagedChampions = champions.slice((championPage - 1) * PAGE_SIZE, championPage * PAGE_SIZE)
   const activeVarietyLabel =
     activeVariety === 'all'
       ? t('Semua', 'All')
@@ -84,6 +111,7 @@ export default function Home({
         : (varieties.find((v) => v.slug === activeVariety)?.name ?? activeVariety)
 
   const selectVariety = (slug: string) => {
+    setKoiPage(1)
     router.get('/', slug === 'all' ? {} : { variety: slug }, {
       preserveState: true,
       preserveScroll: true,
@@ -191,10 +219,17 @@ export default function Home({
         </div>
 
         <div className="mrkoi-grid">
-          {featuredKoi.map((item) => (
+          {pagedKoi.map((item) => (
             <KoiCard key={item.id} item={item} />
           ))}
         </div>
+
+        <PaginationBar
+          page={koiPage}
+          totalItems={featuredKoi.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setKoiPage}
+        />
       </section>
 
       {featuredProducts.length > 0 && (
@@ -229,10 +264,171 @@ export default function Home({
           </div>
 
           <div className="mrkoi-grid">
-            {featuredProducts.map((item) => (
+            {pagedProducts.map((item) => (
               <ProductCard key={item.id} item={item} />
             ))}
           </div>
+
+          <PaginationBar
+            page={productPage}
+            totalItems={featuredProducts.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setProductPage}
+          />
+        </section>
+      )}
+
+      {readyChampions.length > 0 && (
+        <section className="mrkoi-container" style={{ paddingBottom: 48 }}>
+          <div className="mrkoi-section-head">
+            <div>
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: '0.16em',
+                  color: 'var(--mrkoi-gold)',
+                  textTransform: 'uppercase',
+                  marginBottom: 6,
+                }}
+              >
+                <Crown size={13} />
+                <span>{t('PROSPEK KONTES • TATEGOI', 'SHOW PROSPECTS • TATEGOI')}</span>
+              </div>
+              <h2 className="mrkoi-section-title">
+                Ready for <span>Champion</span>
+              </h2>
+            </div>
+
+            <Link href="/ready-for-champion" className="mrkoi-pill" style={{ color: '#fff' }}>
+              {t('Semua Ready for Champion →', 'View All Prospects →')}
+            </Link>
+          </div>
+
+          <div className="mrkoi-hof-grid">
+            {pagedReady.map((c) => {
+              const itemIdLabel = c.koiCode
+                ? `ID: ${c.koiCode}${c.koiId ? ` (#${c.koiId})` : ''}`
+                : c.koiId
+                  ? `ID #${c.koiId}`
+                  : `PROSPECT #${c.id}`
+
+              return (
+                <article key={c.id} className="mrkoi-hof-card">
+                  <div className="mrkoi-hof-photo-frame">
+                    <div className="mrkoi-hof-photo-inner">
+                      <span className="mrkoi-hof-id-badge">{itemIdLabel}</span>
+                      <span className="mrkoi-hof-year-badge">{c.year}</span>
+                      {c.photoPath ? (
+                        <img
+                          src={c.photoPath}
+                          alt={c.koiName ? `${c.title} — ${c.koiName}` : c.title}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: 8,
+                            color: '#f5d77f',
+                            opacity: 0.75,
+                          }}
+                        >
+                          <Trophy size={42} />
+                          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em' }}>
+                            {itemIdLabel}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mrkoi-gold-ribbon" style={{ marginTop: 0, marginBottom: 12 }}>
+                    <Trophy size={13} />
+                    <span>{c.title}</span>
+                  </div>
+
+                  <h3
+                    style={{
+                      fontSize: 18,
+                      fontWeight: 800,
+                      color: '#fff8e1',
+                      lineHeight: 1.25,
+                      marginBottom: 4,
+                    }}
+                  >
+                    {c.koiName || c.eventName}
+                  </h3>
+
+                  <div
+                    style={{
+                      fontSize: 13.5,
+                      color: '#d4cfc4',
+                      fontWeight: 600,
+                      marginBottom: 6,
+                    }}
+                  >
+                    {c.eventName}
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontSize: 12.5,
+                      color: '#b9b1a2',
+                      marginBottom: 16,
+                    }}
+                  >
+                    <MapPin size={13} color="#f5d77f" />
+                    <span>
+                      {c.location} • {c.year}
+                    </span>
+                  </div>
+
+                  {c.koiSlug ? (
+                    <Link href={`/koi/${c.koiSlug}`} className="mrkoi-hof-cta">
+                      <span>
+                        {t(
+                          `Lihat Detail ${c.koiName ?? 'Koi'}`,
+                          `View ${c.koiName ?? 'Koi'} Details`
+                        )}
+                      </span>
+                      <ExternalLink size={14} />
+                    </Link>
+                  ) : (
+                    <div
+                      style={{
+                        marginTop: 'auto',
+                        padding: '9px 12px',
+                        borderRadius: 10,
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        textAlign: 'center',
+                        fontSize: 12,
+                        color: 'var(--mrkoi-muted)',
+                      }}
+                    >
+                      {t('Kandidat Kontes MR KOI Blitar', 'MR KOI Blitar Show Prospect')}
+                    </div>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+
+          <PaginationBar
+            page={readyPage}
+            totalItems={readyChampions.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setReadyPage}
+          />
         </section>
       )}
 
@@ -269,7 +465,7 @@ export default function Home({
               gap: 16,
             }}
           >
-            {champions.map((c) => (
+            {pagedChampions.map((c) => (
               <div
                 key={c.id}
                 style={{
@@ -303,6 +499,13 @@ export default function Home({
               </div>
             ))}
           </div>
+
+          <PaginationBar
+            page={championPage}
+            totalItems={champions.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setChampionPage}
+          />
         </section>
       )}
     </PublicLayout>

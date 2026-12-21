@@ -3,6 +3,7 @@ import { Search } from 'lucide-react'
 import { useState } from 'react'
 import PublicLayout from '../../components/mrkoi_layout.js'
 import ProductCard, { type ProductCardItem } from '../../components/product_card.js'
+import PaginationBar from '../../components/pagination_bar.js'
 
 type Props = {
   items: ProductCardItem[]
@@ -15,6 +16,8 @@ type Props = {
 
 export default function ProductsIndex({ items, filters }: Props) {
   const [search, setSearch] = useState(filters.search)
+  const [page, setPage] = useState(1)
+  const pagedItems = items.slice((page - 1) * 10, page * 10)
 
   const applyFilter = (next: Partial<Props['filters']>) => {
     router.get(
@@ -139,11 +142,19 @@ export default function ProductsIndex({ items, filters }: Props) {
             Belum ada produk pada kategori atau kata kunci ini.
           </div>
         ) : (
-          <div className="mrkoi-grid">
-            {items.map((item) => (
-              <ProductCard key={item.id} item={item} />
-            ))}
-          </div>
+          <>
+            <div className="mrkoi-grid">
+              {pagedItems.map((item) => (
+                <ProductCard key={item.id} item={item} />
+              ))}
+            </div>
+            <PaginationBar
+              page={page}
+              totalItems={items.length}
+              pageSize={10}
+              onPageChange={setPage}
+            />
+          </>
         )}
       </section>
     </PublicLayout>

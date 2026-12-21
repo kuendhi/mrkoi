@@ -34,7 +34,7 @@ function mapKoiToCard(k: Koi): KoiCardDto {
 }
 
 export default class KoiService {
-  async listCatalog(filters: KoiFiltersDto, page = 1, perPage = 12) {
+  async listCatalog(filters: KoiFiltersDto, page = 1, perPage = 10) {
     const varietiesRecords = await Variety.query()
       .where('is_active', true)
       .orderBy('sort_order', 'asc')

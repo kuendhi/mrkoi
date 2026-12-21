@@ -1,7 +1,9 @@
 import { Head } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { Crown, ExternalLink, MapPin, Trophy } from 'lucide-react'
+import { useState } from 'react'
 import PublicLayout from '../components/mrkoi_layout.js'
+import PaginationBar from '../components/pagination_bar.js'
 import { useLang } from '../lib/i18n.js'
 
 type ChampionItem = {
@@ -19,6 +21,8 @@ type ChampionItem = {
 
 export default function Champions({ champions }: { champions: ChampionItem[] }) {
   const { t } = useLang()
+  const [page, setPage] = useState(1)
+  const pagedChampions = champions.slice((page - 1) * 10, page * 10)
 
   return (
     <PublicLayout activePath="/champions">
@@ -61,7 +65,7 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
           </p>
         ) : (
           <div className="mrkoi-hof-grid">
-            {champions.map((c) => {
+            {pagedChampions.map((c) => {
               const itemIdLabel = c.koiCode
                 ? `ID: ${c.koiCode}${c.koiId ? ` (#${c.koiId})` : ''}`
                 : c.koiId
@@ -175,6 +179,13 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
             })}
           </div>
         )}
+
+        <PaginationBar
+          page={page}
+          totalItems={champions.length}
+          pageSize={10}
+          onPageChange={setPage}
+        />
       </section>
     </PublicLayout>
   )
