@@ -202,4 +202,8 @@ export default class MasterController {
     const logs = await service.listActivityLogs()
     return inertia.render('admin/activity_logs', { logs })
   }
+
+  async tutorials({ inertia }: HttpContext) {
+    return inertia.render('admin/tutorials', {})
+  }
 }

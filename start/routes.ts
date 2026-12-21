@@ -121,5 +121,6 @@ router
     router
       .get('/admin/activity-logs', [AdminMasterController, 'activityLogs'])
       .as('admin.activity_logs')
+    router.get('/admin/tutorials', [AdminMasterController, 'tutorials']).as('admin.tutorials')
   })
   .use(middleware.auth())

@@ -3,6 +3,7 @@ import { Link } from '@adonisjs/inertia/react'
 import {
   Activity,
   Award,
+  BookOpen,
   ChevronRight,
   ExternalLink,
   Fish,
@@ -138,6 +139,46 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
                 </Link>
               )
             })}
+
+            <Link
+              href="/admin/tutorials"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '11px 12px',
+                borderRadius: 12,
+                marginTop: 6,
+                fontSize: 13.5,
+                fontWeight: 700,
+                background:
+                  activePath === '/admin/tutorials'
+                    ? 'linear-gradient(135deg, #be123c 0%, #e11d48 100%)'
+                    : 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)',
+                color: activePath === '/admin/tutorials' ? '#fff' : '#be123c',
+                border: '1px solid rgba(225, 29, 72, 0.35)',
+                boxShadow: '0 6px 16px rgba(225, 29, 72, 0.14)',
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+                <BookOpen size={16} />
+                <span>Tutorial</span>
+              </span>
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 800,
+                  padding: '2px 8px',
+                  borderRadius: 999,
+                  background:
+                    activePath === '/admin/tutorials' ? 'rgba(255,255,255,0.22)' : '#e11d48',
+                  color: '#fff',
+                }}
+              >
+                Panduan
+              </span>
+            </Link>
 
             {isSuperAdmin && (
               <>

@@ -21,6 +21,7 @@ const staticServerConfig = defineConfig({
   prefixes: [
     '/assets',
     '/brand',
+    '/tutorials',
     '/uploads',
     '/manifest.webmanifest',
     '/sw.js',
