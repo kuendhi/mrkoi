@@ -2,10 +2,12 @@ import db from '@adonisjs/lucid/services/db'
 import type { HttpContext } from '@adonisjs/core/http'
 import Variety from '#models/variety'
 import Champion from '#models/champion'
+import ReadyChampion from '#models/ready_champion'
 import Banner from '#models/banner'
 import Inquiry from '#models/inquiry'
 import Setting from '#models/setting'
 import AdminService from '#services/admin_service'
+import ReadyChampionService, { ensureReadyChampionsTable } from '#services/ready_champion_service'
 import MediaService from '#services/media_service'
 import AuditService from '#services/audit_service'
 import {
@@ -130,6 +132,90 @@ export default class MasterController {
     await champion.save()
 
     session.flash('success', 'Data champion dihapus.')
+    return response.redirect().back()
+  }
+
+  async readyChampions({ inertia }: HttpContext) {
+    const service = new ReadyChampionService()
+    const data = await service.listAdmin()
+    return inertia.render('admin/ready_champions', data)
+  }
+
+  async storeReadyChampion({ request, response, session }: HttpContext) {
+    await ensureReadyChampionsTable()
+    const payload = await request.validateUsing(adminChampionValidator)
+    let photoPath: string | null = null
+    const photoFile = request.file('photo', {
+      size: '15mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    if (photoFile && photoFile.isValid) {
+      const mediaService = new MediaService()
+      const saved = await mediaService.saveWebpImage(photoFile, 'champions')
+      photoPath = saved.filePath
+    }
+
+    await ReadyChampion.create({
+      koiId: payload.koiId ?? null,
+      title: payload.title,
+      eventName: payload.eventName,
+      year: payload.year,
+      location: payload.location,
+      photoPath,
+      description: payload.description || null,
+      sortOrder: 0,
+    })
+
+    session.flash('success', 'Data Ready for Champion berhasil ditambahkan.')
+    return response.redirect().back()
+  }
+
+  async updateReadyChampion({ params, request, response, session }: HttpContext) {
+    await ensureReadyChampionsTable()
+    const payload = await request.validateUsing(adminChampionValidator)
+    const item = await ReadyChampion.query()
+      .where('id', params.id)
+      .whereNull('deleted_at')
+      .firstOrFail()
+
+    const mediaService = new MediaService()
+    const photoFile = request.file('photo', {
+      size: '15mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+
+    if (photoFile && photoFile.isValid) {
+      const saved = await mediaService.saveWebpImage(photoFile, 'champions')
+      if (item.photoPath) {
+        await mediaService.deletePublicFile(item.photoPath)
+      }
+      item.photoPath = saved.filePath
+    } else if (payload.removePhoto && item.photoPath) {
+      await mediaService.deletePublicFile(item.photoPath)
+      item.photoPath = null
+    }
+
+    item.merge({
+      koiId: payload.koiId ?? null,
+      title: payload.title,
+      eventName: payload.eventName,
+      year: payload.year,
+      location: payload.location,
+      description: payload.description || null,
+    })
+    await item.save()
+
+    session.flash('success', 'Data Ready for Champion berhasil diperbarui.')
+    return response.redirect().back()
+  }
+
+  async destroyReadyChampion({ params, response, session }: HttpContext) {
+    await ensureReadyChampionsTable()
+    const item = await ReadyChampion.findOrFail(params.id)
+    item.deletedAt = DateTime.utc()
+    await item.save()
+
+    session.flash('success', 'Data Ready for Champion dihapus.')
     return response.redirect().back()
   }
 

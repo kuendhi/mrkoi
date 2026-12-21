@@ -280,6 +280,35 @@ export class RateLimitSchema extends BaseModel {
   declare points: number
 }
 
+export class ReadyChampionSchema extends BaseModel {
+  static $columns = ['createdAt', 'deletedAt', 'description', 'eventName', 'id', 'koiId', 'location', 'photoPath', 'sortOrder', 'title', 'updatedAt', 'year'] as const
+  $columns = ReadyChampionSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare description: string | null
+  @column()
+  declare eventName: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare koiId: number | null
+  @column()
+  declare location: string
+  @column()
+  declare photoPath: string | null
+  @column()
+  declare sortOrder: number
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare year: number
+}
+
 export class SettingSchema extends BaseModel {
   static $columns = ['createdAt', 'group', 'id', 'key', 'updatedAt', 'value'] as const
   $columns = SettingSchema.$columns

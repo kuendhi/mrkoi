@@ -17,6 +17,7 @@ import {
   Receipt,
   Settings,
   Tags,
+  Trophy,
   X,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -42,6 +43,7 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
     { href: '/admin/products', label: 'Pakan & Aksesoris', icon: Package },
     { href: '/admin/varieties', label: 'Varietas', icon: Tags },
     { href: '/admin/champions', label: 'Champions', icon: Award },
+    { href: '/admin/ready-for-champions', label: 'Ready for Champion', icon: Trophy },
     { href: '/admin/banners', label: 'Banner Hero', icon: Image },
     { href: '/admin/inquiries', label: 'Inquiry', icon: MessageSquare },
     { href: '/admin/transactions', label: 'Transaksi', icon: Receipt },

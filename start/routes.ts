@@ -18,6 +18,7 @@ const KoiController = () => import('#controllers/koi_controller')
 const OgImageController = () => import('#controllers/og_image_controller')
 const ProductsController = () => import('#controllers/products_controller')
 const ChampionsController = () => import('#controllers/champions_controller')
+const ReadyChampionsController = () => import('#controllers/ready_champions_controller')
 const PagesController = () => import('#controllers/pages_controller')
 const InquiryController = () => import('#controllers/inquiry_controller')
 const SearchController = () => import('#controllers/search_controller')
@@ -31,6 +32,7 @@ router.get('/og-image/produk/:slug', [OgImageController, 'product']).as('og.prod
 router.get('/produk', [ProductsController, 'index']).as('products.index')
 router.get('/produk/:slug', [ProductsController, 'show']).as('products.show')
 router.get('/champions', [ChampionsController, 'index']).as('champions.index')
+router.get('/ready-for-champion', [ReadyChampionsController, 'index']).as('ready_champions.index')
 router.get('/about', [PagesController, 'about']).as('pages.about')
 router.get('/contact', [PagesController, 'contact']).as('pages.contact')
 router.get('/inquiry', [InquiryController, 'index']).as('inquiry.index')
@@ -121,6 +123,19 @@ router
     router
       .delete('/admin/champions/:id', [AdminMasterController, 'destroyChampion'])
       .as('admin.champions.destroy')
+
+    router
+      .get('/admin/ready-for-champions', [AdminMasterController, 'readyChampions'])
+      .as('admin.ready_champions')
+    router
+      .post('/admin/ready-for-champions', [AdminMasterController, 'storeReadyChampion'])
+      .as('admin.ready_champions.store')
+    router
+      .post('/admin/ready-for-champions/:id', [AdminMasterController, 'updateReadyChampion'])
+      .as('admin.ready_champions.update')
+    router
+      .delete('/admin/ready-for-champions/:id', [AdminMasterController, 'destroyReadyChampion'])
+      .as('admin.ready_champions.destroy')
 
     router.get('/admin/banners', [AdminMasterController, 'banners']).as('admin.banners')
     router

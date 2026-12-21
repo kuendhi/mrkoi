@@ -37,6 +37,7 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
     { href: '/available-koi', label: t('Koi Tersedia', 'Available Koi') },
     { href: '/produk', label: t('Pakan & Aksesoris', 'Feed & Accessories') },
     { href: '/champions', label: 'Champions' },
+    { href: '/ready-for-champion', label: 'Ready for Champion' },
     { href: '/about', label: t('Tentang', 'About') },
     { href: '/contact', label: t('Kontak', 'Contact') },
   ]
