@@ -73,26 +73,21 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
 
         <div className="mrkoi-card-foot">
           <span className="mrkoi-price">{formatRupiah(item.priceAmount)}</span>
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div className="mrkoi-card-actions">
+            <Link href={`/koi/${item.slug}`} className="mrkoi-btn-detail">
+              Detail →
+            </Link>
             {item.status === 'available' && (
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
                 title="Inquiry / Beli Koi"
                 aria-label={`Inquiry atau beli ${item.name}`}
-                className="mrkoi-pill"
-                style={{ padding: '7px 10px', color: '#fff' }}
+                className="mrkoi-btn-plus"
               >
-                <Plus size={14} />
+                <Plus size={16} />
               </button>
             )}
-            <Link
-              href={`/koi/${item.slug}`}
-              className="mrkoi-pill"
-              style={{ color: '#fff', padding: '7px 12px' }}
-            >
-              Detail →
-            </Link>
           </div>
         </div>
       </article>

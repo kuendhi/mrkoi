@@ -150,16 +150,21 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
             <div className="mrkoi-price">{formatRupiah(item.priceAmount)}</div>
           </div>
 
-          <button
-            type="button"
-            className="mrkoi-plus-btn"
-            aria-label={`Pesan ${item.name}`}
-            disabled={!isAvailable}
-            onClick={() => setModalOpen(true)}
-            title={isAvailable ? 'Pesan Produk via WhatsApp' : 'Stok Habis'}
-          >
-            <Plus size={18} />
-          </button>
+          <div className="mrkoi-card-actions">
+            <Link href={`/produk/${item.slug}`} className="mrkoi-btn-detail">
+              Detail →
+            </Link>
+            <button
+              type="button"
+              className="mrkoi-btn-plus"
+              aria-label={`Pesan ${item.name}`}
+              disabled={!isAvailable}
+              onClick={() => setModalOpen(true)}
+              title={isAvailable ? 'Pesan Produk via WhatsApp' : 'Stok Habis'}
+            >
+              <Plus size={16} />
+            </button>
+          </div>
         </div>
       </article>
 

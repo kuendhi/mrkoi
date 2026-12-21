@@ -305,6 +305,9 @@
   padding: 12px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
   transition: transform 200ms ease, border-color 200ms ease;
 }
 
@@ -350,11 +353,67 @@
 }
 
 .mrkoi-card-foot {
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mrkoi-card-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  width: 100%;
+}
+
+.mrkoi-btn-detail {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.mrkoi-btn-detail:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.mrkoi-btn-plus {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--mrkoi-red);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background 150ms ease, transform 120ms ease;
+}
+
+.mrkoi-btn-plus:hover:not(:disabled) {
+  background: var(--mrkoi-red-bright);
+  transform: translateY(-1px);
+}
+
+.mrkoi-btn-plus:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .mrkoi-price {
@@ -419,7 +478,25 @@
   }
   .mrkoi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
+  }
+  .mrkoi-card {
+    padding: 10px;
+  }
+  .mrkoi-card-title {
+    font-size: 14.5px;
+  }
+  .mrkoi-price {
+    font-size: 15.5px;
+  }
+  .mrkoi-btn-detail {
+    height: 34px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .mrkoi-btn-plus {
+    width: 34px;
+    height: 34px;
   }
   .mrkoi-nav,
   .mrkoi-desktop-only {
