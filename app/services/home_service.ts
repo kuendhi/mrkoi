@@ -151,6 +151,8 @@ export default class HomeService {
       year: c.year,
       location: c.location,
       photoPath: c.photoPath,
+      koiId: c.koi?.id ?? null,
+      koiCode: c.koi?.code ?? null,
       koiName: c.koi?.name ?? null,
       koiSlug: c.koi?.slug ?? null,
     }))

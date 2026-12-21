@@ -1,7 +1,8 @@
 import { Head } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { Trophy } from 'lucide-react'
+import { Crown, ExternalLink, MapPin, Trophy } from 'lucide-react'
 import PublicLayout from '../components/mrkoi_layout.js'
+import { useLang } from '../lib/i18n.js'
 
 type ChampionItem = {
   id: number
@@ -10,85 +11,168 @@ type ChampionItem = {
   year: number
   location: string
   photoPath: string | null
+  koiId?: number | null
+  koiCode?: string | null
   koiName: string | null
   koiSlug: string | null
 }
 
 export default function Champions({ champions }: { champions: ChampionItem[] }) {
+  const { t } = useLang()
+
   return (
     <PublicLayout activePath="/champions">
-      <Head title="Prestasi Champion — MR KOI Blitar" />
+      <Head
+        title={t(
+          'Wall of Fame Champions — MR KOI Blitar',
+          'Wall of Fame Champions — MR KOI Blitar'
+        )}
+      />
 
       <section className="mrkoi-container mrkoi-section">
-        <div
-          style={{
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: '0.16em',
-            color: 'var(--mrkoi-gold)',
-            textTransform: 'uppercase',
-            marginBottom: 6,
-          }}
-        >
-          REKAM JEJAK KONTES
-        </div>
-        <h1 className="mrkoi-section-title" style={{ marginBottom: 24 }}>
-          Daftar <span>Champions</span>
-        </h1>
-
-        {champions.length === 0 ? (
-          <p style={{ color: 'var(--mrkoi-muted)' }}>Belum ada catatan prestasi.</p>
-        ) : (
-          <div
+        <div className="mrkoi-hof-hero">
+          <div className="mrkoi-hof-eyebrow">
+            <Crown size={15} />
+            <span>{t('WALL OF FAME • REKAM JEJAK KONTES', 'WALL OF FAME • CONTEST LEGACY')}</span>
+            <Crown size={15} />
+          </div>
+          <h1 className="mrkoi-hof-heading">
+            {t('Wall of Fame Champions', 'Wall of Fame Champions')}
+          </h1>
+          <p
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: 20,
+              maxWidth: 620,
+              margin: '10px auto 0',
+              fontSize: 14,
+              color: 'var(--mrkoi-muted)',
+              lineHeight: 1.6,
             }}
           >
-            {champions.map((c) => (
-              <article
-                key={c.id}
-                style={{
-                  background: 'var(--mrkoi-surface)',
-                  border: '1px solid var(--mrkoi-border)',
-                  borderRadius: 16,
-                  padding: 20,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    color: 'var(--mrkoi-gold)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    marginBottom: 8,
-                  }}
-                >
-                  <Trophy size={15} />
-                  <span>
-                    {c.year} • {c.location}
-                  </span>
-                </div>
-                <h2 style={{ fontSize: 19, fontWeight: 800 }}>{c.title}</h2>
-                <p style={{ color: 'var(--mrkoi-muted)', fontSize: 14, marginTop: 4 }}>
-                  {c.eventName}
-                </p>
-                {c.koiName && c.koiSlug && (
-                  <div style={{ marginTop: 12 }}>
-                    <Link
-                      href={`/koi/${c.koiSlug}`}
-                      className="mrkoi-pill"
-                      style={{ color: '#fff' }}
-                    >
-                      Lihat {c.koiName} →
-                    </Link>
+            {t(
+              'Koleksi koi berprestasi MR KOI Blitar yang meraih gelar juara di berbagai ajang kontes bergengsi nasional & internasional.',
+              'Award-winning koi collection from MR KOI Blitar recognized at prestigious national & international koi shows.'
+            )}
+          </p>
+        </div>
+
+        {champions.length === 0 ? (
+          <p style={{ color: 'var(--mrkoi-muted)', textAlign: 'center', padding: 32 }}>
+            {t('Belum ada catatan prestasi champion.', 'No champion records yet.')}
+          </p>
+        ) : (
+          <div className="mrkoi-hof-grid">
+            {champions.map((c) => {
+              const itemIdLabel = c.koiCode
+                ? `ID: ${c.koiCode}${c.koiId ? ` (#${c.koiId})` : ''}`
+                : c.koiId
+                  ? `ID #${c.koiId}`
+                  : `CHAMPION #${c.id}`
+
+              return (
+                <article key={c.id} className="mrkoi-hof-card">
+                  <div className="mrkoi-hof-photo-frame">
+                    <div className="mrkoi-hof-photo-inner">
+                      <span className="mrkoi-hof-id-badge">{itemIdLabel}</span>
+                      <span className="mrkoi-hof-year-badge">{c.year}</span>
+                      {c.photoPath ? (
+                        <img
+                          src={c.photoPath}
+                          alt={c.koiName ? `${c.title} — ${c.koiName}` : c.title}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            gap: 8,
+                            color: '#f5d77f',
+                            opacity: 0.75,
+                          }}
+                        >
+                          <Trophy size={42} />
+                          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.08em' }}>
+                            {itemIdLabel}
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </article>
-            ))}
+
+                  <div className="mrkoi-gold-ribbon" style={{ marginTop: 0, marginBottom: 12 }}>
+                    <Trophy size={13} />
+                    <span>{c.title}</span>
+                  </div>
+
+                  <h2
+                    style={{
+                      fontSize: 18,
+                      fontWeight: 800,
+                      color: '#fff8e1',
+                      lineHeight: 1.25,
+                      marginBottom: 4,
+                    }}
+                  >
+                    {c.koiName || c.eventName}
+                  </h2>
+
+                  <div
+                    style={{
+                      fontSize: 13.5,
+                      color: '#d4cfc4',
+                      fontWeight: 600,
+                      marginBottom: 6,
+                    }}
+                  >
+                    {c.eventName}
+                  </div>
+
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontSize: 12.5,
+                      color: '#b9b1a2',
+                      marginBottom: 16,
+                    }}
+                  >
+                    <MapPin size={13} color="#f5d77f" />
+                    <span>
+                      {c.location} • {c.year}
+                    </span>
+                  </div>
+
+                  {c.koiSlug ? (
+                    <Link href={`/koi/${c.koiSlug}`} className="mrkoi-hof-cta">
+                      <span>
+                        {t(
+                          `Lihat Detail ${c.koiName ?? 'Koi'}`,
+                          `View ${c.koiName ?? 'Koi'} Details`
+                        )}
+                      </span>
+                      <ExternalLink size={14} />
+                    </Link>
+                  ) : (
+                    <div
+                      style={{
+                        marginTop: 'auto',
+                        padding: '9px 12px',
+                        borderRadius: 10,
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        textAlign: 'center',
+                        fontSize: 12,
+                        color: 'var(--mrkoi-muted)',
+                      }}
+                    >
+                      {t('Arsip Prestasi MR KOI Blitar', 'MR KOI Blitar Hall of Fame Archive')}
+                    </div>
+                  )}
+                </article>
+              )
+            })}
           </div>
         )}
       </section>

@@ -47,6 +47,8 @@ export interface ChampionDto {
   year: number
   location: string
   photoPath: string | null
+  koiId?: number | null
+  koiCode?: string | null
   koiName: string | null
   koiSlug: string | null
 }

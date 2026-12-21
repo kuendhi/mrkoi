@@ -438,6 +438,155 @@
   flex-shrink: 0;
 }
 
+/* Wall of Fame Champion Frame */
+.mrkoi-hof-hero {
+  position: relative;
+  text-align: center;
+  padding: 28px 18px 26px;
+  margin-bottom: 28px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16), transparent 64%),
+    linear-gradient(180deg, rgba(22, 18, 12, 0.96) 0%, rgba(10, 10, 13, 0.98) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 241, 179, 0.22);
+}
+
+.mrkoi-hof-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f4d36a;
+  margin-bottom: 8px;
+}
+
+.mrkoi-hof-heading {
+  font-family: var(--mrkoi-display);
+  font-size: clamp(30px, 5vw, 48px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #fff8dc 0%, #f5d77f 52%, #b78928 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.05;
+}
+
+.mrkoi-hof-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.mrkoi-hof-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14), transparent 60%),
+    linear-gradient(165deg, #17130d 0%, #09090c 58%, #140f08 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(212, 175, 55, 0.12),
+    inset 0 0 0 4px rgba(10, 10, 12, 0.85),
+    inset 0 0 0 5px rgba(249, 229, 150, 0.22);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.mrkoi-hof-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(249, 229, 150, 0.85);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.8),
+    0 0 38px rgba(212, 175, 55, 0.24),
+    inset 0 0 0 4px rgba(10, 10, 12, 0.85),
+    inset 0 0 0 5px rgba(249, 229, 150, 0.38);
+}
+
+.mrkoi-hof-photo-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 13px;
+  padding: 6px;
+  background: linear-gradient(135deg, #8f6b29, #f7df87, #aa771c);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.65);
+  margin-bottom: 14px;
+}
+
+.mrkoi-hof-photo-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #0e4a82 0%, #051c36 72%, #030e1c 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mrkoi-hof-id-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 10, 14, 0.86);
+  border: 1px solid rgba(245, 215, 127, 0.65);
+  color: #f9e596;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(4px);
+}
+
+.mrkoi-hof-year-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b8860b, #f3d26a);
+  color: #1a1102;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.mrkoi-hof-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16), rgba(180, 134, 34, 0.28));
+  border: 1px solid rgba(245, 215, 127, 0.55);
+  color: #fbe8a6;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.mrkoi-hof-cta:hover {
+  background: linear-gradient(135deg, #d4af37, #f5dc82);
+  border-color: #fff1b3;
+  color: #1a1102;
+}
+
 .mrkoi-sold-ribbon {
   position: absolute;
   top: 18px;

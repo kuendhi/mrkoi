@@ -242,7 +242,11 @@ export default class KoiService {
   async listChampions(): Promise<ChampionDto[]> {
     const records = await Champion.query()
       .whereNull('deleted_at')
-      .preload('koi')
+      .preload('koi', (kq) => {
+        kq.preload('media', (mq) => {
+          mq.orderBy('is_primary', 'desc').orderBy('sort_order', 'asc')
+        })
+      })
       .orderBy('year', 'desc')
       .orderBy('sort_order', 'asc')
 
@@ -252,7 +256,9 @@ export default class KoiService {
       eventName: c.eventName,
       year: c.year,
       location: c.location,
-      photoPath: c.photoPath,
+      photoPath: c.photoPath || c.koi?.media?.[0]?.filePath || null,
+      koiId: c.koi?.id ?? null,
+      koiCode: c.koi?.code ?? null,
       koiName: c.koi?.name ?? null,
       koiSlug: c.koi?.slug ?? null,
     }))
