@@ -22,6 +22,7 @@ export const adminKoiValidator = vine.compile(
 export const adminVarietyValidator = vine.compile(
   vine.object({
     name: vine.string().trim().minLength(2).maxLength(80),
+    category: vine.string().trim().maxLength(60).optional(),
     showInFilter: vine.boolean().optional(),
     sortOrder: vine.number().min(0).optional(),
     isActive: vine.boolean().optional(),

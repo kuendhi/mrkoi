@@ -35,7 +35,7 @@ type KoiFormValue = {
 
 type Props = {
   koi: KoiFormValue | null
-  varieties: { id: number; name: string }[]
+  varieties: { id: number; name: string; category: string | null }[]
 }
 
 function QueuedThumb({ item }: { item: QueuedPhoto }) {
@@ -58,6 +58,16 @@ function QueuedThumb({ item }: { item: QueuedPhoto }) {
 
 export default function AdminKoiForm({ koi, varieties }: Props) {
   const isEdit = Boolean(koi)
+  const groupedVarieties = useMemo(() => {
+    const groups = new Map<string, { id: number; name: string }[]>()
+    for (const v of varieties) {
+      const cat = v.category || 'Lainnya'
+      const arr = groups.get(cat) ?? []
+      arr.push({ id: v.id, name: v.name })
+      groups.set(cat, arr)
+    }
+    return Array.from(groups.entries())
+  }, [varieties])
   const queueScope = koi ? `koi-${koi.id}` : 'new'
 
   const form = useForm({
@@ -241,10 +251,14 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
             onChange={(e) => form.setData('varietyId', Number(e.target.value))}
             style={inputStyle}
           >
-            {varieties.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
+            {groupedVarieties.map(([category, items]) => (
+              <optgroup key={category} label={category}>
+                {items.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>

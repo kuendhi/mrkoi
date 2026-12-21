@@ -190,6 +190,7 @@ export default class AdminService {
       id: v.id,
       name: v.name,
       slug: v.slug,
+      category: v.category,
       showInFilter: v.showInFilter,
       sortOrder: v.sortOrder,
       isActive: v.isActive,

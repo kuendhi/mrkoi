@@ -32,6 +32,7 @@ export default class MasterController {
     await Variety.create({
       name: payload.name,
       slug,
+      category: payload.category || null,
       showInFilter: payload.showInFilter ?? true,
       sortOrder: payload.sortOrder ?? 0,
       isActive: payload.isActive ?? true,

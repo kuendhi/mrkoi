@@ -315,8 +315,10 @@ export class UserSchema extends BaseModel {
 }
 
 export class VarietySchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'isActive', 'name', 'showInFilter', 'slug', 'sortOrder', 'updatedAt'] as const
+  static $columns = ['category', 'createdAt', 'id', 'isActive', 'name', 'showInFilter', 'slug', 'sortOrder', 'updatedAt'] as const
   $columns = VarietySchema.$columns
+  @column()
+  declare category: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ isPrimary: true })

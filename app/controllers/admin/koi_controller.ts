@@ -22,7 +22,7 @@ export default class AdminKoiController {
     const varieties = await Variety.query().where('is_active', true).orderBy('sort_order', 'asc')
     return inertia.render('admin/koi/form', {
       koi: null,
-      varieties: varieties.map((v) => ({ id: v.id, name: v.name })),
+      varieties: varieties.map((v) => ({ id: v.id, name: v.name, category: v.category })),
     })
   }
 
@@ -108,7 +108,7 @@ export default class AdminKoiController {
           altText: m.altText,
         })),
       },
-      varieties: varieties.map((v) => ({ id: v.id, name: v.name })),
+      varieties: varieties.map((v) => ({ id: v.id, name: v.name, category: v.category })),
     })
   }
 
