@@ -1,8 +1,10 @@
 import { Head, router } from '@inertiajs/react'
+import { ChevronDown, Filter, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import PublicLayout from '../../components/mrkoi_layout.js'
 import KoiCard from '../../components/koi_card.js'
 import type { KoiCardItem } from '../../components/koi_card.js'
+import { useLang } from '../../lib/i18n.js'
 
 type VarietyPill = {
   id: number
@@ -38,6 +40,16 @@ type CatalogProps = {
 
 export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogProps) {
   const [local, setLocal] = useState<Filters>(filters)
+  const [varietyOpen, setVarietyOpen] = useState(false)
+  const [filterOpen, setFilterOpen] = useState(false)
+  const { t } = useLang()
+
+  const activeVarietyLabel =
+    local.variety === 'all'
+      ? t('Semua', 'All')
+      : local.variety === 'other'
+        ? t('Lainnya', 'Others')
+        : (varieties.find((v) => v.slug === local.variety)?.name ?? local.variety)
 
   const applyFilters = (next: Filters, page = 1) => {
     setLocal(next)
@@ -107,120 +119,184 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
           </div>
         </div>
 
-        <div className="mrkoi-pills" role="tablist" aria-label="Filter varietas">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
           <button
             type="button"
-            className={`mrkoi-pill ${local.variety === 'all' ? 'is-active' : ''}`}
-            onClick={() => applyFilters({ ...local, variety: 'all' })}
+            aria-expanded={varietyOpen}
+            aria-controls="catalog-variety-accordion"
+            onClick={() => setVarietyOpen((prev) => !prev)}
+            className="mrkoi-pill"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              color: '#fff',
+              padding: '9px 15px',
+            }}
           >
-            Semua
+            <SlidersHorizontal size={14} />
+            <span>
+              {t('Varietas', 'Variety')}: {activeVarietyLabel}
+            </span>
+            <ChevronDown
+              size={15}
+              style={{
+                transform: varietyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 180ms ease',
+              }}
+            />
           </button>
-          {varieties.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              className={`mrkoi-pill ${local.variety === v.slug ? 'is-active' : ''}`}
-              onClick={() => applyFilters({ ...local, variety: v.slug })}
-            >
-              {v.name}
-            </button>
-          ))}
+
           <button
             type="button"
-            className={`mrkoi-pill ${local.variety === 'other' ? 'is-active' : ''}`}
-            onClick={() => applyFilters({ ...local, variety: 'other' })}
+            aria-expanded={filterOpen}
+            aria-controls="catalog-filter-accordion"
+            onClick={() => setFilterOpen((prev) => !prev)}
+            className="mrkoi-pill"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              color: '#fff',
+              padding: '9px 15px',
+            }}
           >
-            Lainnya
+            <Filter size={14} />
+            <span>{t('Filter Lanjutan', 'Advanced Filters')}</span>
+            <ChevronDown
+              size={15}
+              style={{
+                transform: filterOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 180ms ease',
+              }}
+            />
           </button>
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            applyFilters(local)
-          }}
-          style={{
-            background: 'var(--mrkoi-surface)',
-            border: '1px solid var(--mrkoi-border)',
-            borderRadius: 14,
-            padding: 16,
-            marginBottom: 24,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-            gap: 10,
-            alignItems: 'center',
-          }}
-        >
-          <input
-            type="text"
-            placeholder="Cari nama / kode..."
-            value={local.q}
-            onChange={(e) => setLocal({ ...local, q: e.target.value })}
-            style={fieldStyle}
-          />
-
-          <select
-            aria-label="Jenis kelamin"
-            value={local.sex}
-            onChange={(e) => applyFilters({ ...local, sex: e.target.value })}
-            style={fieldStyle}
+        {varietyOpen && (
+          <div
+            id="catalog-variety-accordion"
+            className="mrkoi-pills"
+            role="tablist"
+            aria-label={t('Filter varietas', 'Variety filter')}
           >
-            <option value="">Semua Gender</option>
-            <option value="female">Betina</option>
-            <option value="male">Jantan</option>
-            <option value="unknown">Unknown</option>
-          </select>
-
-          <select
-            aria-label="Status ketersediaan"
-            value={local.status}
-            onChange={(e) => applyFilters({ ...local, status: e.target.value })}
-            style={fieldStyle}
-          >
-            <option value="available">Tersedia</option>
-            <option value="all">Semua Status</option>
-            <option value="reserved">Dipesan</option>
-            <option value="sold">Terjual</option>
-          </select>
-
-          <input
-            type="number"
-            placeholder="Min cm"
-            value={local.minSize}
-            onChange={(e) => setLocal({ ...local, minSize: e.target.value })}
-            style={fieldStyle}
-          />
-
-          <input
-            type="number"
-            placeholder="Max cm"
-            value={local.maxSize}
-            onChange={(e) => setLocal({ ...local, maxSize: e.target.value })}
-            style={fieldStyle}
-          />
-
-          <select
-            aria-label="Urutkan"
-            value={local.sort}
-            onChange={(e) => applyFilters({ ...local, sort: e.target.value })}
-            style={fieldStyle}
-          >
-            <option value="featured">Unggulan</option>
-            <option value="price_asc">Harga Terendah</option>
-            <option value="price_desc">Harga Tertinggi</option>
-            <option value="size_desc">Ukuran Terbesar</option>
-            <option value="size_asc">Ukuran Terkecil</option>
-          </select>
-
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="submit" className="mrkoi-pill is-active" style={{ flex: 1 }}>
-              Terapkan
+            <button
+              type="button"
+              className={`mrkoi-pill ${local.variety === 'all' ? 'is-active' : ''}`}
+              onClick={() => applyFilters({ ...local, variety: 'all' })}
+            >
+              {t('Semua', 'All')}
             </button>
-            <button type="button" onClick={resetFilters} className="mrkoi-pill">
-              Reset
+            {varieties.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                className={`mrkoi-pill ${local.variety === v.slug ? 'is-active' : ''}`}
+                onClick={() => applyFilters({ ...local, variety: v.slug })}
+              >
+                {v.name}
+              </button>
+            ))}
+            <button
+              type="button"
+              className={`mrkoi-pill ${local.variety === 'other' ? 'is-active' : ''}`}
+              onClick={() => applyFilters({ ...local, variety: 'other' })}
+            >
+              {t('Lainnya', 'Others')}
             </button>
           </div>
-        </form>
+        )}
+
+        {filterOpen && (
+          <form
+            id="catalog-filter-accordion"
+            onSubmit={(e) => {
+              e.preventDefault()
+              applyFilters(local)
+            }}
+            style={{
+              background: 'var(--mrkoi-surface)',
+              border: '1px solid var(--mrkoi-border)',
+              borderRadius: 14,
+              padding: 16,
+              marginBottom: 24,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+              gap: 10,
+              alignItems: 'center',
+            }}
+          >
+            <input
+              type="text"
+              placeholder="Cari nama / kode..."
+              value={local.q}
+              onChange={(e) => setLocal({ ...local, q: e.target.value })}
+              style={fieldStyle}
+            />
+
+            <select
+              aria-label="Jenis kelamin"
+              value={local.sex}
+              onChange={(e) => applyFilters({ ...local, sex: e.target.value })}
+              style={fieldStyle}
+            >
+              <option value="">Semua Gender</option>
+              <option value="female">Betina</option>
+              <option value="male">Jantan</option>
+              <option value="unknown">Unknown</option>
+            </select>
+
+            <select
+              aria-label="Status ketersediaan"
+              value={local.status}
+              onChange={(e) => applyFilters({ ...local, status: e.target.value })}
+              style={fieldStyle}
+            >
+              <option value="available">Tersedia</option>
+              <option value="all">Semua Status</option>
+              <option value="reserved">Dipesan</option>
+              <option value="sold">Terjual</option>
+            </select>
+
+            <input
+              type="number"
+              placeholder="Min cm"
+              value={local.minSize}
+              onChange={(e) => setLocal({ ...local, minSize: e.target.value })}
+              style={fieldStyle}
+            />
+
+            <input
+              type="number"
+              placeholder="Max cm"
+              value={local.maxSize}
+              onChange={(e) => setLocal({ ...local, maxSize: e.target.value })}
+              style={fieldStyle}
+            />
+
+            <select
+              aria-label="Urutkan"
+              value={local.sort}
+              onChange={(e) => applyFilters({ ...local, sort: e.target.value })}
+              style={fieldStyle}
+            >
+              <option value="featured">Unggulan</option>
+              <option value="price_asc">Harga Terendah</option>
+              <option value="price_desc">Harga Tertinggi</option>
+              <option value="size_desc">Ukuran Terbesar</option>
+              <option value="size_asc">Ukuran Terkecil</option>
+            </select>
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="submit" className="mrkoi-pill is-active" style={{ flex: 1 }}>
+                {t('Terapkan', 'Apply')}
+              </button>
+              <button type="button" onClick={resetFilters} className="mrkoi-pill">
+                Reset
+              </button>
+            </div>
+          </form>
+        )}
 
         {koi.length === 0 ? (
           <div
