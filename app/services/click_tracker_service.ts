@@ -43,7 +43,11 @@ export async function incrementItemClick(
   if (!tableName) return null
 
   await ensureClickCountColumns()
-  await db.from(tableName).where('id', id).increment('click_count', 1)
-  const row = await db.from(tableName).where('id', id).select('click_count').first()
-  return row ? Number(row.click_count ?? 0) : null
+  try {
+    await db.from(tableName).where('id', id).increment('click_count', 1)
+    const row = await db.from(tableName).where('id', id).select('click_count').first()
+    return row ? Number(row.click_count ?? 0) : null
+  } catch {
+    return null
+  }
 }
