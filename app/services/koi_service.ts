@@ -10,6 +10,22 @@ import type {
   PaginationMetaDto,
 } from '../dto/koi_dto.js'
 
+function normalizeChampionBadges(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const seen = new Set<string>()
+  const unique: string[] = []
+  for (const part of raw.split(',')) {
+    const cleaned = part.trim().replace(/\bbibit\s+(juara|champion)\b/gi, 'Show Quality')
+    if (!cleaned) continue
+    const key = cleaned.toLowerCase()
+    if (!seen.has(key)) {
+      seen.add(key)
+      unique.push(cleaned)
+    }
+  }
+  return unique.length > 0 ? unique.join(', ') : null
+}
+
 function mapKoiToCard(k: Koi): KoiCardDto {
   const primaryMedia = k.media?.find((m) => m.type === 'photo' && m.filePath) ?? k.media?.[0]
   const hasVideo = Boolean(k.media?.some((m) => m.type === 'video' && Boolean(m.videoUrl)))
@@ -27,7 +43,7 @@ function mapKoiToCard(k: Koi): KoiCardDto {
     status: k.status as KoiCardDto['status'],
     isFeatured: Boolean(k.isFeatured),
     isChampion: Boolean(k.isChampion),
-    championBadge: k.championBadge ?? null,
+    championBadge: normalizeChampionBadges(k.championBadge),
     hasVideo,
     primaryPhotoUrl: primaryMedia?.filePath ?? null,
   }

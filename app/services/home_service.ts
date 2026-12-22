@@ -8,6 +8,22 @@ import ProductService from '#services/product_service'
 import ReadyChampionService, { ensureReadyChampionsTable } from '#services/ready_champion_service'
 import type { ChampionDto, HeroBannerDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
 
+function normalizeChampionBadges(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const seen = new Set<string>()
+  const unique: string[] = []
+  for (const part of raw.split(',')) {
+    const cleaned = part.trim().replace(/\bbibit\s+(juara|champion)\b/gi, 'Show Quality')
+    if (!cleaned) continue
+    const key = cleaned.toLowerCase()
+    if (!seen.has(key)) {
+      seen.add(key)
+      unique.push(cleaned)
+    }
+  }
+  return unique.length > 0 ? unique.join(', ') : null
+}
+
 let cachedVersion: { value: string; expiresAt: number } | null = null
 
 export default class HomeService {
@@ -161,9 +177,7 @@ export default class HomeService {
         status: k.status as KoiCardDto['status'],
         isFeatured: Boolean(k.isFeatured),
         isChampion: Boolean(k.isChampion),
-        championBadge: k.championBadge
-          ? k.championBadge.replace(/\bbibit\s+(juara|champion)\b/gi, 'Show Quality')
-          : null,
+        championBadge: normalizeChampionBadges(k.championBadge),
         hasVideo,
         primaryPhotoUrl: primaryMedia?.filePath ?? null,
       }

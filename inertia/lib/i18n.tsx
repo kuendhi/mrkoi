@@ -35,6 +35,20 @@ const DYNAMIC_PHRASE_MAP: Array<[RegExp, string]> = [
 export function translatePhrase(text: string | null | undefined, lang: Language): string {
   if (!text) return ''
   let out = text.replace(/\bbibit\s+(juara|champion)\b/gi, 'Show Quality')
+  if (out.includes(',')) {
+    const seen = new Set<string>()
+    const unique: string[] = []
+    for (const part of out.split(',')) {
+      const cleaned = part.trim()
+      if (!cleaned) continue
+      const key = cleaned.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        unique.push(cleaned)
+      }
+    }
+    out = unique.join(', ')
+  }
   if (lang === 'id') return out
   for (const [pattern, replacement] of DYNAMIC_PHRASE_MAP) {
     out = out.replace(pattern, replacement)

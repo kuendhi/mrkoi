@@ -86,10 +86,14 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
     status: koi?.status ?? ('available' as 'available' | 'reserved' | 'sold'),
     isFeatured: koi?.isFeatured ?? false,
     isChampion: koi?.isChampion ?? false,
-    championBadge: (koi?.championBadge ?? (koi?.isChampion ? 'Juara' : '')).replace(
-      /\bbibit\s+(juara|champion)\b/gi,
-      'Show Quality'
-    ),
+    championBadge: Array.from(
+      new Set(
+        (koi?.championBadge ?? (koi?.isChampion ? 'Juara' : ''))
+          .split(',')
+          .map((s) => s.trim().replace(/\bbibit\s+(juara|champion)\b/gi, 'Show Quality'))
+          .filter(Boolean)
+      )
+    ).join(', '),
     showWhenSold: koi?.showWhenSold ?? true,
     description: koi?.description ?? '',
     youtubeUrl: koi?.youtubeUrl ?? '',
