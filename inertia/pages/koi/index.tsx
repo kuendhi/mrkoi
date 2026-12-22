@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react'
-import { ChevronDown, Filter, SlidersHorizontal } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronDown, Filter, Loader2, SlidersHorizontal } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import PublicLayout from '../../components/mrkoi_layout.js'
 import KoiCard from '../../components/koi_card.js'
 import type { KoiCardItem } from '../../components/koi_card.js'
@@ -40,9 +40,67 @@ type CatalogProps = {
 
 export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogProps) {
   const [local, setLocal] = useState<Filters>(filters)
+  const [extraItems, setExtraItems] = useState<KoiCardItem[]>([])
+  const [loadedPage, setLoadedPage] = useState<number>(meta.page)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [varietyOpen, setVarietyOpen] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
   const { t } = useLang()
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const items = [...koi, ...extraItems]
+  const hasMore = loadedPage < meta.lastPage
+
+  const buildQueryParams = (f: Filters, page = 1) => {
+    const cleanParams: Record<string, string | number> = {}
+    for (const [k, v] of Object.entries(f)) {
+      if (v && !(k === 'variety' && v === 'all') && !(k === 'status' && v === 'available')) {
+        cleanParams[k] = v
+      }
+    }
+    if (f.status && f.status !== 'available') cleanParams.status = f.status
+    if (page > 1) cleanParams.page = page
+    return cleanParams
+  }
+
+  const loadNextPage = useCallback(async () => {
+    if (loadingMore || loadedPage >= meta.lastPage) return
+    setLoadingMore(true)
+    try {
+      const nextPage = loadedPage + 1
+      const params = new URLSearchParams()
+      for (const [k, v] of Object.entries(buildQueryParams(filters, nextPage))) {
+        params.set(k, String(v))
+      }
+      const res = await fetch(`/api/available-koi?${params.toString()}`)
+      if (!res.ok) return
+      const data = (await res.json()) as { koi: KoiCardItem[]; meta: Meta }
+      if (data.koi?.length) {
+        setExtraItems((prev) => {
+          const seen = new Set([...koi, ...prev].map((i) => i.id))
+          return [...prev, ...data.koi.filter((i) => !seen.has(i.id))]
+        })
+      }
+      setLoadedPage(data.meta?.page ?? nextPage)
+    } finally {
+      setLoadingMore(false)
+    }
+  }, [filters, koi, loadedPage, loadingMore, meta.lastPage])
+
+  useEffect(() => {
+    const el = sentinelRef.current
+    if (!el || !hasMore) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void loadNextPage()
+        }
+      },
+      { rootMargin: '220px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [hasMore, loadNextPage])
 
   const activeVarietyLabel =
     local.variety === 'all'
@@ -53,18 +111,15 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
 
   const applyFilters = (next: Filters, page = 1) => {
     setLocal(next)
-    const cleanParams: Record<string, string | number> = {}
-    for (const [k, v] of Object.entries(next)) {
-      if (v && !(k === 'variety' && v === 'all') && !(k === 'status' && v === 'available')) {
-        cleanParams[k] = v
-      }
-    }
-    if (next.status && next.status !== 'available') cleanParams.status = next.status
-    if (page > 1) cleanParams.page = page
+    const cleanParams = buildQueryParams(next, page)
 
     router.get('/available-koi', cleanParams, {
       preserveState: true,
       preserveScroll: true,
+      onSuccess: () => {
+        setExtraItems([])
+        setLoadedPage(page)
+      },
     })
   }
 
@@ -115,7 +170,10 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
             </h1>
           </div>
           <div style={{ color: 'var(--mrkoi-muted)', fontSize: 13.5 }}>
-            Menampilkan {koi.length} dari {meta.total} koi
+            {t(
+              `Menampilkan ${items.length} dari ${meta.total} koi`,
+              `Showing ${items.length} of ${meta.total} koi`
+            )}
           </div>
         </div>
 
@@ -298,7 +356,7 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
           </form>
         )}
 
-        {koi.length === 0 ? (
+        {items.length === 0 ? (
           <div
             style={{
               background: 'var(--mrkoi-surface)',
@@ -318,31 +376,36 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
           </div>
         ) : (
           <div className="mrkoi-grid">
-            {koi.map((item) => (
+            {items.map((item) => (
               <KoiCard key={item.id} item={item} />
             ))}
           </div>
         )}
 
-        {meta.lastPage > 1 && (
-          <div
-            style={{
-              marginTop: 28,
-              display: 'flex',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            {Array.from({ length: meta.lastPage }, (_, i) => i + 1).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => applyFilters(local, p)}
-                className={`mrkoi-pill ${meta.page === p ? 'is-active' : ''}`}
-              >
-                {p}
-              </button>
-            ))}
+        <div ref={sentinelRef} style={{ height: 1 }} />
+
+        {hasMore && (
+          <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>
+            <button
+              type="button"
+              onClick={() => void loadNextPage()}
+              disabled={loadingMore}
+              className="mrkoi-pill"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+                color: '#fff',
+                padding: '10px 20px',
+              }}
+            >
+              {loadingMore && <Loader2 size={15} className="animate-spin" />}
+              <span>
+                {loadingMore
+                  ? t('Memuat koi lainnya...', 'Loading more koi...')
+                  : t('Muat 6 Koi Berikutnya', 'Load Next 6 Koi')}
+              </span>
+            </button>
           </div>
         )}
       </section>

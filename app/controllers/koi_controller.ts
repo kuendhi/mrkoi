@@ -19,9 +19,29 @@ export default class KoiController {
 
     const page = Number(request.input('page', 1)) || 1
     const service = new KoiService()
-    const data = await service.listCatalog(filters, page, 12)
+    const data = await service.listCatalog(filters, page, 6)
 
     return inertia.render('koi/index', data)
+  }
+
+  async catalogJson({ request, response }: HttpContext) {
+    const filters: KoiFiltersDto = {
+      variety: String(request.input('variety', 'all')),
+      sex: String(request.input('sex', '')),
+      status: String(request.input('status', 'available')),
+      minSize: String(request.input('minSize', '')),
+      maxSize: String(request.input('maxSize', '')),
+      minPrice: String(request.input('minPrice', '')),
+      maxPrice: String(request.input('maxPrice', '')),
+      sort: String(request.input('sort', 'featured')),
+      q: String(request.input('q', '')),
+    }
+
+    const page = Number(request.input('page', 1)) || 1
+    const service = new KoiService()
+    const data = await service.listCatalog(filters, page, 6)
+
+    return response.json({ koi: data.koi, meta: data.meta })
   }
 
   async show({ params, request, inertia, response }: HttpContext) {
