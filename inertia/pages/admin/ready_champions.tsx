@@ -1,6 +1,7 @@
 import { Head, router, useForm } from '@inertiajs/react'
 import { Edit, Trash2, Trophy, X } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import AdminLayout from '../../components/admin_layout.js'
 import FreeCropUploader from '../../components/free_crop_uploader.js'
 import { clearQueuedPhotos } from '../../lib/local_photo_queue.js'
@@ -80,7 +81,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
     fd.append('year', String(form.data.year))
     fd.append('location', form.data.location)
     if (form.data.koiId) fd.append('koiId', String(form.data.koiId))
-    fd.append('description', form.data.description)
+    if (form.data.description.trim()) fd.append('description', form.data.description.trim())
     if (createQueued) {
       const ext = createQueued.blob.type === 'image/webp' ? 'webp' : 'jpg'
       fd.append('photo', createQueued.blob, `ready-champion.${ext}`)
@@ -97,6 +98,10 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
           void clearQueuedPhotos(CREATE_SCOPE)
         }
       },
+      onError: (errors) => {
+        const firstErr = Object.values(errors)[0]
+        toast.error(firstErr || 'Gagal menambahkan Ready for Champion. Periksa kembali isian.')
+      },
       onFinish: () => setSubmittingCreate(false),
     })
   }
@@ -110,7 +115,7 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
     fd.append('year', String(editYear))
     fd.append('location', editLocation)
     if (editKoiId) fd.append('koiId', editKoiId)
-    fd.append('description', editDescription)
+    if (editDescription.trim()) fd.append('description', editDescription.trim())
     if (editQueued) {
       const ext = editQueued.blob.type === 'image/webp' ? 'webp' : 'jpg'
       fd.append('photo', editQueued.blob, `ready-champion-${editing.id}.${ext}`)
@@ -123,6 +128,10 @@ export default function AdminReadyChampions({ items, koiOptions }: Props) {
       forceFormData: true,
       onSuccess: () => {
         closeEditModal()
+      },
+      onError: (errors) => {
+        const firstErr = Object.values(errors)[0]
+        toast.error(firstErr || 'Gagal menyimpan perubahan Ready for Champion.')
       },
       onFinish: () => setSubmittingEdit(false),
     })

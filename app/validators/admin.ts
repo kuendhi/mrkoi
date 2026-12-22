@@ -38,8 +38,8 @@ export const adminChampionValidator = vine.compile(
     eventName: vine.string().trim().minLength(2).maxLength(190),
     year: vine.number().min(1990).max(2100),
     location: vine.string().trim().minLength(2).maxLength(120),
-    description: vine.string().trim().maxLength(2000).optional(),
-    removePhoto: vine.boolean().optional(),
+    description: vine.string().trim().maxLength(2000).nullable().optional(),
+    removePhoto: vine.boolean().nullable().optional(),
   })
 )
 
