@@ -472,7 +472,14 @@ export default function AdminKoiForm({ koi, varieties }: Props) {
             Opsi Show Quality / Prestasi (Opsional)
           </div>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            {['Show Quality', 'Juara', 'Champion', 'Best in Size', 'Best in Variety'].map((opt) => {
+            {[
+              'Show Quality',
+              'Ready for Show',
+              'Juara',
+              'Champion',
+              'Best in Size',
+              'Best in Variety',
+            ].map((opt) => {
               const selectedList = form.data.championBadge
                 ? form.data.championBadge
                     .split(',')
