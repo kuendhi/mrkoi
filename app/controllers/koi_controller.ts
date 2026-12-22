@@ -21,7 +21,11 @@ export default class KoiController {
     const service = new KoiService()
     const data = await service.listCatalog(filters, page, 6)
 
-    return inertia.render('koi/index', data)
+    return inertia.render('koi/index', data, {
+      ogTitle: 'Katalog Koi Tersedia — MR KOI Blitar',
+      ogDescription:
+        'Jelajahi katalog ikan koi pilihan dari MR KOI Blitar: Kohaku, Showa, Sanke, Shiro Utsuri, Tancho, dan lainnya siap kirim ke seluruh Indonesia.',
+    })
   }
 
   async catalogJson({ request, response }: HttpContext) {
@@ -56,11 +60,36 @@ export default class KoiController {
     const baseUrl = host ? `${request.protocol()}://${host}` : env.get('APP_URL').replace(/\/$/, '')
     const photoPath = result.koi.primaryPhotoUrl || result.koi.media?.[0]?.filePath
 
+    const ogImage = photoPath ? `${baseUrl}/og-image/koi/${result.koi.slug}.jpg` : undefined
+    const ogUrl = `${baseUrl}/koi/${result.koi.slug}`
+    const ogTitle = `${result.koi.name} (${result.koi.varietyName}) - MR KOI Blitar`
+    const ogDescription = `${result.koi.varietyName}, ${result.koi.sizeCm} cm - Rp ${result.koi.priceAmount.toLocaleString('id-ID')}`
+    const ogProductJsonLd = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      'name': `${result.koi.name} (${result.koi.varietyName})`,
+      'description': result.koi.description || ogDescription,
+      'sku': result.koi.code,
+      ...(ogImage ? { image: [ogImage] } : {}),
+      'brand': { '@type': 'Brand', 'name': result.koi.breeder || 'MR KOI Blitar' },
+      'offers': {
+        '@type': 'Offer',
+        'url': ogUrl,
+        'priceCurrency': 'IDR',
+        'price': result.koi.priceAmount,
+        'availability':
+          result.koi.status === 'available'
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+      },
+    })
+
     return inertia.render('koi/show', result, {
-      ogTitle: `${result.koi.name} (${result.koi.varietyName}) - MR KOI Blitar`,
-      ogDescription: `${result.koi.varietyName}, ${result.koi.sizeCm} cm - Rp ${result.koi.priceAmount.toLocaleString('id-ID')}`,
-      ogImage: photoPath ? `${baseUrl}/og-image/koi/${result.koi.slug}.jpg` : undefined,
-      ogUrl: `${baseUrl}/koi/${result.koi.slug}`,
+      ogTitle,
+      ogDescription,
+      ogImage,
+      ogUrl,
+      ogProductJsonLd,
     })
   }
 }

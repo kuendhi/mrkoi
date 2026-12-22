@@ -6,6 +6,14 @@ export default class ChampionsController {
     const service = new KoiService()
     const champions = await service.listChampions()
 
-    return inertia.render('champions', { champions })
+    return inertia.render(
+      'champions',
+      { champions },
+      {
+        ogTitle: 'Wall of Fame Champions — MR KOI Blitar',
+        ogDescription:
+          'Koleksi koi juara kontes nasional dan internasional milik MR KOI Blitar lengkap dengan rekam jejak prestasi.',
+      }
+    )
   }
 }

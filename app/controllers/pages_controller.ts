@@ -11,12 +11,20 @@ export default class PagesController {
       service.getProfile(),
       service.listPhotosPaginated(0, 5),
     ])
-    return inertia.render('about', {
-      profile,
-      initialPhotos: gallery.items,
-      totalPhotos: gallery.total,
-      hasMorePhotos: gallery.hasMore,
-    })
+    return inertia.render(
+      'about',
+      {
+        profile,
+        initialPhotos: gallery.items,
+        totalPhotos: gallery.total,
+        hasMorePhotos: gallery.hasMore,
+      },
+      {
+        ogTitle: 'Profil Breeder & Galeri Kegiatan — MR KOI Blitar',
+        ogDescription:
+          'Kenali profil breeder MR KOI Blitar, standar karantina, pengemasan aman, serta galeri foto kegiatan kolam di Blitar.',
+      }
+    )
   }
 
   async aboutPhotos({ request, response }: HttpContext) {
@@ -28,7 +36,15 @@ export default class PagesController {
   }
 
   async contact({ inertia }: HttpContext) {
-    return inertia.render('contact', {})
+    return inertia.render(
+      'contact',
+      {},
+      {
+        ogTitle: 'Kontak & Lokasi Breeder — MR KOI Blitar',
+        ogDescription:
+          'Hubungi tim MR KOI Blitar via WhatsApp dan lihat peta lokasi farm koi kami di Blitar, Jawa Timur.',
+      }
+    )
   }
 
   async sitemap({ request, response }: HttpContext) {
