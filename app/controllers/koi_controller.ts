@@ -81,6 +81,18 @@ export default class KoiController {
           result.koi.status === 'available'
             ? 'https://schema.org/InStock'
             : 'https://schema.org/OutOfStock',
+        'shippingDetails': {
+          '@type': 'OfferShippingDetails',
+          'shippingDestination': {
+            '@type': 'DefinedRegion',
+            'addressCountry': 'ID',
+          },
+        },
+        'hasMerchantReturnPolicy': {
+          '@type': 'MerchantReturnPolicy',
+          'applicableCountry': 'ID',
+          'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted',
+        },
       },
     })
 

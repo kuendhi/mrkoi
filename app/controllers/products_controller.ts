@@ -61,6 +61,18 @@ export default class ProductsController {
           data.product.status === 'available' && data.product.stock > 0
             ? 'https://schema.org/InStock'
             : 'https://schema.org/OutOfStock',
+        'shippingDetails': {
+          '@type': 'OfferShippingDetails',
+          'shippingDestination': {
+            '@type': 'DefinedRegion',
+            'addressCountry': 'ID',
+          },
+        },
+        'hasMerchantReturnPolicy': {
+          '@type': 'MerchantReturnPolicy',
+          'applicableCountry': 'ID',
+          'returnPolicyCategory': 'https://schema.org/MerchantReturnNotPermitted',
+        },
       },
     })
 
