@@ -35,6 +35,7 @@ export default class HomeService {
     }
 
     await ensureReadyChampionsTable()
+    await ensureClickCountColumns()
     const tables = [
       'koi',
       'koi_media',
@@ -56,6 +57,7 @@ export default class HomeService {
           return db
             .from(tbl)
             .count('* as total')
+            .sum('click_count as totalClicks')
             .max('updated_at as lastUpdated')
             .max('deleted_at as lastDeleted')
             .first()
@@ -67,9 +69,10 @@ export default class HomeService {
     const rawSignature = results
       .map((row, idx) => {
         const total = Number(row?.total ?? 0)
+        const totalClicks = Number(row?.totalClicks ?? 0)
         const updated = row?.lastUpdated ? String(row.lastUpdated) : ''
         const deleted = row?.lastDeleted ? String(row.lastDeleted) : ''
-        return `${tables[idx]}:${total}:${updated}:${deleted}`
+        return `${tables[idx]}:${total}:${totalClicks}:${updated}:${deleted}`
       })
       .join('|')
 
