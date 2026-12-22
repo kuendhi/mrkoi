@@ -34,6 +34,7 @@ router.get('/produk/:slug', [ProductsController, 'show']).as('products.show')
 router.get('/champions', [ChampionsController, 'index']).as('champions.index')
 router.get('/ready-for-champion', [ReadyChampionsController, 'index']).as('ready_champions.index')
 router.get('/about', [PagesController, 'about']).as('pages.about')
+router.get('/api/about-photos', [PagesController, 'aboutPhotos']).as('pages.about_photos')
 router.get('/contact', [PagesController, 'contact']).as('pages.contact')
 router.get('/inquiry', [InquiryController, 'index']).as('inquiry.index')
 router.post('/inquiry/verify', [InquiryController, 'verify']).as('inquiry.verify')
@@ -141,6 +142,19 @@ router
     router
       .post('/admin/banners', [AdminMasterController, 'updateBanner'])
       .as('admin.banners.update')
+    router.get('/admin/about', [AdminMasterController, 'about']).as('admin.about')
+    router
+      .post('/admin/about/profile', [AdminMasterController, 'updateAboutProfile'])
+      .as('admin.about.profile')
+    router
+      .post('/admin/about/photos', [AdminMasterController, 'uploadAboutPhotos'])
+      .as('admin.about.photos.store')
+    router
+      .post('/admin/about/photos/:id', [AdminMasterController, 'updateAboutPhotoCaption'])
+      .as('admin.about.photos.update')
+    router
+      .delete('/admin/about/photos/:id', [AdminMasterController, 'destroyAboutPhoto'])
+      .as('admin.about.photos.destroy')
 
     router.get('/admin/inquiries', [AdminMasterController, 'inquiries']).as('admin.inquiries')
     router

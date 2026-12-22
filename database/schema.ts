@@ -7,6 +7,25 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class AboutPhotoSchema extends BaseModel {
+  static $columns = ['caption', 'createdAt', 'deletedAt', 'id', 'imagePath', 'sortOrder', 'updatedAt'] as const
+  $columns = AboutPhotoSchema.$columns
+  @column()
+  declare caption: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare imagePath: string
+  @column()
+  declare sortOrder: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class ActivityLogSchema extends BaseModel {
   static $columns = ['action', 'adminId', 'changes', 'createdAt', 'entity', 'entityId', 'id', 'ip', 'updatedAt'] as const
   $columns = ActivityLogSchema.$columns

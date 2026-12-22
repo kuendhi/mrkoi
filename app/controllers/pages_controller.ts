@@ -1,10 +1,29 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Koi from '#models/koi'
+import AboutService from '#services/about_service'
 import env from '#start/env'
 
 export default class PagesController {
   async about({ inertia }: HttpContext) {
-    return inertia.render('about', {})
+    const service = new AboutService()
+    const [profile, gallery] = await Promise.all([
+      service.getProfile(),
+      service.listPhotosPaginated(0, 5),
+    ])
+    return inertia.render('about', {
+      profile,
+      initialPhotos: gallery.items,
+      totalPhotos: gallery.total,
+      hasMorePhotos: gallery.hasMore,
+    })
+  }
+
+  async aboutPhotos({ request, response }: HttpContext) {
+    const offset = Math.max(0, Number(request.input('offset', 0)) || 0)
+    const limit = Math.min(20, Math.max(1, Number(request.input('limit', 5)) || 5))
+    const service = new AboutService()
+    const data = await service.listPhotosPaginated(offset, limit)
+    return response.json(data)
   }
 
   async contact({ inertia }: HttpContext) {

@@ -215,6 +215,94 @@ export async function processAndSaveLocalPhotos(
   return saved
 }
 
+async function compressUnderMaxBytes(
+  file: File,
+  maxBytes = 200 * 1024
+): Promise<{ blob: Blob; width: number; height: number }> {
+  const src = await loadImageSource(file)
+  try {
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas tidak tersedia di browser.')
+
+    const maxDims = [1400, 1200, 1000, 820, 680]
+    let smallestBlob: Blob | null = null
+    let smallestW = src.width
+    let smallestH = src.height
+
+    for (const maxDim of maxDims) {
+      const scale = Math.min(1, maxDim / Math.max(src.width, src.height))
+      const targetW = Math.max(1, Math.round(src.width * scale))
+      const targetH = Math.max(1, Math.round(src.height * scale))
+      canvas.width = targetW
+      canvas.height = targetH
+      ctx.clearRect(0, 0, targetW, targetH)
+      src.draw(ctx, targetW, targetH)
+
+      let low = 0.35
+      let high = 0.92
+      let bestUnderLimit: Blob | null = null
+      for (let i = 0; i < 6; i++) {
+        const mid = (low + high) / 2
+        let candidate = await canvasToBlob(canvas, 'image/webp', mid)
+        if (!candidate || candidate.type !== 'image/webp') {
+          candidate = await canvasToBlob(canvas, 'image/jpeg', mid)
+        }
+        if (!candidate) continue
+
+        if (!smallestBlob || candidate.size < smallestBlob.size) {
+          smallestBlob = candidate
+          smallestW = targetW
+          smallestH = targetH
+        }
+
+        if (candidate.size <= maxBytes) {
+          bestUnderLimit = candidate
+          low = mid
+        } else {
+          high = mid
+        }
+      }
+
+      if (bestUnderLimit) {
+        return { blob: bestUnderLimit, width: targetW, height: targetH }
+      }
+    }
+
+    if (!smallestBlob) {
+      throw new Error('Gagal mengompresi foto galeri.')
+    }
+    return { blob: smallestBlob, width: smallestW, height: smallestH }
+  } finally {
+    src.cleanup()
+  }
+}
+
+export async function processAndSaveGalleryPhotos(
+  scope: string,
+  files: File[],
+  maxBytes = 200 * 1024
+): Promise<QueuedPhoto[]> {
+  const saved: QueuedPhoto[] = []
+  for (const file of files) {
+    const compressed = await compressUnderMaxBytes(file, maxBytes)
+    const item: QueuedPhoto = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      scope,
+      originalName: file.name,
+      originalBytes: file.size,
+      compressedBytes: compressed.blob.size,
+      width: compressed.width,
+      height: compressed.height,
+      blob: compressed.blob,
+      createdAt: Date.now(),
+    }
+    await putQueuedPhoto(item)
+    saved.push(item)
+  }
+  return saved
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
   return `${Math.round(bytes / 1024)} KB`

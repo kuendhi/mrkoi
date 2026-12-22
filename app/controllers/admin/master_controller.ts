@@ -7,6 +7,7 @@ import Banner from '#models/banner'
 import Inquiry from '#models/inquiry'
 import Setting from '#models/setting'
 import AdminService from '#services/admin_service'
+import AboutService from '#services/about_service'
 import ReadyChampionService, { ensureReadyChampionsTable } from '#services/ready_champion_service'
 import MediaService from '#services/media_service'
 import AuditService from '#services/audit_service'
@@ -216,6 +217,89 @@ export default class MasterController {
     await item.save()
 
     session.flash('success', 'Data Ready for Champion dihapus.')
+    return response.redirect().back()
+  }
+
+  async about({ inertia }: HttpContext) {
+    const service = new AboutService()
+    const [profile, photos] = await Promise.all([service.getProfile(), service.listAllPhotos()])
+    return inertia.render('admin/about', { profile, photos })
+  }
+
+  async updateAboutProfile({ request, response, session }: HttpContext) {
+    const service = new AboutService()
+    await service.saveProfile({
+      eyebrow: String(request.input('eyebrow', '')),
+      titlePrefix: String(request.input('titlePrefix', '')),
+      titleHighlight: String(request.input('titleHighlight', '')),
+      description: String(request.input('description', '')),
+      card1Title: String(request.input('card1Title', '')),
+      card1Desc: String(request.input('card1Desc', '')),
+      card2Title: String(request.input('card2Title', '')),
+      card2Desc: String(request.input('card2Desc', '')),
+      card3Title: String(request.input('card3Title', '')),
+      card3Desc: String(request.input('card3Desc', '')),
+      ctaLabel: String(request.input('ctaLabel', '')),
+      ctaUrl: String(request.input('ctaUrl', '/available-koi')) || '/available-koi',
+      galleryTitle: String(request.input('galleryTitle', '')),
+      gallerySubtitle: String(request.input('gallerySubtitle', '')),
+    })
+    session.flash('success', 'Profil breeder berhasil diperbarui.')
+    return response.redirect().back()
+  }
+
+  async uploadAboutPhotos({ request, response, session }: HttpContext) {
+    const files = request.files('photos', {
+      size: '15mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    const rawCaptions = request.input('captions')
+    const captions: string[] = Array.isArray(rawCaptions)
+      ? rawCaptions.map((c) => String(c ?? ''))
+      : rawCaptions !== undefined
+        ? [String(rawCaptions ?? '')]
+        : []
+
+    if (!files || files.length === 0) {
+      session.flash('error', 'Pilih minimal satu foto kegiatan untuk diunggah.')
+      return response.redirect().back()
+    }
+
+    const mediaService = new MediaService()
+    const aboutService = new AboutService()
+    let uploadedCount = 0
+
+    for (const [i, file] of files.entries()) {
+      if (!file || !file.isValid) continue
+      const saved = await mediaService.saveWebpImage(file, 'about')
+      await aboutService.addPhoto(saved.filePath, captions[i] ?? '')
+      uploadedCount++
+    }
+
+    if (uploadedCount === 0) {
+      session.flash('error', 'Tidak ada foto valid yang dapat diunggah.')
+    } else {
+      session.flash('success', `${uploadedCount} foto kegiatan berhasil diunggah.`)
+    }
+    return response.redirect().back()
+  }
+
+  async updateAboutPhotoCaption({ params, request, response, session }: HttpContext) {
+    const aboutService = new AboutService()
+    const caption = String(request.input('caption', ''))
+    await aboutService.updateCaption(Number(params.id), caption)
+    session.flash('success', 'Keterangan foto diperbarui.')
+    return response.redirect().back()
+  }
+
+  async destroyAboutPhoto({ params, response, session }: HttpContext) {
+    const aboutService = new AboutService()
+    const mediaService = new MediaService()
+    const row = await aboutService.softDeletePhoto(Number(params.id))
+    if (row.imagePath) {
+      await mediaService.deletePublicFile(row.imagePath)
+    }
+    session.flash('success', 'Foto kegiatan dihapus.')
     return response.redirect().back()
   }
 

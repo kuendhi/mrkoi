@@ -45,6 +45,7 @@ export default function AdminLayout({ children, activePath }: AdminLayoutProps) 
     { href: '/admin/champions', label: 'Champions', icon: Award },
     { href: '/admin/ready-for-champions', label: 'Ready for Champion', icon: Trophy },
     { href: '/admin/banners', label: 'Banner Hero', icon: Image },
+    { href: '/admin/about', label: 'Profil Breeder', icon: BookOpen },
     { href: '/admin/inquiries', label: 'Inquiry', icon: MessageSquare },
     { href: '/admin/transactions', label: 'Transaksi', icon: Receipt },
   ]

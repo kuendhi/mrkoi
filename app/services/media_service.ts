@@ -8,7 +8,7 @@ import sharp from 'sharp'
 export default class MediaService {
   async saveWebpImage(
     file: MultipartFile,
-    folder: 'koi' | 'banners' | 'champions' | 'proofs' | 'products'
+    folder: 'koi' | 'banners' | 'champions' | 'proofs' | 'products' | 'about'
   ) {
     const allowedExts = ['jpg', 'jpeg', 'png', 'webp']
     const ext = (file.extname ?? '').toLowerCase()
