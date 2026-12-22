@@ -1,4 +1,5 @@
 import Product from '#models/product'
+import { ensureClickCountColumns } from '#services/click_tracker_service'
 import type { ProductCardDto, ProductCategory, ProductStatus } from '../dto/product_dto.js'
 import { escapeLike } from '../utils/sanitize.js'
 
@@ -18,11 +19,13 @@ function toProductDto(p: Product): ProductCardDto {
     isFeatured: Boolean(p.isFeatured),
     imagePath: p.imagePath,
     description: p.description,
+    clickCount: Number(p.clickCount ?? 0),
   }
 }
 
 export default class ProductService {
   async listPublicProducts(filters: { category?: string; search?: string; sort?: string }) {
+    await ensureClickCountColumns()
     const query = Product.query().whereNull('deleted_at').whereNot('status', 'draft')
 
     if (filters.category && ['pakan', 'obat', 'aksesoris'].includes(filters.category)) {
@@ -49,6 +52,7 @@ export default class ProductService {
   }
 
   async listFeaturedProducts(limit = 4) {
+    await ensureClickCountColumns()
     const rows = await Product.query()
       .whereNull('deleted_at')
       .where('status', 'available')
@@ -60,6 +64,7 @@ export default class ProductService {
   }
 
   async getProductBySlug(slug: string) {
+    await ensureClickCountColumns()
     const row = await Product.query()
       .where('slug', slug)
       .whereNull('deleted_at')

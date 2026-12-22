@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import env from '#start/env'
 import ProductService from '#services/product_service'
+import { incrementItemClick } from '#services/click_tracker_service'
 
 export default class ProductsController {
   async index({ request, inertia }: HttpContext) {
@@ -28,6 +29,11 @@ export default class ProductsController {
   async show({ params, request, inertia }: HttpContext) {
     const service = new ProductService()
     const data = await service.getProductBySlug(params.slug)
+
+    const updatedClicks = await incrementItemClick('product', data.product.id)
+    if (updatedClicks !== null) {
+      data.product.clickCount = updatedClicks
+    }
 
     const host = request.host()
     const baseUrl = host ? `${request.protocol()}://${host}` : env.get('APP_URL').replace(/\/$/, '')

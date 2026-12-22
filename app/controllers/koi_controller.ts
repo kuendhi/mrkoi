@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import env from '#start/env'
 import KoiService from '#services/koi_service'
+import { incrementItemClick } from '#services/click_tracker_service'
 import type { KoiFiltersDto } from '../dto/koi_dto.js'
 
 export default class KoiController {
@@ -54,6 +55,11 @@ export default class KoiController {
 
     if (!result) {
       return response.status(404).send(await inertia.render('errors/not_found', {}))
+    }
+
+    const updatedClicks = await incrementItemClick('koi', result.koi.id)
+    if (updatedClicks !== null) {
+      result.koi.clickCount = updatedClicks
     }
 
     const host = request.host()

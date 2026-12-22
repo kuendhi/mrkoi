@@ -16,4 +16,5 @@ export interface ProductCardDto {
   isFeatured: boolean
   imagePath: string | null
   description: string | null
+  clickCount: number
 }

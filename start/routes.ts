@@ -22,9 +22,11 @@ const ReadyChampionsController = () => import('#controllers/ready_champions_cont
 const PagesController = () => import('#controllers/pages_controller')
 const InquiryController = () => import('#controllers/inquiry_controller')
 const SearchController = () => import('#controllers/search_controller')
+const ClickController = () => import('#controllers/click_controller')
 
 router.get('/', [HomeController, 'index']).as('home')
 router.get('/api/live-version', [HomeController, 'liveVersion']).as('home.live_version')
+router.post('/api/item-click', [ClickController, 'store']).as('api.item_click')
 router.get('/available-koi', [KoiController, 'index']).as('koi.index')
 router.get('/api/available-koi', [KoiController, 'catalogJson']).as('koi.json')
 router.get('/koi/:slug', [KoiController, 'show']).as('koi.show')

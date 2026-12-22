@@ -1,6 +1,6 @@
 import { Link } from '@adonisjs/inertia/react'
 import { usePage } from '@inertiajs/react'
-import { MessageCircle, Package, Plus, X } from 'lucide-react'
+import { Eye, MessageCircle, Package, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import {
   clearCustomerProfile,
@@ -10,6 +10,7 @@ import {
 import { formatRupiah } from '../lib/format.js'
 import { buildThermalWhatsAppMessage } from '../lib/wa_receipt.js'
 import { useLang } from '../lib/i18n.js'
+import { trackItemClick } from '../lib/track_click.js'
 
 export type ProductCardItem = {
   id: number
@@ -25,6 +26,7 @@ export type ProductCardItem = {
   isFeatured: boolean
   imagePath: string | null
   description: string | null
+  clickCount?: number
 }
 
 export function formatProductCategory(category: ProductCardItem['category']) {
@@ -36,7 +38,9 @@ export function formatProductCategory(category: ProductCardItem['category']) {
 export default function ProductCard({ item }: { item: ProductCardItem }) {
   const { site } = usePage<{ site?: { whatsappNumber: string } }>().props
   const [modalOpen, setModalOpen] = useState(false)
+  const [extraClicks, setExtraClicks] = useState(0)
   const { t } = useLang()
+  const displayClicks = (item.clickCount ?? 0) + extraClicks
 
   const saved = getSavedCustomerProfile()
   const [customerName, setCustomerName] = useState(saved.customerName)
@@ -151,6 +155,32 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
             .join(' • ')}
         </div>
 
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            marginTop: 6,
+          }}
+        >
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 11.5,
+              color: 'var(--mrkoi-muted)',
+              fontWeight: 600,
+            }}
+          >
+            <Eye size={12} />
+            <span>
+              {displayClicks.toLocaleString('id-ID')} {t('klik', 'clicks')}
+            </span>
+          </span>
+        </div>
+
         <div className="mrkoi-card-foot">
           <div>
             <div className="mrkoi-price-label">{t('Harga', 'Price')}</div>
@@ -166,7 +196,11 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
               className="mrkoi-btn-plus"
               aria-label={`Pesan ${item.name}`}
               disabled={!isAvailable}
-              onClick={() => setModalOpen(true)}
+              onClick={() => {
+                trackItemClick('product', item.id)
+                setExtraClicks((c) => c + 1)
+                setModalOpen(true)
+              }}
               title={isAvailable ? 'Pesan Produk via WhatsApp' : 'Stok Habis'}
             >
               <Plus size={16} />

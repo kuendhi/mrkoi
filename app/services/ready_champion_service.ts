@@ -1,6 +1,7 @@
 import db from '@adonisjs/lucid/services/db'
 import ReadyChampion from '#models/ready_champion'
 import Koi from '#models/koi'
+import { ensureClickCountColumns } from '#services/click_tracker_service'
 import type { ChampionDto } from '../dto/home_dto.js'
 
 export async function ensureReadyChampionsTable() {
@@ -32,6 +33,7 @@ export async function ensureReadyChampionsTable() {
 export default class ReadyChampionService {
   async listPublic(): Promise<ChampionDto[]> {
     await ensureReadyChampionsTable()
+    await ensureClickCountColumns()
     const records = await ReadyChampion.query()
       .whereNull('deleted_at')
       .preload('koi', (kq) => {
@@ -54,6 +56,7 @@ export default class ReadyChampionService {
       koiCode: c.koi?.code ?? null,
       koiName: c.koi?.name ?? null,
       koiSlug: c.koi?.slug ?? null,
+      clickCount: Number(c.clickCount ?? 0),
     }))
   }
 

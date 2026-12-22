@@ -1,6 +1,14 @@
 import { Head, router, usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { ChevronDown, Crown, ExternalLink, MapPin, SlidersHorizontal, Trophy } from 'lucide-react'
+import {
+  ChevronDown,
+  Crown,
+  ExternalLink,
+  Eye,
+  MapPin,
+  SlidersHorizontal,
+  Trophy,
+} from 'lucide-react'
 import { useState } from 'react'
 import '../css/hero_banner.css'
 import HeroBannerSection from '../components/hero_banner.js'
@@ -12,6 +20,7 @@ import type { ProductCardItem } from '../components/product_card.js'
 import PaginationBar from '../components/pagination_bar.js'
 import { useSmartPolling } from '../lib/use_smart_polling.js'
 import { useLang } from '../lib/i18n.js'
+import { trackItemClick } from '../lib/track_click.js'
 
 type HeroBanner = {
   id: number
@@ -47,6 +56,7 @@ type ChampionItem = {
   koiCode?: string | null
   koiName: string | null
   koiSlug: string | null
+  clickCount?: number
 }
 
 type HomeProps = {
@@ -94,7 +104,11 @@ export default function Home({
   const [productPage, setProductPage] = useState(1)
   const [readyPage, setReadyPage] = useState(1)
   const [championPage, setChampionPage] = useState(1)
+  const [clickBump, setClickBump] = useState<Record<string, number>>({})
   const { t } = useLang()
+
+  const bumpClick = (key: string) =>
+    setClickBump((prev) => ({ ...prev, [key]: (prev[key] ?? 0) + 1 }))
 
   const pagedKoi = featuredKoi.slice((koiPage - 1) * PAGE_SIZE, koiPage * PAGE_SIZE)
   const pagedProducts = featuredProducts.slice(
@@ -379,22 +393,48 @@ export default function Home({
 
                   <div
                     style={{
-                      display: 'inline-flex',
+                      display: 'flex',
                       alignItems: 'center',
-                      gap: 5,
+                      justifyContent: 'space-between',
+                      gap: 8,
                       fontSize: 12.5,
                       color: '#b9b1a2',
                       marginBottom: 16,
                     }}
                   >
-                    <MapPin size={13} color="#f5d77f" />
-                    <span>
-                      {c.location} • {c.year}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <MapPin size={13} color="#f5d77f" />
+                      <span>
+                        {c.location} • {c.year}
+                      </span>
+                    </span>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <Eye size={12} color="#f5d77f" />
+                      <span>
+                        {((c.clickCount ?? 0) + (clickBump[`rc-${c.id}`] ?? 0)).toLocaleString(
+                          'id-ID'
+                        )}{' '}
+                        {t('klik', 'clicks')}
+                      </span>
                     </span>
                   </div>
 
                   {c.koiSlug ? (
-                    <Link href={`/koi/${c.koiSlug}`} className="mrkoi-hof-cta">
+                    <Link
+                      href={`/koi/${c.koiSlug}`}
+                      className="mrkoi-hof-cta"
+                      onClick={() => {
+                        trackItemClick('ready_champion', c.id)
+                        bumpClick(`rc-${c.id}`)
+                      }}
+                    >
                       <span>
                         {t(
                           `Lihat Detail ${c.koiName ?? 'Koi'}`,
@@ -404,19 +444,27 @@ export default function Home({
                       <ExternalLink size={14} />
                     </Link>
                   ) : (
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackItemClick('ready_champion', c.id)
+                        bumpClick(`rc-${c.id}`)
+                      }}
                       style={{
                         marginTop: 'auto',
+                        width: '100%',
                         padding: '9px 12px',
                         borderRadius: 10,
                         border: '1px solid rgba(255,255,255,0.1)',
+                        background: 'transparent',
                         textAlign: 'center',
                         fontSize: 12,
                         color: 'var(--mrkoi-muted)',
+                        cursor: 'pointer',
                       }}
                     >
                       {t('Kandidat Kontes MR KOI Blitar', 'MR KOI Blitar Show Prospect')}
-                    </div>
+                    </button>
                   )}
                 </article>
               )
@@ -468,27 +516,59 @@ export default function Home({
             {pagedChampions.map((c) => (
               <div
                 key={c.id}
+                onClick={() => {
+                  trackItemClick('champion', c.id)
+                  bumpClick(`ch-${c.id}`)
+                }}
                 style={{
                   background: 'var(--mrkoi-surface)',
                   border: '1px solid var(--mrkoi-border)',
                   borderRadius: 14,
                   padding: 18,
+                  cursor: 'pointer',
                 }}
               >
                 <div
                   style={{
-                    display: 'inline-flex',
+                    display: 'flex',
                     alignItems: 'center',
-                    gap: 6,
-                    color: 'var(--mrkoi-gold)',
-                    fontSize: 12,
-                    fontWeight: 700,
+                    justifyContent: 'space-between',
+                    gap: 8,
                     marginBottom: 6,
                   }}
                 >
-                  <Trophy size={14} />
-                  <span>
-                    {c.year} • {c.location}
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      color: 'var(--mrkoi-gold)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    <Trophy size={14} />
+                    <span>
+                      {c.year} • {c.location}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontSize: 11.5,
+                      color: 'var(--mrkoi-muted)',
+                      fontWeight: 600,
+                    }}
+                  >
+                    <Eye size={12} />
+                    <span>
+                      {((c.clickCount ?? 0) + (clickBump[`ch-${c.id}`] ?? 0)).toLocaleString(
+                        'id-ID'
+                      )}{' '}
+                      {t('klik', 'clicks')}
+                    </span>
                   </span>
                 </div>
                 <div style={{ fontSize: 17, fontWeight: 700 }}>{c.title}</div>

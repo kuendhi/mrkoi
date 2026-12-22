@@ -38,6 +38,7 @@ export interface KoiCardDto {
   championBadge: string | null
   hasVideo?: boolean
   primaryPhotoUrl: string | null
+  clickCount: number
 }
 
 export interface ChampionDto {
@@ -51,4 +52,5 @@ export interface ChampionDto {
   koiCode?: string | null
   koiName: string | null
   koiSlug: string | null
+  clickCount: number
 }

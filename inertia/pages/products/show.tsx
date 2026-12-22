@@ -122,7 +122,7 @@ export default function ProductShow({ product, related }: Props) {
                 {formatProductCategory(product.category)}
               </span>
               <span style={{ fontSize: 12.5, color: 'var(--mrkoi-muted)' }}>
-                Kode: {product.code}
+                Kode: {product.code} • {(product.clickCount ?? 0).toLocaleString('id-ID')} klik
               </span>
             </div>
 

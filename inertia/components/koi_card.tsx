@@ -1,8 +1,9 @@
 import { Link } from '@adonisjs/inertia/react'
-import { MessageCircle, Play, Plus } from 'lucide-react'
+import { Eye, MessageCircle, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { formatRupiah, formatSex, formatStatus } from '../lib/format.js'
 import { translatePhrase, useLang } from '../lib/i18n.js'
+import { trackItemClick } from '../lib/track_click.js'
 import QuickInquiryModal from './quick_inquiry_modal.js'
 
 export type KoiCardItem = {
@@ -19,11 +20,14 @@ export type KoiCardItem = {
   championBadge?: string | null
   hasVideo?: boolean
   primaryPhotoUrl: string | null
+  clickCount?: number
 }
 
 export default function KoiCard({ item }: { item: KoiCardItem }) {
   const [modalOpen, setModalOpen] = useState(false)
+  const [extraClicks, setExtraClicks] = useState(0)
   const { lang, t } = useLang()
+  const displayClicks = (item.clickCount ?? 0) + extraClicks
 
   const statusColor =
     item.status === 'available'
@@ -103,8 +107,33 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
           </div>
         </div>
 
-        <div className="mrkoi-status" style={{ color: statusColor }}>
-          ● {formatStatus(item.status, lang)}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            marginTop: 4,
+          }}
+        >
+          <div className="mrkoi-status" style={{ color: statusColor, marginTop: 0 }}>
+            ● {formatStatus(item.status, lang)}
+          </div>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 11.5,
+              color: 'var(--mrkoi-muted)',
+              fontWeight: 600,
+            }}
+          >
+            <Eye size={12} />
+            <span>
+              {displayClicks.toLocaleString('id-ID')} {t('klik', 'clicks')}
+            </span>
+          </span>
         </div>
 
         <div className="mrkoi-card-foot">
@@ -115,7 +144,11 @@ export default function KoiCard({ item }: { item: KoiCardItem }) {
             </Link>
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
+              onClick={() => {
+                trackItemClick('koi', item.id)
+                setExtraClicks((c) => c + 1)
+                setModalOpen(true)
+              }}
               title={
                 item.status === 'available'
                   ? 'Inquiry / Beli Koi'

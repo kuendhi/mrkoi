@@ -1,10 +1,11 @@
 import { Head } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
-import { Crown, ExternalLink, MapPin, Trophy } from 'lucide-react'
+import { Crown, ExternalLink, Eye, MapPin, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import PublicLayout from '../components/mrkoi_layout.js'
 import PaginationBar from '../components/pagination_bar.js'
 import { useLang } from '../lib/i18n.js'
+import { trackItemClick } from '../lib/track_click.js'
 
 type ChampionItem = {
   id: number
@@ -17,11 +18,13 @@ type ChampionItem = {
   koiCode?: string | null
   koiName: string | null
   koiSlug: string | null
+  clickCount?: number
 }
 
 export default function Champions({ champions }: { champions: ChampionItem[] }) {
   const { t } = useLang()
   const [page, setPage] = useState(1)
+  const [clickBump, setClickBump] = useState<Record<number, number>>({})
   const pagedChampions = champions.slice((page - 1) * 10, page * 10)
 
   return (
@@ -135,22 +138,46 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
 
                   <div
                     style={{
-                      display: 'inline-flex',
+                      display: 'flex',
                       alignItems: 'center',
-                      gap: 5,
+                      justifyContent: 'space-between',
+                      gap: 8,
                       fontSize: 12.5,
                       color: '#b9b1a2',
                       marginBottom: 16,
                     }}
                   >
-                    <MapPin size={13} color="#f5d77f" />
-                    <span>
-                      {c.location} • {c.year}
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <MapPin size={13} color="#f5d77f" />
+                      <span>
+                        {c.location} • {c.year}
+                      </span>
+                    </span>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <Eye size={12} color="#f5d77f" />
+                      <span>
+                        {((c.clickCount ?? 0) + (clickBump[c.id] ?? 0)).toLocaleString('id-ID')}{' '}
+                        {t('klik', 'clicks')}
+                      </span>
                     </span>
                   </div>
 
                   {c.koiSlug ? (
-                    <Link href={`/koi/${c.koiSlug}`} className="mrkoi-hof-cta">
+                    <Link
+                      href={`/koi/${c.koiSlug}`}
+                      className="mrkoi-hof-cta"
+                      onClick={() => {
+                        trackItemClick('champion', c.id)
+                        setClickBump((prev) => ({ ...prev, [c.id]: (prev[c.id] ?? 0) + 1 }))
+                      }}
+                    >
                       <span>
                         {t(
                           `Lihat Detail ${c.koiName ?? 'Koi'}`,
@@ -160,19 +187,27 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
                       <ExternalLink size={14} />
                     </Link>
                   ) : (
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackItemClick('champion', c.id)
+                        setClickBump((prev) => ({ ...prev, [c.id]: (prev[c.id] ?? 0) + 1 }))
+                      }}
                       style={{
                         marginTop: 'auto',
+                        width: '100%',
                         padding: '9px 12px',
                         borderRadius: 10,
                         border: '1px solid rgba(255,255,255,0.1)',
+                        background: 'transparent',
                         textAlign: 'center',
                         fontSize: 12,
                         color: 'var(--mrkoi-muted)',
+                        cursor: 'pointer',
                       }}
                     >
                       {t('Arsip Prestasi MR KOI Blitar', 'MR KOI Blitar Hall of Fame Archive')}
-                    </div>
+                    </button>
                   )}
                 </article>
               )

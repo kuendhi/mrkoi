@@ -6,6 +6,7 @@ import Variety from '#models/variety'
 import Champion from '#models/champion'
 import ProductService from '#services/product_service'
 import ReadyChampionService, { ensureReadyChampionsTable } from '#services/ready_champion_service'
+import { ensureClickCountColumns } from '#services/click_tracker_service'
 import type { ChampionDto, HeroBannerDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
 
 function normalizeChampionBadges(raw: string | null | undefined): string | null {
@@ -78,6 +79,7 @@ export default class HomeService {
   }
 
   async getHomeData(selectedVarietySlug?: string) {
+    await ensureClickCountColumns()
     const [heroRecord, varietiesRecords, championsRecords] = await Promise.all([
       Banner.query()
         .where('placement', 'hero')
@@ -180,6 +182,7 @@ export default class HomeService {
         championBadge: normalizeChampionBadges(k.championBadge),
         hasVideo,
         primaryPhotoUrl: primaryMedia?.filePath ?? null,
+        clickCount: Number(k.clickCount ?? 0),
       }
     })
 
@@ -194,6 +197,7 @@ export default class HomeService {
       koiCode: c.koi?.code ?? null,
       koiName: c.koi?.name ?? null,
       koiSlug: c.koi?.slug ?? null,
+      clickCount: Number(c.clickCount ?? 0),
     }))
 
     const productService = new ProductService()

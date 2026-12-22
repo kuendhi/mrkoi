@@ -380,7 +380,7 @@ export default function KoiShow({ koi, related }: ShowProps) {
                   color: 'var(--mrkoi-muted)',
                 }}
               >
-                KODE: {koi.code}
+                KODE: {koi.code} • {(koi.clickCount ?? 0).toLocaleString('id-ID')} KLIK
               </span>
               <span
                 style={{

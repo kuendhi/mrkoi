@@ -1,6 +1,7 @@
 import Koi from '#models/koi'
 import Variety from '#models/variety'
 import Champion from '#models/champion'
+import { ensureClickCountColumns } from '#services/click_tracker_service'
 import { escapeLike } from '../utils/sanitize.js'
 import type { ChampionDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
 import type {
@@ -46,11 +47,13 @@ function mapKoiToCard(k: Koi): KoiCardDto {
     championBadge: normalizeChampionBadges(k.championBadge),
     hasVideo,
     primaryPhotoUrl: primaryMedia?.filePath ?? null,
+    clickCount: Number(k.clickCount ?? 0),
   }
 }
 
 export default class KoiService {
   async listCatalog(filters: KoiFiltersDto, page = 1, perPage = 10) {
+    await ensureClickCountColumns()
     const varietiesRecords = await Variety.query()
       .where('is_active', true)
       .orderBy('sort_order', 'asc')
@@ -164,6 +167,7 @@ export default class KoiService {
   }
 
   async getBySlug(slug: string) {
+    await ensureClickCountColumns()
     const record = await Koi.query()
       .where('slug', slug)
       .whereNull('deleted_at')
@@ -216,6 +220,7 @@ export default class KoiService {
         photoPath: c.photoPath,
         koiName: record.name,
         koiSlug: record.slug,
+        clickCount: Number(c.clickCount ?? 0),
       })),
     }
 
@@ -256,6 +261,7 @@ export default class KoiService {
   }
 
   async listChampions(): Promise<ChampionDto[]> {
+    await ensureClickCountColumns()
     const records = await Champion.query()
       .whereNull('deleted_at')
       .preload('koi', (kq) => {
@@ -277,6 +283,7 @@ export default class KoiService {
       koiCode: c.koi?.code ?? null,
       koiName: c.koi?.name ?? null,
       koiSlug: c.koi?.slug ?? null,
+      clickCount: Number(c.clickCount ?? 0),
     }))
   }
 }

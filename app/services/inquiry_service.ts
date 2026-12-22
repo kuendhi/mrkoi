@@ -3,6 +3,7 @@ import Koi from '#models/koi'
 import Inquiry from '#models/inquiry'
 import InquiryItem from '#models/inquiry_item'
 import Setting from '#models/setting'
+import { incrementItemClick } from '#services/click_tracker_service'
 import { DateTime } from 'luxon'
 import { cleanText } from '../utils/sanitize.js'
 
@@ -100,6 +101,8 @@ export default class InquiryService {
         await item.save()
       }
     })
+
+    await Promise.all(koiRecords.map((k) => incrementItemClick('koi', k.id)))
 
     const waSetting = await Setting.findBy('key', 'whatsapp_number')
     const waNumber = waSetting?.value || '6281235693981'

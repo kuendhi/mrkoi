@@ -91,8 +91,10 @@ export class BannerSchema extends BaseModel {
 }
 
 export class ChampionSchema extends BaseModel {
-  static $columns = ['createdAt', 'deletedAt', 'description', 'eventName', 'id', 'koiId', 'location', 'photoPath', 'sortOrder', 'title', 'updatedAt', 'year'] as const
+  static $columns = ['clickCount', 'createdAt', 'deletedAt', 'description', 'eventName', 'id', 'koiId', 'location', 'photoPath', 'sortOrder', 'title', 'updatedAt', 'year'] as const
   $columns = ChampionSchema.$columns
+  @column()
+  declare clickCount: number
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column.dateTime()
@@ -170,7 +172,7 @@ export class InquiryItemSchema extends BaseModel {
 }
 
 export class KoiSchema extends BaseModel {
-  static $columns = ['ageMonths', 'bloodline', 'breeder', 'championBadge', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'isChampion', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'publishedAt', 'sex', 'showWhenSold', 'sizeCm', 'slug', 'status', 'updatedAt', 'varietyId'] as const
+  static $columns = ['ageMonths', 'bloodline', 'breeder', 'championBadge', 'clickCount', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'isChampion', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'publishedAt', 'sex', 'showWhenSold', 'sizeCm', 'slug', 'status', 'updatedAt', 'varietyId'] as const
   $columns = KoiSchema.$columns
   @column()
   declare ageMonths: number | null
@@ -180,6 +182,8 @@ export class KoiSchema extends BaseModel {
   declare breeder: string | null
   @column()
   declare championBadge: string | null
+  @column()
+  declare clickCount: number
   @column()
   declare code: string
   @column.dateTime({ autoCreate: true })
@@ -250,12 +254,14 @@ export class KoiMediaSchema extends BaseModel {
 }
 
 export class ProductSchema extends BaseModel {
-  static $columns = ['brand', 'category', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'imagePath', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'slug', 'status', 'stock', 'unitLabel', 'updatedAt'] as const
+  static $columns = ['brand', 'category', 'clickCount', 'code', 'createdAt', 'deletedAt', 'description', 'id', 'imagePath', 'isFeatured', 'name', 'priceAmount', 'priceCurrency', 'slug', 'status', 'stock', 'unitLabel', 'updatedAt'] as const
   $columns = ProductSchema.$columns
   @column()
   declare brand: string | null
   @column()
   declare category: string
+  @column()
+  declare clickCount: number
   @column()
   declare code: string
   @column.dateTime({ autoCreate: true })
@@ -300,8 +306,10 @@ export class RateLimitSchema extends BaseModel {
 }
 
 export class ReadyChampionSchema extends BaseModel {
-  static $columns = ['createdAt', 'deletedAt', 'description', 'eventName', 'id', 'koiId', 'location', 'photoPath', 'sortOrder', 'title', 'updatedAt', 'year'] as const
+  static $columns = ['clickCount', 'createdAt', 'deletedAt', 'description', 'eventName', 'id', 'koiId', 'location', 'photoPath', 'sortOrder', 'title', 'updatedAt', 'year'] as const
   $columns = ReadyChampionSchema.$columns
+  @column()
+  declare clickCount: number
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column.dateTime()
