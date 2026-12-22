@@ -6,24 +6,63 @@
     <meta name="theme-color" content="#d90429" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/brand/logo-mrkoi-192.png" />
+    @let(resolvedHost = request.host() ? request.protocol() + '://' + request.host() : 'https://mrkoiblitar.com')
+    @let(canonicalUrl = ogUrl || (resolvedHost + (request.url(false) === '/' ? '/' : request.url(false))))
+    @let(metaDesc = ogDescription || 'Katalog resmi MR KOI Blitar. Koi pilihan berkualitas kontes langsung dari breeder Blitar, Jawa Timur, siap kirim ke seluruh Indonesia dan mancanegara.')
+    @let(metaTitle = ogTitle || 'MR KOI Blitar — Katalog Koi Premium')
+    @let(metaImage = ogImage || (resolvedHost + '/brand/logo-mrkoi.webp'))
     <title data-inertia>
-      {{ ogTitle || 'MR KOI Blitar' }}
+      {{ metaTitle }}
     </title>
-    @if(ogTitle)
-      <meta property="og:title" content="{{ ogTitle }}" />
-    @endif
-    @if(ogDescription)
-      <meta property="og:description" content="{{ ogDescription }}" />
-    @endif
+    <meta name="description" content="{{ metaDesc }}" />
+    <meta name="robots" content="{{ request.url().startsWith('/admin') ? 'noindex, nofollow' : 'index, follow' }}" />
+    <link rel="canonical" href="{{ canonicalUrl }}" />
+    <meta property="og:site_name" content="MR KOI Blitar" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="{{ metaTitle }}" />
+    <meta property="og:description" content="{{ metaDesc }}" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ canonicalUrl }}" />
+    <meta property="og:image" content="{{ metaImage }}" />
     @if(ogImage)
-      <meta property="og:image" content="{{ ogImage }}" />
       <meta property="og:image:type" content="image/jpeg" />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:image" content="{{ ogImage }}" />
     @endif
-    @if(ogUrl)
-      <meta property="og:url" content="{{ ogUrl }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ metaTitle }}" />
+    <meta name="twitter:description" content="{{ metaDesc }}" />
+    <meta name="twitter:image" content="{{ metaImage }}" />
+    @if(!request.url().startsWith('/admin'))
+      <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Store",
+              "name": "MR KOI Blitar",
+              "url": "{{ resolvedHost }}/",
+              "logo": "{{ resolvedHost }}/brand/logo-mrkoi.webp",
+              "image": "{{ resolvedHost }}/brand/logo-mrkoi.webp",
+              "description": "Breeder dan katalog resmi ikan koi pilihan berkualitas kontes dari Blitar, Jawa Timur, Indonesia.",
+              "address": {
+                "@type": "PostalAddress",
+                "addressLocality": "Blitar",
+                "addressRegion": "Jawa Timur",
+                "addressCountry": "ID"
+              }
+            },
+            {
+              "@type": "WebSite",
+              "name": "MR KOI Blitar",
+              "url": "{{ resolvedHost }}/",
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": "{{ resolvedHost }}/search?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+              }
+            }
+          ]
+        }
+      </script>
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

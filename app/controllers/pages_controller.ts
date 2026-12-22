@@ -1,5 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Koi from '#models/koi'
+import Product from '#models/product'
 import AboutService from '#services/about_service'
 import env from '#start/env'
 
@@ -30,11 +31,26 @@ export default class PagesController {
     return inertia.render('contact', {})
   }
 
-  async sitemap({ response }: HttpContext) {
-    const baseUrl = env.get('APP_URL').replace(/\/$/, '')
-    const koiRows = await Koi.query().whereNull('deleted_at').select('slug', 'updated_at')
+  async sitemap({ request, response }: HttpContext) {
+    const host = request.host()
+    const baseUrl = host ? `${request.protocol()}://${host}` : env.get('APP_URL').replace(/\/$/, '')
+    const [koiRows, productRows] = await Promise.all([
+      Koi.query().whereNull('deleted_at').select('slug', 'updated_at'),
+      Product.query()
+        .whereNull('deleted_at')
+        .whereNot('status', 'draft')
+        .select('slug', 'updated_at'),
+    ])
 
-    const staticPaths = ['/', '/available-koi', '/champions', '/about', '/contact']
+    const staticPaths = [
+      '/',
+      '/available-koi',
+      '/produk',
+      '/champions',
+      '/ready-for-champion',
+      '/about',
+      '/contact',
+    ]
     const urls = [
       ...staticPaths.map((p) => `<url><loc>${baseUrl}${p}</loc></url>`),
       ...koiRows.map(
@@ -43,15 +59,22 @@ export default class PagesController {
             k.updatedAt ? `<lastmod>${k.updatedAt.toISODate()}</lastmod>` : ''
           }</url>`
       ),
+      ...productRows.map(
+        (p) =>
+          `<url><loc>${baseUrl}/produk/${p.slug}</loc>${
+            p.updatedAt ? `<lastmod>${p.updatedAt.toISODate()}</lastmod>` : ''
+          }</url>`
+      ),
     ]
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`
     return response.header('Content-Type', 'application/xml; charset=utf-8').send(xml)
   }
 
-  async robots({ response }: HttpContext) {
-    const baseUrl = env.get('APP_URL').replace(/\/$/, '')
-    const txt = `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${baseUrl}/sitemap.xml\n`
+  async robots({ request, response }: HttpContext) {
+    const host = request.host()
+    const baseUrl = host ? `${request.protocol()}://${host}` : env.get('APP_URL').replace(/\/$/, '')
+    const txt = `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\nSitemap: ${baseUrl}/sitemap.xml\n`
     return response.header('Content-Type', 'text/plain; charset=utf-8').send(txt)
   }
 }
