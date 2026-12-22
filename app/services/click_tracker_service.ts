@@ -13,9 +13,10 @@ let ensuredOnce = false
 
 export async function ensureClickCountColumns() {
   if (ensuredOnce) return
-  try {
-    const schema = db.connection().schema
-    for (const tableName of Object.values(TABLE_MAP)) {
+  const schema = db.connection().schema
+  let allOk = true
+  for (const tableName of Object.values(TABLE_MAP)) {
+    try {
       const hasTable = await schema.hasTable(tableName)
       if (!hasTable) continue
       const hasCol = await schema.hasColumn(tableName, 'click_count')
@@ -24,10 +25,12 @@ export async function ensureClickCountColumns() {
           table.integer('click_count').unsigned().notNullable().defaultTo(0)
         })
       }
+    } catch {
+      allOk = false
     }
+  }
+  if (allOk) {
     ensuredOnce = true
-  } catch {
-    // Allow retry if transient error occurs
   }
 }
 

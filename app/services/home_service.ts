@@ -47,20 +47,29 @@ export default class HomeService {
       'settings',
     ]
     const results = await Promise.all(
-      tables.map((tbl) => {
+      tables.map(async (tbl) => {
         if (
           tbl === 'koi' ||
           tbl === 'products' ||
           tbl === 'champions' ||
           tbl === 'ready_champions'
         ) {
-          return db
-            .from(tbl)
-            .count('* as total')
-            .sum('click_count as totalClicks')
-            .max('updated_at as lastUpdated')
-            .max('deleted_at as lastDeleted')
-            .first()
+          try {
+            return await db
+              .from(tbl)
+              .count('* as total')
+              .sum('click_count as totalClicks')
+              .max('updated_at as lastUpdated')
+              .max('deleted_at as lastDeleted')
+              .first()
+          } catch {
+            return await db
+              .from(tbl)
+              .count('* as total')
+              .max('updated_at as lastUpdated')
+              .max('deleted_at as lastDeleted')
+              .first()
+          }
         }
         return db.from(tbl).count('* as total').max('updated_at as lastUpdated').first()
       })
