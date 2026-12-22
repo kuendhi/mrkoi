@@ -105,8 +105,8 @@ export default class InquiryService {
     const waNumber = waSetting?.value || '6281235693981'
 
     const firstPageUrl = koiRecords[0] ? `${input.baseUrl}/koi/${koiRecords[0].slug}` : ''
-    const dividerEq = '=============================='
-    const dividerDash = '------------------------------'
+    const dividerEq = '===================='
+    const dividerDash = '------------------------'
 
     const itemLines = koiRecords.flatMap((k, idx) => [
       `${idx + 1}. [${k.code}] ${k.name}`,
@@ -117,8 +117,8 @@ export default class InquiryService {
     const messageParts = [
       ...(firstPageUrl ? [firstPageUrl, ''] : []),
       dividerEq,
-      '        MR KOI BLITAR         ',
-      '   Blitar, Jawa Timur, ID     ',
+      '    MR KOI BLITAR    ',
+      ' Blitar, Jawa Timur  ',
       dividerEq,
       'INQUIRY / ORDER KOI',
       `No. Ref : ${code}`,

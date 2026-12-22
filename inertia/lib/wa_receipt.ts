@@ -23,21 +23,15 @@ export type ThermalReceiptInput = {
 }
 
 export function buildThermalWhatsAppMessage(input: ThermalReceiptInput): string {
-  const dividerEq = '=============================='
-  const dividerDash = '------------------------------'
+  const dividerEq = '===================='
+  const dividerDash = '------------------------'
 
   const lines: string[] = []
   if (input.previewUrl) {
     lines.push(input.previewUrl, '')
   }
 
-  lines.push(
-    dividerEq,
-    '        MR KOI BLITAR         ',
-    '   Blitar, Jawa Timur, ID     ',
-    dividerEq,
-    input.heading
-  )
+  lines.push(dividerEq, '    MR KOI BLITAR    ', ' Blitar, Jawa Timur  ', dividerEq, input.heading)
 
   if (input.refCode) {
     lines.push(`No. Ref : ${input.refCode}`)
