@@ -515,20 +515,52 @@ export default function Home({
             }}
           >
             {pagedChampions.map((c) => (
-              <div
+              <Link
                 key={c.id}
+                href={`/champions#champion-${c.id}`}
                 onClick={() => {
                   trackItemClick('champion', c.id)
                   bumpClick(`ch-${c.id}`)
                 }}
                 style={{
+                  display: 'flex',
+                  flexDirection: 'column',
                   background: 'var(--mrkoi-surface)',
                   border: '1px solid var(--mrkoi-border)',
                   borderRadius: 14,
-                  padding: 18,
-                  cursor: 'pointer',
+                  padding: 14,
+                  textDecoration: 'none',
+                  color: 'inherit',
+                  transition: 'transform 0.18s ease, border-color 0.18s ease',
                 }}
               >
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    height: 168,
+                    borderRadius: 10,
+                    overflow: 'hidden',
+                    background: 'radial-gradient(circle at center, #0c2340 0%, #07090f 100%)',
+                    border: '1px solid rgba(245, 215, 127, 0.25)',
+                    marginBottom: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {c.photoPath ? (
+                    <img
+                      src={c.photoPath}
+                      alt={c.koiName ? `${c.title} — ${c.koiName}` : c.title}
+                      loading="lazy"
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    />
+                  ) : (
+                    <Trophy size={38} color="#f5d77f" style={{ opacity: 0.7 }} />
+                  )}
+                </div>
+
                 <div
                   style={{
                     display: 'flex',
@@ -572,12 +604,23 @@ export default function Home({
                     </span>
                   </span>
                 </div>
-                <div style={{ fontSize: 17, fontWeight: 700 }}>{c.title}</div>
+                <div style={{ fontSize: 16.5, fontWeight: 700, lineHeight: 1.3 }}>{c.title}</div>
                 <div style={{ fontSize: 13.5, color: 'var(--mrkoi-muted)', marginTop: 4 }}>
                   {c.eventName}
                   {c.koiName ? ` — ${c.koiName}` : ''}
                 </div>
-              </div>
+                <div
+                  style={{
+                    marginTop: 'auto',
+                    paddingTop: 10,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: 'var(--mrkoi-gold)',
+                  }}
+                >
+                  {t('Lihat di Halaman Champion →', 'View on Champions Page →')}
+                </div>
+              </Link>
             ))}
           </div>
 

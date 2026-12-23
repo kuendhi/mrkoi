@@ -1,7 +1,7 @@
 import { Head } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { Crown, ExternalLink, Eye, MapPin, Trophy } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PublicLayout from '../components/mrkoi_layout.js'
 import PaginationBar from '../components/pagination_bar.js'
 import { useLang } from '../lib/i18n.js'
@@ -23,9 +23,26 @@ type ChampionItem = {
 
 export default function Champions({ champions }: { champions: ChampionItem[] }) {
   const { t } = useLang()
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useState(() => {
+    if (typeof window === 'undefined') return 1
+    const match = window.location.hash.match(/^#champion-(\d+)$/)
+    if (!match) return 1
+    const targetId = Number(match[1])
+    const idx = champions.findIndex((c) => c.id === targetId)
+    return idx >= 0 ? Math.floor(idx / 10) + 1 : 1
+  })
   const [clickBump, setClickBump] = useState<Record<number, number>>({})
   const pagedChampions = champions.slice((page - 1) * 10, page * 10)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const match = window.location.hash.match(/^#champion-(\d+)$/)
+    if (!match) return
+    const el = document.getElementById(`champion-${match[1]}`)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [page])
 
   return (
     <PublicLayout activePath="/champions">
@@ -76,7 +93,7 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
                   : `CHAMPION #${c.id}`
 
               return (
-                <article key={c.id} className="mrkoi-hof-card">
+                <article key={c.id} id={`champion-${c.id}`} className="mrkoi-hof-card">
                   <div className="mrkoi-hof-photo-frame">
                     <div className="mrkoi-hof-photo-inner">
                       <span className="mrkoi-hof-id-badge">{itemIdLabel}</span>
