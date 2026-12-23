@@ -4,6 +4,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { getSavedCustomerProfile, saveCustomerProfile } from '../lib/customer_profile.js'
 import { useLang } from '../lib/i18n.js'
 
+export function openWaTicketDesk() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('mrkoi:open-ticket-desk'))
+  }
+}
+
 type WaTicketDeskModalProps = {
   onClose: () => void
   waNumber: string

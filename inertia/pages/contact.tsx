@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import PublicLayout from '../components/mrkoi_layout.js'
+import { openWaTicketDesk } from '../components/wa_ticket_desk_modal.js'
 import { useLang } from '../lib/i18n.js'
 
 // Contoh titik koordinat lokasi breeder MR KOI di Blitar, Jawa Timur
@@ -19,12 +20,6 @@ export default function Contact() {
   const mapInstanceRef = useRef<L.Map | null>(null)
 
   const waNumber = site?.whatsappNumber ?? '6281235693981'
-  const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    t(
-      'Halo MR KOI Blitar, saya ingin berkonsultasi mengenai pembelian koi.',
-      'Hello MR KOI Blitar, I would like to consult about purchasing koi.'
-    )
-  )}`
 
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return
@@ -151,9 +146,9 @@ export default function Contact() {
                 `Official number: +${waNumber}. Contact us for availability, latest videos, shipping, and quarantine.`
               )}
             </p>
-            <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-btn-primary">
+            <button type="button" onClick={openWaTicketDesk} className="mrkoi-btn-primary">
               {t('Chat via WhatsApp →', 'Chat on WhatsApp →')}
-            </a>
+            </button>
           </div>
 
           <div

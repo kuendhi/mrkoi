@@ -1,7 +1,7 @@
 import { usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { Menu, MessageCircle, Search, ShoppingBag, X } from 'lucide-react'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { PropsWithChildren } from 'react'
 import { getCartIds, subscribeCart } from '../lib/cart.js'
 import { useLang } from '../lib/i18n.js'
@@ -27,12 +27,12 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
   const { lang, setLang, t } = useLang()
 
   const waNumber = site?.whatsappNumber ?? '6281235693981'
-  const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    t(
-      'Halo MR KOI Blitar, saya ingin menanyakan ketersediaan koi.',
-      'Hello MR KOI Blitar, I would like to inquire about koi availability.'
-    )
-  )}`
+
+  useEffect(() => {
+    const handler = () => setTicketDeskOpen(true)
+    window.addEventListener('mrkoi:open-ticket-desk', handler)
+    return () => window.removeEventListener('mrkoi:open-ticket-desk', handler)
+  }, [])
 
   const navItems = [
     { href: '/', label: t('Beranda', 'Home') },
@@ -178,15 +178,15 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
               )}
             </Link>
 
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => setTicketDeskOpen(true)}
               className="mrkoi-btn-wa mrkoi-desktop-only"
+              style={{ border: 'none', cursor: 'pointer' }}
             >
               <MessageCircle size={16} />
               <span>{t('WhatsApp Kami', 'WhatsApp Us')}</span>
-            </a>
+            </button>
 
             <button
               type="button"
@@ -230,10 +230,18 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
                 {item.label}
               </Link>
             ))}
-            <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-btn-wa">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                setTicketDeskOpen(true)
+              }}
+              className="mrkoi-btn-wa"
+              style={{ border: 'none', cursor: 'pointer' }}
+            >
               <MessageCircle size={16} />
               <span>{t('WhatsApp Kami', 'WhatsApp Us')}</span>
-            </a>
+            </button>
           </div>
         )}
       </header>
@@ -306,10 +314,15 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
               <br />
               WhatsApp: +{waNumber}
             </p>
-            <a href={waHref} target="_blank" rel="noreferrer" className="mrkoi-btn-wa">
+            <button
+              type="button"
+              onClick={() => setTicketDeskOpen(true)}
+              className="mrkoi-btn-wa"
+              style={{ border: 'none', cursor: 'pointer' }}
+            >
               <MessageCircle size={15} />
               <span>{t('Chat WhatsApp', 'Chat on WhatsApp')}</span>
-            </a>
+            </button>
           </div>
         </div>
 
