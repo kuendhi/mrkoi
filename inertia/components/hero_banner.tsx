@@ -105,7 +105,9 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
           <div className="mrkoi-banner-rule" aria-hidden="true" />
 
           {hero.originLine && (
-            <p className="mrkoi-banner-breeder">{translatePhrase(hero.originLine, lang)}</p>
+            <p className="mrkoi-banner-breeder">
+              {translatePhrase(hero.originLine.replace(/^Breeder\s+dari\s+/i, ''), lang)}
+            </p>
           )}
         </div>
 

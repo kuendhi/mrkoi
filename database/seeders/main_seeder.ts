@@ -281,7 +281,7 @@ export default class MainSeeder extends BaseSeeder {
         eventLocation: 'MALAYSIA',
         koiLabel: 'Taisho Sansoku',
         koiSizeLabel: '35cm',
-        originLine: 'Breeder dari Blitar, Jawa Timur, Indonesia',
+        originLine: 'Blitar, Jawa Timur, Indonesia',
         ctaLabel: 'Lihat Koi Tersedia',
         ctaUrl: '/available-koi',
         isActive: true,

@@ -21,7 +21,7 @@ const LanguageContext = createContext<LanguageContextValue>({
 
 const DYNAMIC_PHRASE_MAP: Array<[RegExp, string]> = [
   [/\bKOLEKSI JUARA\b/gi, 'CHAMPION COLLECTION'],
-  [/\bBreeder dari Blitar, Jawa Timur, Indonesia\b/gi, 'Breeder from Blitar, East Java, Indonesia'],
+  [/\bBlitar, Jawa Timur, Indonesia\b/gi, 'Blitar, East Java, Indonesia'],
   [/\bBibit Juara\b/gi, 'Show Quality'],
   [/\bJuara\b/gi, 'Champion'],
   [/\bLihat Koi Tersedia\b/gi, 'View Available Koi'],

@@ -60,7 +60,7 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
     eventLocation: banner?.eventLocation ?? 'MALAYSIA',
     koiLabel: banner?.koiLabel ?? 'Taisho Sansoku',
     koiSizeLabel: banner?.koiSizeLabel ?? '35cm',
-    originLine: banner?.originLine ?? 'Breeder dari Blitar, Jawa Timur, Indonesia',
+    originLine: banner?.originLine ?? 'Blitar, Jawa Timur, Indonesia',
     ownerName: banner?.ownerName ?? '',
     ctaLabel: banner?.ctaLabel ?? 'Lihat Koi Tersedia',
     ctaUrl: banner?.ctaUrl ?? '/available-koi',
