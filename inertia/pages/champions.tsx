@@ -164,7 +164,7 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
                       <Eye size={12} color="#f5d77f" />
                       <span>
                         {((c.clickCount ?? 0) + (clickBump[c.id] ?? 0)).toLocaleString('id-ID')}{' '}
-                        {t('klik', 'clicks')}
+                        {t('View', 'Views')}
                       </span>
                     </span>
                   </div>

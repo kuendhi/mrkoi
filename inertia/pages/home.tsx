@@ -422,7 +422,7 @@ export default function Home({
                         {((c.clickCount ?? 0) + (clickBump[`rc-${c.id}`] ?? 0)).toLocaleString(
                           'id-ID'
                         )}{' '}
-                        {t('klik', 'clicks')}
+                        {t('View', 'Views')}
                       </span>
                     </span>
                   </div>
@@ -568,7 +568,7 @@ export default function Home({
                       {((c.clickCount ?? 0) + (clickBump[`ch-${c.id}`] ?? 0)).toLocaleString(
                         'id-ID'
                       )}{' '}
-                      {t('klik', 'clicks')}
+                      {t('View', 'Views')}
                     </span>
                   </span>
                 </div>

@@ -176,7 +176,7 @@ export default function ProductCard({ item }: { item: ProductCardItem }) {
           >
             <Eye size={12} />
             <span>
-              {displayClicks.toLocaleString('id-ID')} {t('klik', 'clicks')}
+              {displayClicks.toLocaleString('id-ID')} {t('View', 'Views')}
             </span>
           </span>
         </div>
