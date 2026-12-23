@@ -176,10 +176,21 @@ export default function ProductShow({ product, related }: Props) {
                 borderRadius: 16,
                 background: 'rgba(255,255,255,0.04)',
                 border: '1px solid var(--mrkoi-border)',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                overflow: 'hidden',
               }}
             >
               <strong style={{ fontSize: 15 }}>Pesan Langsung via WhatsApp</strong>
-              <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 10 }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '84px minmax(0, 1fr)',
+                  gap: 10,
+                  width: '100%',
+                  minWidth: 0,
+                }}
+              >
                 <input
                   type="number"
                   min={1}
@@ -188,6 +199,9 @@ export default function ProductShow({ product, related }: Props) {
                   onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
                   aria-label="Jumlah"
                   style={{
+                    width: '100%',
+                    minWidth: 0,
+                    boxSizing: 'border-box',
                     background: '#161619',
                     border: '1px solid var(--mrkoi-border)',
                     color: '#fff',
@@ -201,6 +215,9 @@ export default function ProductShow({ product, related }: Props) {
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Nama Lengkap *"
                   style={{
+                    width: '100%',
+                    minWidth: 0,
+                    boxSizing: 'border-box',
                     background: '#161619',
                     border: '1px solid var(--mrkoi-border)',
                     color: '#fff',
@@ -215,6 +232,9 @@ export default function ProductShow({ product, related }: Props) {
                 onChange={(e) => setCustomerWhatsapp(e.target.value)}
                 placeholder="Nomor WhatsApp *"
                 style={{
+                  width: '100%',
+                  minWidth: 0,
+                  boxSizing: 'border-box',
                   background: '#161619',
                   border: '1px solid var(--mrkoi-border)',
                   color: '#fff',
@@ -228,6 +248,9 @@ export default function ProductShow({ product, related }: Props) {
                 onChange={(e) => setShippingDestination(e.target.value)}
                 placeholder="Alamat / Kota Pengiriman *"
                 style={{
+                  width: '100%',
+                  minWidth: 0,
+                  boxSizing: 'border-box',
                   background: '#161619',
                   border: '1px solid var(--mrkoi-border)',
                   color: '#fff',
