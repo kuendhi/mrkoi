@@ -10,27 +10,41 @@ const TABLE_MAP: Record<TrackableItemType, string> = {
 }
 
 let ensuredOnce = false
+let ensurePromise: Promise<void> | null = null
 
 export async function ensureClickCountColumns() {
   if (ensuredOnce) return
-  const schema = db.connection().schema
-  let allOk = true
-  for (const tableName of Object.values(TABLE_MAP)) {
-    try {
-      const hasTable = await schema.hasTable(tableName)
-      if (!hasTable) continue
-      const hasCol = await schema.hasColumn(tableName, 'click_count')
-      if (!hasCol) {
-        await schema.alterTable(tableName, (table) => {
-          table.integer('click_count').unsigned().notNullable().defaultTo(0)
-        })
+  if (ensurePromise) return ensurePromise
+
+  ensurePromise = (async () => {
+    let allOk = true
+    for (const tableName of Object.values(TABLE_MAP)) {
+      try {
+        const [tableRows] = (await db.rawQuery('SHOW TABLES LIKE ?', [tableName])) as [unknown[]]
+        if (!Array.isArray(tableRows) || tableRows.length === 0) continue
+
+        const [colRows] = (await db.rawQuery(
+          `SHOW COLUMNS FROM \`${tableName}\` LIKE 'click_count'`
+        )) as [unknown[]]
+        if (!Array.isArray(colRows) || colRows.length === 0) {
+          await db.rawQuery(
+            `ALTER TABLE \`${tableName}\` ADD COLUMN \`click_count\` INT UNSIGNED NOT NULL DEFAULT 0`
+          )
+        }
+      } catch (err) {
+        allOk = false
+        console.error(`[click_tracker] Failed ensuring click_count on ${tableName}:`, err)
       }
-    } catch {
-      allOk = false
     }
-  }
-  if (allOk) {
-    ensuredOnce = true
+    if (allOk) {
+      ensuredOnce = true
+    }
+  })()
+
+  try {
+    await ensurePromise
+  } finally {
+    ensurePromise = null
   }
 }
 
