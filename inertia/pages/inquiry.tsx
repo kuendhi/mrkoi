@@ -284,23 +284,57 @@ export default function InquiryPage() {
                     gap: 14,
                   }}
                 >
-                  <div>
-                    <Link href={`/koi/${item.slug}`} style={{ fontWeight: 700, fontSize: 16 }}>
-                      [{item.code}] {item.name}
-                    </Link>
-                    <div style={{ fontSize: 13, color: 'var(--mrkoi-muted)', marginTop: 2 }}>
-                      {item.varietyName} • {item.sizeCm} cm • {formatSex(item.sex)}
-                    </div>
-                    <div
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}
+                  >
+                    <Link
+                      href={`/koi/${item.slug}`}
+                      aria-label={item.name}
                       style={{
-                        marginTop: 6,
-                        fontWeight: 700,
-                        color: item.isAvailable ? 'var(--mrkoi-red-bright)' : '#ef4444',
+                        width: 68,
+                        height: 68,
+                        flexShrink: 0,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        background: 'radial-gradient(circle at center, #0c2340 0%, #07090f 100%)',
+                        border: '1px solid var(--mrkoi-border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
-                      {item.isAvailable
-                        ? formatRupiah(item.priceAmount)
-                        : `Tidak tersedia (${formatStatus(item.status)})`}
+                      {item.primaryPhotoUrl ? (
+                        <img
+                          src={item.primaryPhotoUrl}
+                          alt={item.name}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: 10, color: 'var(--mrkoi-muted)' }}>
+                          {item.code}
+                        </span>
+                      )}
+                    </Link>
+
+                    <div style={{ minWidth: 0 }}>
+                      <Link href={`/koi/${item.slug}`} style={{ fontWeight: 700, fontSize: 16 }}>
+                        [{item.code}] {item.name}
+                      </Link>
+                      <div style={{ fontSize: 13, color: 'var(--mrkoi-muted)', marginTop: 2 }}>
+                        {item.varietyName} • {item.sizeCm} cm • {formatSex(item.sex)}
+                      </div>
+                      <div
+                        style={{
+                          marginTop: 6,
+                          fontWeight: 700,
+                          color: item.isAvailable ? 'var(--mrkoi-red-bright)' : '#ef4444',
+                        }}
+                      >
+                        {item.isAvailable
+                          ? formatRupiah(item.priceAmount)
+                          : `Tidak tersedia (${formatStatus(item.status)})`}
+                      </div>
                     </div>
                   </div>
                   <button
