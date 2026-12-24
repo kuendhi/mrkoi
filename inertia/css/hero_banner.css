@@ -605,3 +605,83 @@
     white-space: nowrap;
   }
 }
+
+/* Subtle Lightweight Hero Banner Animations */
+@keyframes mrkoiHeroFadeUp {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes mrkoiHeroFishFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.012);
+  }
+}
+
+@keyframes mrkoiHeroRipplePulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.04);
+  }
+}
+
+.mrkoi-banner-collection {
+  animation: mrkoiHeroFadeUp 400ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+.mrkoi-banner-title-row {
+  animation: mrkoiHeroFadeUp 440ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+.mrkoi-banner-event {
+  animation: mrkoiHeroFadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+.mrkoi-banner-location {
+  animation: mrkoiHeroFadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+.mrkoi-banner-breeder {
+  animation: mrkoiHeroFadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+.mrkoi-banner-caption {
+  animation: mrkoiHeroFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+.mrkoi-banner-features {
+  animation: mrkoiHeroFadeUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+
+.mrkoi-banner-fish img {
+  animation: mrkoiHeroFishFloat 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mrkoi-banner-ripple {
+  animation: mrkoiHeroRipplePulse 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mrkoi-banner-collection,
+  .mrkoi-banner-title-row,
+  .mrkoi-banner-event,
+  .mrkoi-banner-location,
+  .mrkoi-banner-breeder,
+  .mrkoi-banner-caption,
+  .mrkoi-banner-features,
+  .mrkoi-banner-fish img,
+  .mrkoi-banner-ripple {
+    animation: none;
+    will-change: auto;
+  }
+}
