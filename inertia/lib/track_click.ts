@@ -1,5 +1,11 @@
 export type TrackableType = 'koi' | 'product' | 'champion' | 'ready_champion'
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void
+  }
+}
+
 function getCsrfToken(): string {
   if (typeof document === 'undefined') return ''
   const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)
@@ -8,6 +14,19 @@ function getCsrfToken(): string {
 
 export function trackItemClick(type: TrackableType, id: number): void {
   if (typeof window === 'undefined' || !Number.isInteger(id) || id <= 0) return
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'view_item', {
+        item_category: type,
+        item_id: `${type}_${id}`,
+      })
+      window.gtag('event', 'conversion', {
+        send_to: 'AW-954951329/VDQfCP_uy94BEKHNrccD',
+      })
+    }
+  } catch {
+    // Ignore analytics errors
+  }
   try {
     void fetch('/api/item-click', {
       method: 'POST',
