@@ -29,6 +29,7 @@ type Props = {
   koiOptions: { id: number; label: string }[]
 }
 
+const CHAMPION_CREATE_SCOPE = 'champion-create'
 const CHAMPION_SCOPE = 'champion-edit'
 
 function ChampionPhotoPreview({ item }: { item: QueuedPhoto }) {
@@ -59,6 +60,18 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
     description: '',
   })
 
+  const [submittingCreate, setSubmittingCreate] = useState(false)
+  const [createQueued, setCreateQueued] = useState<QueuedPhoto | null>(null)
+  const [createRawFile, setCreateRawFile] = useState<File | null>(null)
+  const [createRawUrl, setCreateRawUrl] = useState<string | null>(null)
+  const [createCropTop, setCreateCropTop] = useState(0)
+  const [createCropBottom, setCreateCropBottom] = useState(0)
+  const [createCropLeft, setCreateCropLeft] = useState(0)
+  const [createCropRight, setCreateCropRight] = useState(0)
+  const [createProcessing, setCreateProcessing] = useState(false)
+  const createCameraRef = useRef<HTMLInputElement | null>(null)
+  const createGalleryRef = useRef<HTMLInputElement | null>(null)
+
   const [editing, setEditing] = useState<ChampionItem | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [editEventName, setEditEventName] = useState('')
@@ -87,6 +100,12 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
       if (rawUrl) URL.revokeObjectURL(rawUrl)
     }
   }, [rawUrl])
+
+  useEffect(() => {
+    return () => {
+      if (createRawUrl) URL.revokeObjectURL(createRawUrl)
+    }
+  }, [createRawUrl])
 
   const openEditModal = (c: ChampionItem) => {
     setEditing(c)
@@ -178,31 +197,186 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
     }
   }
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handlePickCreateFile = (files: FileList | null) => {
+    const file = files?.[0]
+    if (!file) return
+    if (createRawUrl) URL.revokeObjectURL(createRawUrl)
+    const url = URL.createObjectURL(file)
+    setCreateCropTop(0)
+    setCreateCropBottom(0)
+    setCreateCropLeft(0)
+    setCreateCropRight(0)
+    setCreateRawFile(file)
+    setCreateRawUrl(url)
+    if (createCameraRef.current) createCameraRef.current.value = ''
+    if (createGalleryRef.current) createGalleryRef.current.value = ''
+  }
+
+  const processRawToQueued = async (
+    scope: string,
+    file: File,
+    url: string,
+    top: number,
+    bottom: number,
+    left: number,
+    right: number
+  ) => {
+    const widthPct = Math.max(10, 100 - left - right)
+    const heightPct = Math.max(10, 100 - top - bottom)
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('Gagal memuat gambar.'))
+      el.src = url
+    })
+    const sx = Math.round((left / 100) * img.naturalWidth)
+    const sy = Math.round((top / 100) * img.naturalHeight)
+    const sw = Math.max(10, Math.round((widthPct / 100) * img.naturalWidth))
+    const sh = Math.max(10, Math.round((heightPct / 100) * img.naturalHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = sw
+    canvas.height = sh
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Canvas tidak tersedia.')
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh)
+    return compressCroppedCanvasToLocal(scope, file.name, file.size, canvas)
+  }
+
+  const handleApplyCreateCrop = async () => {
+    if (!createRawFile || !createRawUrl) return
+    setCreateProcessing(true)
+    try {
+      const saved = await processRawToQueued(
+        CHAMPION_CREATE_SCOPE,
+        createRawFile,
+        createRawUrl,
+        createCropTop,
+        createCropBottom,
+        createCropLeft,
+        createCropRight
+      )
+      setCreateQueued(saved)
+      setCreateRawFile(null)
+      URL.revokeObjectURL(createRawUrl)
+      setCreateRawUrl(null)
+      toast.success(
+        `Foto champion disimpan lokal & diperkecil (${formatBytes(saved.compressedBytes)}).`
+      )
+    } catch {
+      toast.error('Gagal memproses foto champion.')
+    } finally {
+      setCreateProcessing(false)
+    }
+  }
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!editing) return
-    const fd = new FormData()
-    fd.append('title', editTitle)
-    fd.append('eventName', editEventName)
-    fd.append('year', String(editYear))
-    fd.append('location', editLocation)
-    if (editKoiId) fd.append('koiId', editKoiId)
-    fd.append('description', editDescription)
-    if (queued) {
-      const ext = queued.blob.type === 'image/webp' ? 'webp' : 'jpg'
-      fd.append('photo', queued.blob, `champion-${editing.id}.${ext}`)
-    } else if (removePhoto) {
-      fd.append('removePhoto', 'true')
+    if (!form.data.title.trim() || !form.data.eventName.trim() || !form.data.location.trim()) {
+      toast.error('Mohon lengkapi Gelar, Nama Ajang, dan Lokasi.')
+      return
     }
 
+    setSubmittingCreate(true)
+    try {
+      let photoToUpload = createQueued
+      if (!photoToUpload && createRawFile && createRawUrl) {
+        photoToUpload = await processRawToQueued(
+          CHAMPION_CREATE_SCOPE,
+          createRawFile,
+          createRawUrl,
+          createCropTop,
+          createCropBottom,
+          createCropLeft,
+          createCropRight
+        )
+        setCreateQueued(photoToUpload)
+        setCreateRawFile(null)
+        URL.revokeObjectURL(createRawUrl)
+        setCreateRawUrl(null)
+      }
+
+      const fd = new FormData()
+      fd.append('title', form.data.title.trim())
+      fd.append('eventName', form.data.eventName.trim())
+      fd.append('year', String(form.data.year))
+      fd.append('location', form.data.location.trim())
+      if (form.data.koiId) fd.append('koiId', String(form.data.koiId))
+      if (form.data.description) fd.append('description', form.data.description)
+      if (photoToUpload) {
+        const ext = photoToUpload.blob.type === 'image/webp' ? 'webp' : 'jpg'
+        fd.append('photo', photoToUpload.blob, `champion-new.${ext}`)
+      }
+
+      router.post('/admin/champions', fd, {
+        forceFormData: true,
+        onSuccess: () => {
+          form.reset()
+          setCreateQueued(null)
+          void clearQueuedPhotos(CHAMPION_CREATE_SCOPE)
+        },
+        onError: (errors) => {
+          const firstMsg = Object.values(errors)[0]
+          toast.error(firstMsg ? String(firstMsg) : 'Gagal menyimpan data champion.')
+        },
+        onFinish: () => setSubmittingCreate(false),
+      })
+    } catch {
+      toast.error('Gagal memproses foto sebelum upload.')
+      setSubmittingCreate(false)
+    }
+  }
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editing) return
     setSubmittingEdit(true)
-    router.post(`/admin/champions/${editing.id}`, fd, {
-      forceFormData: true,
-      onSuccess: () => {
-        closeEditModal()
-      },
-      onFinish: () => setSubmittingEdit(false),
-    })
+    try {
+      let photoToUpload = queued
+      if (!photoToUpload && rawFile && rawUrl) {
+        photoToUpload = await processRawToQueued(
+          CHAMPION_SCOPE,
+          rawFile,
+          rawUrl,
+          cropTop,
+          cropBottom,
+          cropLeft,
+          cropRight
+        )
+        setQueued(photoToUpload)
+        setRawFile(null)
+        URL.revokeObjectURL(rawUrl)
+        setRawUrl(null)
+      }
+
+      const fd = new FormData()
+      fd.append('title', editTitle)
+      fd.append('eventName', editEventName)
+      fd.append('year', String(editYear))
+      fd.append('location', editLocation)
+      if (editKoiId) fd.append('koiId', editKoiId)
+      fd.append('description', editDescription)
+      if (photoToUpload) {
+        const ext = photoToUpload.blob.type === 'image/webp' ? 'webp' : 'jpg'
+        fd.append('photo', photoToUpload.blob, `champion-${editing.id}.${ext}`)
+      } else if (removePhoto) {
+        fd.append('removePhoto', 'true')
+      }
+
+      router.post(`/admin/champions/${editing.id}`, fd, {
+        forceFormData: true,
+        onSuccess: () => {
+          closeEditModal()
+        },
+        onError: (errors) => {
+          const firstMsg = Object.values(errors)[0]
+          toast.error(firstMsg ? String(firstMsg) : 'Gagal memperbarui data champion.')
+        },
+        onFinish: () => setSubmittingEdit(false),
+      })
+    } catch {
+      toast.error('Gagal memproses foto sebelum upload.')
+      setSubmittingEdit(false)
+    }
   }
 
   const inputStyle: React.CSSProperties = {
@@ -221,16 +395,7 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
       <h1 style={{ fontSize: 24, fontWeight: 800, marginBottom: 18 }}>Kelola Champions</h1>
 
       <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          form.transform((d) => ({
-            ...d,
-            koiId: d.koiId ? Number(d.koiId) : null,
-          }))
-          form.post('/admin/champions', {
-            onSuccess: () => form.reset('title', 'eventName', 'location', 'description'),
-          })
-        }}
+        onSubmit={handleCreateSubmit}
         style={{
           background: '#fff',
           border: '1px solid #e4e4e7',
@@ -282,19 +447,274 @@ export default function AdminChampions({ champions, koiOptions }: Props) {
             </option>
           ))}
         </select>
-        <button
-          type="submit"
+
+        <div
           style={{
-            background: '#dc2626',
-            color: '#fff',
-            padding: '9px 16px',
-            borderRadius: 8,
-            fontWeight: 600,
-            fontSize: 13.5,
+            gridColumn: '1 / -1',
+            borderTop: '1px solid #e2e8f0',
+            paddingTop: 12,
+            marginTop: 4,
           }}
         >
-          + Tambah Prestasi
-        </button>
+          <div style={{ fontSize: 13.5, fontWeight: 700, marginBottom: 4 }}>
+            Upload Foto Champion (Kamera HP / Galeri • Free Crop • 300–500 KB)
+          </div>
+          <p style={{ fontSize: 12, color: '#64748b', marginBottom: 10 }}>
+            Ambil dari kamera HP atau galeri (ukuran berapa pun diterima). Default crop utuh 100%,
+            bebas disesuaikan, lalu otomatis diperkecil ke 300–500 KB.
+          </p>
+
+          <input
+            ref={createCameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={(e) => handlePickCreateFile(e.target.files)}
+            style={{ display: 'none' }}
+          />
+          <input
+            ref={createGalleryRef}
+            type="file"
+            accept="image/*"
+            onChange={(e) => handlePickCreateFile(e.target.files)}
+            style={{ display: 'none' }}
+          />
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+            <button
+              type="button"
+              onClick={() => createCameraRef.current?.click()}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                background: '#0f172a',
+                color: '#fff',
+                padding: '8px 12px',
+                borderRadius: 8,
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <Camera size={14} />
+              <span>Kamera HP</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => createGalleryRef.current?.click()}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                background: '#2563eb',
+                color: '#fff',
+                padding: '8px 12px',
+                borderRadius: 8,
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              <ImagePlus size={14} />
+              <span>Pilih dari Galeri</span>
+            </button>
+          </div>
+
+          {createRawUrl && (
+            <div
+              style={{
+                border: '1px solid #bfdbfe',
+                background: '#f8fafc',
+                borderRadius: 10,
+                padding: 12,
+                marginBottom: 10,
+              }}
+            >
+              <div
+                style={{
+                  position: 'relative',
+                  maxHeight: 240,
+                  overflow: 'hidden',
+                  borderRadius: 8,
+                  background: '#0f172a',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  marginBottom: 10,
+                }}
+              >
+                <img
+                  src={createRawUrl}
+                  alt="Preview Free Crop Champion"
+                  style={{ maxHeight: 240, maxWidth: '100%', objectFit: 'contain' }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    pointerEvents: 'none',
+                    borderTop: `${Math.round(createCropTop * 2)}px solid rgba(2,6,23,0.65)`,
+                    borderBottom: `${Math.round(createCropBottom * 2)}px solid rgba(2,6,23,0.65)`,
+                    borderLeft: `${Math.round(createCropLeft * 2)}px solid rgba(2,6,23,0.65)`,
+                    borderRight: `${Math.round(createCropRight * 2)}px solid rgba(2,6,23,0.65)`,
+                  }}
+                />
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+                  gap: 8,
+                  marginBottom: 10,
+                }}
+              >
+                <label style={{ fontSize: 11.5, color: '#334155' }}>
+                  Atas ({createCropTop}%)
+                  <input
+                    type="range"
+                    min={0}
+                    max={40}
+                    value={createCropTop}
+                    onChange={(e) => setCreateCropTop(Number(e.target.value))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+                <label style={{ fontSize: 11.5, color: '#334155' }}>
+                  Bawah ({createCropBottom}%)
+                  <input
+                    type="range"
+                    min={0}
+                    max={40}
+                    value={createCropBottom}
+                    onChange={(e) => setCreateCropBottom(Number(e.target.value))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+                <label style={{ fontSize: 11.5, color: '#334155' }}>
+                  Kiri ({createCropLeft}%)
+                  <input
+                    type="range"
+                    min={0}
+                    max={40}
+                    value={createCropLeft}
+                    onChange={(e) => setCreateCropLeft(Number(e.target.value))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+                <label style={{ fontSize: 11.5, color: '#334155' }}>
+                  Kanan ({createCropRight}%)
+                  <input
+                    type="range"
+                    min={0}
+                    max={40}
+                    value={createCropRight}
+                    onChange={(e) => setCreateCropRight(Number(e.target.value))}
+                    style={{ width: '100%' }}
+                  />
+                </label>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  disabled={createProcessing}
+                  onClick={handleApplyCreateCrop}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    background: '#16a34a',
+                    color: '#fff',
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Crop size={14} />
+                  <span>{createProcessing ? 'Memproses...' : 'Terapkan & Perkecil'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (createRawUrl) URL.revokeObjectURL(createRawUrl)
+                    setCreateRawFile(null)
+                    setCreateRawUrl(null)
+                  }}
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #cbd5e1',
+                    background: '#fff',
+                    color: '#0f172a',
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                  }}
+                >
+                  Batal
+                </button>
+              </div>
+            </div>
+          )}
+
+          {createQueued && (
+            <div
+              style={{
+                border: '1px solid #bbf7d0',
+                background: '#f0fdf4',
+                borderRadius: 10,
+                padding: 12,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+                alignItems: 'flex-start',
+              }}
+            >
+              <ChampionPhotoPreview item={createQueued} />
+              <div style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>
+                Siap diunggah ({formatBytes(createQueued.compressedBytes)})
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  await removeQueuedPhoto(createQueued.id)
+                  setCreateQueued(null)
+                }}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: 6,
+                  border: '1px solid #fecaca',
+                  background: '#fff',
+                  color: '#dc2626',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                Hapus Foto Pilihan
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div style={{ gridColumn: '1 / -1' }}>
+          <button
+            type="submit"
+            disabled={submittingCreate || createProcessing}
+            style={{
+              background: '#dc2626',
+              color: '#fff',
+              padding: '9px 16px',
+              borderRadius: 8,
+              fontWeight: 600,
+              fontSize: 13.5,
+              cursor: 'pointer',
+            }}
+          >
+            {submittingCreate ? 'Menyimpan...' : '+ Tambah Prestasi'}
+          </button>
+        </div>
       </form>
 
       <div
