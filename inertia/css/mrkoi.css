@@ -870,3 +870,80 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Global Stagger Card Entrance Across All Pages */
+@keyframes mrkoiCardStaggerIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.mrkoi-grid > *,
+.mrkoi-hof-grid > *,
+.mrkoi-stagger-grid > * {
+  animation: mrkoiCardStaggerIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mrkoi-grid > *:nth-child(10n + 1),
+.mrkoi-hof-grid > *:nth-child(10n + 1),
+.mrkoi-stagger-grid > *:nth-child(10n + 1) {
+  animation-delay: 0ms;
+}
+.mrkoi-grid > *:nth-child(10n + 2),
+.mrkoi-hof-grid > *:nth-child(10n + 2),
+.mrkoi-stagger-grid > *:nth-child(10n + 2) {
+  animation-delay: 50ms;
+}
+.mrkoi-grid > *:nth-child(10n + 3),
+.mrkoi-hof-grid > *:nth-child(10n + 3),
+.mrkoi-stagger-grid > *:nth-child(10n + 3) {
+  animation-delay: 100ms;
+}
+.mrkoi-grid > *:nth-child(10n + 4),
+.mrkoi-hof-grid > *:nth-child(10n + 4),
+.mrkoi-stagger-grid > *:nth-child(10n + 4) {
+  animation-delay: 150ms;
+}
+.mrkoi-grid > *:nth-child(10n + 5),
+.mrkoi-hof-grid > *:nth-child(10n + 5),
+.mrkoi-stagger-grid > *:nth-child(10n + 5) {
+  animation-delay: 200ms;
+}
+.mrkoi-grid > *:nth-child(10n + 6),
+.mrkoi-hof-grid > *:nth-child(10n + 6),
+.mrkoi-stagger-grid > *:nth-child(10n + 6) {
+  animation-delay: 250ms;
+}
+.mrkoi-grid > *:nth-child(10n + 7),
+.mrkoi-hof-grid > *:nth-child(10n + 7),
+.mrkoi-stagger-grid > *:nth-child(10n + 7) {
+  animation-delay: 300ms;
+}
+.mrkoi-grid > *:nth-child(10n + 8),
+.mrkoi-hof-grid > *:nth-child(10n + 8),
+.mrkoi-stagger-grid > *:nth-child(10n + 8) {
+  animation-delay: 350ms;
+}
+.mrkoi-grid > *:nth-child(10n + 9),
+.mrkoi-hof-grid > *:nth-child(10n + 9),
+.mrkoi-stagger-grid > *:nth-child(10n + 9) {
+  animation-delay: 400ms;
+}
+.mrkoi-grid > *:nth-child(10n + 10),
+.mrkoi-hof-grid > *:nth-child(10n + 10),
+.mrkoi-stagger-grid > *:nth-child(10n + 10) {
+  animation-delay: 450ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mrkoi-grid > *,
+  .mrkoi-hof-grid > *,
+  .mrkoi-stagger-grid > * {
+    animation: none;
+  }
+}

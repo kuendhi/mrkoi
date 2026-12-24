@@ -508,6 +508,7 @@ export default function Home({
           </div>
 
           <div
+            className="mrkoi-stagger-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
