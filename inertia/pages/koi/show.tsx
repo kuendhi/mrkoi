@@ -1,7 +1,7 @@
 import { Head, usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { Maximize2, MessageCircle, Play, Plus, Share2, Trophy, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import PublicLayout from '../../components/mrkoi_layout.js'
 import KoiCard from '../../components/koi_card.js'
@@ -10,6 +10,7 @@ import SocialShareButtons from '../../components/social_share_buttons.js'
 import { addToCart } from '../../lib/cart.js'
 import { formatRupiah, formatSex, formatStatus } from '../../lib/format.js'
 import { translatePhrase, useLang } from '../../lib/i18n.js'
+import { sendGoogleAdsItemConversion } from '../../lib/track_click.js'
 import { buildThermalWhatsAppMessage } from '../../lib/wa_receipt.js'
 import { extractYoutubeId, getYoutubeEmbedUrl, getYoutubeThumbnail } from '../../lib/youtube.js'
 
@@ -81,6 +82,10 @@ export default function KoiShow({ koi, related }: ShowProps) {
   const [selectedIdx, setSelectedIdx] = useState(0)
   const [playingInline, setPlayingInline] = useState(false)
   const [expandedVideoOpen, setExpandedVideoOpen] = useState(false)
+
+  useEffect(() => {
+    sendGoogleAdsItemConversion('koi', koi.id)
+  }, [koi.id])
   const activeEntry = galleryItems[selectedIdx] ?? galleryItems[0] ?? null
   const activePhoto = activeEntry?.kind === 'photo' ? activeEntry.src : koi.primaryPhotoUrl
 

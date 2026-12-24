@@ -1,7 +1,7 @@
 import { Head, usePage } from '@inertiajs/react'
 import { Link } from '@adonisjs/inertia/react'
 import { ArrowLeft, MessageCircle, Package } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PublicLayout from '../../components/mrkoi_layout.js'
 import ProductCard, {
   formatProductCategory,
@@ -10,6 +10,7 @@ import ProductCard, {
 import SocialShareButtons from '../../components/social_share_buttons.js'
 import { getSavedCustomerProfile, saveCustomerProfile } from '../../lib/customer_profile.js'
 import { formatRupiah } from '../../lib/format.js'
+import { sendGoogleAdsItemConversion } from '../../lib/track_click.js'
 import { buildThermalWhatsAppMessage } from '../../lib/wa_receipt.js'
 
 type Props = {
@@ -24,6 +25,10 @@ export default function ProductShow({ product, related }: Props) {
   const [customerName, setCustomerName] = useState(saved.customerName)
   const [customerWhatsapp, setCustomerWhatsapp] = useState(saved.customerWhatsapp)
   const [shippingDestination, setShippingDestination] = useState(saved.shippingDestination)
+
+  useEffect(() => {
+    sendGoogleAdsItemConversion('product', product.id)
+  }, [product.id])
 
   const waNumber = site?.whatsappNumber ?? '6281235693981'
   const isAvailable = product.status === 'available' && product.stock > 0

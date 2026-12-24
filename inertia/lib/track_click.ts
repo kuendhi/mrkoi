@@ -12,8 +12,17 @@ function getCsrfToken(): string {
   return match ? decodeURIComponent(match[1]) : ''
 }
 
-export function trackItemClick(type: TrackableType, id: number): void {
+let lastGtagItemKey = ''
+let lastGtagSentAt = 0
+
+export function sendGoogleAdsItemConversion(type: TrackableType, id: number): void {
   if (typeof window === 'undefined' || !Number.isInteger(id) || id <= 0) return
+  const key = `${type}:${id}`
+  const now = Date.now()
+  if (lastGtagItemKey === key && now - lastGtagSentAt < 4000) return
+  lastGtagItemKey = key
+  lastGtagSentAt = now
+
   try {
     if (typeof window.gtag === 'function') {
       window.gtag('event', 'view_item', {
@@ -27,6 +36,11 @@ export function trackItemClick(type: TrackableType, id: number): void {
   } catch {
     // Ignore analytics errors
   }
+}
+
+export function trackItemClick(type: TrackableType, id: number): void {
+  if (typeof window === 'undefined' || !Number.isInteger(id) || id <= 0) return
+  sendGoogleAdsItemConversion(type, id)
   try {
     void fetch('/api/item-click', {
       method: 'POST',
