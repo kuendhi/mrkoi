@@ -23,7 +23,7 @@ export default class KoiController {
     const data = await service.listCatalog(filters, page, 6)
 
     return inertia.render('koi/index', data, {
-      ogTitle: 'Katalog Koi Tersedia — MR KOI Blitar',
+      ogTitle: 'Koi Pilihan untuk Anda — MR KOI Blitar',
       ogDescription:
         'Jelajahi katalog ikan koi pilihan dari MR KOI Blitar: Kohaku, Showa, Sanke, Shiro Utsuri, Tancho, dan lainnya siap kirim ke seluruh Indonesia.',
     })

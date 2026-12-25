@@ -156,7 +156,7 @@ export default function Home({
               {t('KOLEKSI KAMI', 'OUR COLLECTION')}
             </div>
             <h2 className="mrkoi-section-title">
-              {t('Koi Tersedia', 'Available Koi')} <span>{t('Untuk Dijual', 'For Sale')}</span>
+              {t('Koi Pilihan', 'Selected Koi')} <span>{t('untuk Anda', 'for You')}</span>
             </h2>
           </div>
 

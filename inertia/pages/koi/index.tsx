@@ -148,7 +148,9 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
 
   return (
     <PublicLayout activePath="/available-koi">
-      <Head title="Koi Tersedia — MR KOI Blitar" />
+      <Head
+        title={t('Koi Pilihan untuk Anda — MR KOI Blitar', 'Selected Koi for You — MR KOI Blitar')}
+      />
 
       <section className="mrkoi-container mrkoi-section">
         <div className="mrkoi-section-head">
@@ -166,7 +168,7 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
               KATALOG RESMI
             </div>
             <h1 className="mrkoi-section-title">
-              Koi Tersedia <span>MR KOI Blitar</span>
+              {t('Koi Pilihan', 'Selected Koi')} <span>{t('untuk Anda', 'for You')}</span>
             </h1>
           </div>
           <div style={{ color: 'var(--mrkoi-muted)', fontSize: 13.5 }}>
