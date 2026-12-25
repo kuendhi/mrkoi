@@ -489,26 +489,18 @@
   flex-direction: column;
   padding: 16px;
   border-radius: 20px;
-  background:
-    radial-gradient(circle at 50% 18%, rgba(212, 175, 55, 0.14), transparent 60%),
-    linear-gradient(165deg, #17130d 0%, #09090c 58%, #140f08 100%);
+  background: linear-gradient(165deg, #17130d 0%, #09090c 58%, #140f08 100%);
   border: 1.5px solid rgba(212, 175, 55, 0.55);
   box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.72),
-    0 0 28px rgba(212, 175, 55, 0.12),
-    inset 0 0 0 4px rgba(10, 10, 12, 0.85),
-    inset 0 0 0 5px rgba(249, 229, 150, 0.22);
-  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    0 12px 26px rgba(0, 0, 0, 0.62),
+    inset 0 0 0 3px rgba(249, 229, 150, 0.16);
+  contain: layout style paint;
+  transition: transform 180ms ease, border-color 180ms ease;
 }
 
 .mrkoi-hof-card:hover {
   transform: translateY(-4px);
   border-color: rgba(249, 229, 150, 0.85);
-  box-shadow:
-    0 24px 52px rgba(0, 0, 0, 0.8),
-    0 0 38px rgba(212, 175, 55, 0.24),
-    inset 0 0 0 4px rgba(10, 10, 12, 0.85),
-    inset 0 0 0 5px rgba(249, 229, 150, 0.38);
 }
 
 .mrkoi-hof-photo-frame {
@@ -533,45 +525,6 @@
   justify-content: center;
 }
 
-@keyframes mrkoiKoiSwim {
-  0% {
-    transform: translate3d(0, 2px, 0) rotate(-1.5deg);
-  }
-  25% {
-    transform: translate3d(-1.5px, -2px, 0) rotate(0.4deg);
-  }
-  50% {
-    transform: translate3d(0, -4px, 0) rotate(1.5deg);
-  }
-  75% {
-    transform: translate3d(1.5px, -1px, 0) rotate(-0.4deg);
-  }
-  100% {
-    transform: translate3d(0, 2px, 0) rotate(-1.5deg);
-  }
-}
-
-.mrkoi-hof-photo-inner img {
-  transform-origin: 50% 72%;
-  will-change: transform;
-  animation: mrkoiKoiSwim 5.2s ease-in-out infinite;
-}
-
-.mrkoi-hof-card:nth-child(2n) .mrkoi-hof-photo-inner img {
-  animation-delay: -1.7s;
-}
-
-.mrkoi-hof-card:nth-child(3n) .mrkoi-hof-photo-inner img {
-  animation-delay: -3.2s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mrkoi-hof-photo-inner img {
-    animation: none;
-    will-change: auto;
-  }
-}
-
 .mrkoi-hof-id-badge {
   position: absolute;
   top: 10px;
@@ -579,13 +532,12 @@
   z-index: 2;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(10, 10, 14, 0.86);
+  background: rgba(10, 10, 14, 0.92);
   border: 1px solid rgba(245, 215, 127, 0.65);
   color: #f9e596;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  backdrop-filter: blur(4px);
 }
 
 .mrkoi-hof-year-badge {

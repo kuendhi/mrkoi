@@ -103,6 +103,7 @@ export default function Champions({ champions }: { champions: ChampionItem[] }) 
                           src={c.photoPath}
                           alt={c.koiName ? `${c.title} — ${c.koiName}` : c.title}
                           loading="lazy"
+                          decoding="async"
                           style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                         />
                       ) : (
