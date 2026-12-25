@@ -170,6 +170,12 @@ export default function KoiCatalog({ koi, varieties, filters, meta }: CatalogPro
             <h1 className="mrkoi-section-title">
               {t('Koi Pilihan', 'Selected Koi')} <span>{t('untuk Anda', 'for You')}</span>
             </h1>
+            <p style={{ color: 'var(--mrkoi-muted)', fontSize: 13, marginTop: 6 }}>
+              {t(
+                'Untuk pertanyaan dan penawaran, silakan hubungi kami melalui pesan.',
+                'For questions and inquiries, please contact us via message.'
+              )}
+            </p>
           </div>
           <div style={{ color: 'var(--mrkoi-muted)', fontSize: 13.5 }}>
             {t(

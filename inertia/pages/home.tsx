@@ -158,6 +158,12 @@ export default function Home({
             <h2 className="mrkoi-section-title">
               {t('Koi Pilihan', 'Selected Koi')} <span>{t('untuk Anda', 'for You')}</span>
             </h2>
+            <p style={{ color: 'var(--mrkoi-muted)', fontSize: 13, marginTop: 6 }}>
+              {t(
+                'Untuk pertanyaan dan penawaran, silakan hubungi kami melalui pesan.',
+                'For questions and inquiries, please contact us via message.'
+              )}
+            </p>
           </div>
 
           <Link
