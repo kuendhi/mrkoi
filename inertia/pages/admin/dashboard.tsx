@@ -32,6 +32,7 @@ type TopClickedItem = {
   code: string
   name: string
   href: string
+  photoUrl?: string | null
   totalClicks: number
   clicks10d: number
   daily10d: { date: string; label: string; clicks: number }[]
@@ -944,62 +945,108 @@ export default function AdminDashboard({
                   <div
                     style={{
                       display: 'flex',
-                      alignItems: 'flex-start',
+                      alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: 8,
+                      gap: 10,
                     }}
                   >
-                    <div style={{ minWidth: 0 }}>
-                      <div
-                        style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
-                      >
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 800,
-                            padding: '2px 7px',
-                            borderRadius: 6,
-                            background: idx < 3 ? '#e11d48' : '#0f172a',
-                            color: '#ffffff',
-                          }}
-                        >
-                          #{idx + 1}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            padding: '2px 7px',
-                            borderRadius: 6,
-                            background: badge.bg,
-                            color: badge.fg,
-                          }}
-                        >
-                          {badge.label}
-                        </span>
-                        <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
-                          {item.code}
-                        </span>
-                      </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        minWidth: 0,
+                        flex: 1,
+                      }}
+                    >
                       <a
                         href={item.href}
                         target="_blank"
                         rel="noreferrer"
+                        aria-label={item.name}
                         style={{
-                          display: 'block',
-                          marginTop: 6,
-                          fontSize: 13.5,
-                          fontWeight: 700,
-                          color: '#0f172a',
-                          textDecoration: 'none',
-                          whiteSpace: 'nowrap',
+                          width: 46,
+                          height: 46,
+                          flexShrink: 0,
+                          borderRadius: 9,
                           overflow: 'hidden',
-                          textOverflow: 'ellipsis',
+                          background: '#0c2340',
+                          border: '1px solid #cbd5e1',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
                         }}
-                        title={item.name}
                       >
-                        {item.name}
+                        {item.photoUrl ? (
+                          <img
+                            src={item.photoUrl}
+                            alt={item.name}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                          />
+                        ) : (
+                          <Fish size={18} color="#94a3b8" />
+                        )}
                       </a>
+
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 800,
+                              padding: '1px 6px',
+                              borderRadius: 6,
+                              background: idx < 3 ? '#e11d48' : '#0f172a',
+                              color: '#ffffff',
+                            }}
+                          >
+                            #{idx + 1}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              padding: '1px 6px',
+                              borderRadius: 6,
+                              background: badge.bg,
+                              color: badge.fg,
+                            }}
+                          >
+                            {badge.label}
+                          </span>
+                          <span style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600 }}>
+                            {item.code}
+                          </span>
+                        </div>
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            display: 'block',
+                            marginTop: 4,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            color: '#0f172a',
+                            textDecoration: 'none',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                          title={item.name}
+                        >
+                          {item.name}
+                        </a>
+                      </div>
                     </div>
 
                     <div style={{ textAlign: 'right', flexShrink: 0 }}>

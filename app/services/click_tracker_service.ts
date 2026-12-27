@@ -9,6 +9,7 @@ export type TopClickedItemDto = {
   code: string
   name: string
   href: string
+  photoUrl: string | null
   totalClicks: number
   clicks10d: number
   daily10d: { date: string; label: string; clicks: number }[]
@@ -135,7 +136,7 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
     db
       .from('products')
       .whereNull('deleted_at')
-      .select('id', 'code', 'name', 'slug', 'click_count')
+      .select('id', 'code', 'name', 'slug', 'image_path', 'click_count')
       .orderBy('click_count', 'desc')
       .orderBy('id', 'desc')
       .limit(limit)
@@ -143,7 +144,7 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
     db
       .from('champions')
       .whereNull('deleted_at')
-      .select('id', 'title', 'event_name', 'click_count')
+      .select('id', 'koi_id', 'title', 'event_name', 'photo_path', 'click_count')
       .orderBy('click_count', 'desc')
       .orderBy('id', 'desc')
       .limit(limit)
@@ -151,12 +152,42 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
     db
       .from('ready_champions')
       .whereNull('deleted_at')
-      .select('id', 'title', 'event_name', 'click_count')
+      .select('id', 'koi_id', 'title', 'event_name', 'photo_path', 'click_count')
       .orderBy('click_count', 'desc')
       .orderBy('id', 'desc')
       .limit(limit)
       .catch(() => []),
   ])
+
+  const koiIdsForPhotos = Array.from(
+    new Set([
+      ...koiRows.map((r) => Number(r.id)),
+      ...championRows.filter((r) => !r.photo_path && r.koi_id).map((r) => Number(r.koi_id)),
+      ...readyRows.filter((r) => !r.photo_path && r.koi_id).map((r) => Number(r.koi_id)),
+    ])
+  ).filter((id) => Number.isInteger(id) && id > 0)
+
+  const koiPhotoMap = new Map<number, string>()
+  if (koiIdsForPhotos.length > 0) {
+    try {
+      const mediaRows = await db
+        .from('koi_media')
+        .whereIn('koi_id', koiIdsForPhotos)
+        .where('type', 'photo')
+        .whereNotNull('file_path')
+        .select('koi_id', 'file_path')
+        .orderBy('is_primary', 'desc')
+        .orderBy('sort_order', 'asc')
+      for (const m of mediaRows) {
+        const kid = Number(m.koi_id)
+        if (!koiPhotoMap.has(kid) && m.file_path) {
+          koiPhotoMap.set(kid, String(m.file_path))
+        }
+      }
+    } catch {
+      // Ignore media lookup failures
+    }
+  }
 
   const combined: Omit<TopClickedItemDto, 'clicks10d' | 'daily10d'>[] = [
     ...koiRows.map((r) => ({
@@ -165,6 +196,7 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
       code: String(r.code ?? `KOI-${r.id}`),
       name: String(r.name ?? 'Koi'),
       href: r.slug ? `/koi/${r.slug}` : `/admin/koi/${r.id}/edit`,
+      photoUrl: koiPhotoMap.get(Number(r.id)) ?? null,
       totalClicks: Number(r.click_count ?? 0),
     })),
     ...productRows.map((r) => ({
@@ -173,6 +205,7 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
       code: String(r.code ?? `PRD-${r.id}`),
       name: String(r.name ?? 'Produk'),
       href: r.slug ? `/produk/${r.slug}` : `/admin/products/${r.id}/edit`,
+      photoUrl: r.image_path ? String(r.image_path) : null,
       totalClicks: Number(r.click_count ?? 0),
     })),
     ...championRows.map((r) => ({
@@ -181,6 +214,11 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
       code: `CH-${r.id}`,
       name: `${String(r.title ?? 'Champion')}${r.event_name ? ` — ${String(r.event_name)}` : ''}`,
       href: `/champions#champion-${r.id}`,
+      photoUrl: r.photo_path
+        ? String(r.photo_path)
+        : r.koi_id
+          ? (koiPhotoMap.get(Number(r.koi_id)) ?? null)
+          : null,
       totalClicks: Number(r.click_count ?? 0),
     })),
     ...readyRows.map((r) => ({
@@ -189,6 +227,11 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
       code: `RC-${r.id}`,
       name: `${String(r.title ?? 'Ready Champion')}${r.event_name ? ` — ${String(r.event_name)}` : ''}`,
       href: `/ready-for-champion`,
+      photoUrl: r.photo_path
+        ? String(r.photo_path)
+        : r.koi_id
+          ? (koiPhotoMap.get(Number(r.koi_id)) ?? null)
+          : null,
       totalClicks: Number(r.click_count ?? 0),
     })),
   ]
