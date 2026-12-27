@@ -341,7 +341,7 @@ export default function PublicLayout({ children, activePath }: PublicLayoutProps
           }}
         >
           <span>© {new Date().getFullYear()} MR KOI Blitar.</span>
-          <Link href="/admin/login">Panel Admin</Link>
+          <Link href="/admin">Panel Admin</Link>
         </div>
       </footer>
 
