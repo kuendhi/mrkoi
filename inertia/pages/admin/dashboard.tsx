@@ -909,33 +909,50 @@ export default function AdminDashboard({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            flexWrap: 'wrap',
             gap: 8,
             marginBottom: 14,
           }}
         >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Eye size={17} color="#e11d48" />
-              <h2 style={{ fontSize: 16, fontWeight: 800 }}>
-                Analitik 10 Item Paling Banyak Diklik &amp; Dikunjungi
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Eye size={16} color="#e11d48" style={{ flexShrink: 0 }} />
+              <h2
+                style={{
+                  fontSize: 15.5,
+                  fontWeight: 800,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                Top 10 Item Terpopuler
               </h2>
             </div>
-            <p style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
-              Grafik tren klik/kunjungan halaman detail per item selama 10 hari terakhir.
+            <p
+              style={{
+                fontSize: 12,
+                color: '#64748b',
+                marginTop: 2,
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              Tren view detail 10 hari terakhir
             </p>
           </div>
           <span
             style={{
-              fontSize: 11.5,
+              fontSize: 11,
               fontWeight: 700,
-              padding: '4px 10px',
+              padding: '4px 9px',
               borderRadius: 999,
               background: '#f1f5f9',
               color: '#334155',
+              flexShrink: 0,
             }}
           >
-            Top {topClickedItems.length} Item
+            Top {topClickedItems.length}
           </span>
         </div>
 

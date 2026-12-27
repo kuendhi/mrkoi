@@ -271,9 +271,29 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
   }
 
   const lookup = new Map<string, number>()
+  const hasAnyDailyRow = new Set<string>()
   for (const row of dailyRows) {
     const dateIso = String(row.click_date).slice(0, 10)
-    lookup.set(`${row.item_type}:${Number(row.item_id)}:${dateIso}`, Number(row.clicks ?? 0))
+    const keyPrefix = `${row.item_type}:${Number(row.item_id)}`
+    hasAnyDailyRow.add(keyPrefix)
+    lookup.set(`${keyPrefix}:${dateIso}`, Number(row.clicks ?? 0))
+  }
+
+  const todayIso = endDay.toISODate()!
+  for (const item of top) {
+    const keyPrefix = `${item.type}:${item.id}`
+    if (item.totalClicks > 0 && !hasAnyDailyRow.has(keyPrefix)) {
+      try {
+        await db.rawQuery(
+          `INSERT IGNORE INTO \`item_click_daily\` (\`item_type\`, \`item_id\`, \`click_date\`, \`clicks\`)
+           VALUES (?, ?, ?, ?)`,
+          [item.type, item.id, todayIso, item.totalClicks]
+        )
+        lookup.set(`${keyPrefix}:${todayIso}`, item.totalClicks)
+      } catch {
+        // Ignore backfill errors
+      }
+    }
   }
 
   return top.map((item) => {
