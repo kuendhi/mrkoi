@@ -7,6 +7,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Eye,
   Fish,
   MessageSquare,
   Plus,
@@ -25,6 +26,17 @@ type ChartDay = {
   inquiries: number
 }
 
+type TopClickedItem = {
+  type: 'koi' | 'product' | 'champion' | 'ready_champion'
+  id: number
+  code: string
+  name: string
+  href: string
+  totalClicks: number
+  clicks10d: number
+  daily10d: { date: string; label: string; clicks: number }[]
+}
+
 type DashboardProps = {
   stats: {
     available: number
@@ -37,6 +49,7 @@ type DashboardProps = {
     totalRevenue: number
   }
   chartDays: ChartDay[]
+  topClickedItems?: TopClickedItem[]
   koiWithoutPhoto: { id: number; code: string; name: string }[]
   recentInquiries: {
     id: number
@@ -83,9 +96,89 @@ function MiniSparkline({ color, points }: { color: string; points: number[] }) {
   )
 }
 
+function Mini10DayClickChart({
+  days,
+}: {
+  days: { date: string; label: string; clicks: number }[]
+}) {
+  const max = Math.max(...days.map((d) => d.clicks), 1)
+  return (
+    <div style={{ marginTop: 10 }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(10, minmax(0, 1fr))',
+          alignItems: 'end',
+          gap: 4,
+          height: 58,
+          padding: '6px 4px 2px',
+          background: '#f8fafc',
+          borderRadius: 8,
+          border: '1px solid #e2e8f0',
+        }}
+      >
+        {days.map((d, i) => {
+          const pct = d.clicks > 0 ? Math.max(14, Math.round((d.clicks / max) * 100)) : 6
+          const isToday = i === days.length - 1
+          return (
+            <div
+              key={d.date}
+              title={`${d.label}: ${d.clicks} klik/kunjungan`}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                height: '100%',
+                gap: 2,
+              }}
+            >
+              {d.clicks > 0 && (
+                <span style={{ fontSize: 9, fontWeight: 700, color: '#0f172a', lineHeight: 1 }}>
+                  {d.clicks}
+                </span>
+              )}
+              <div
+                style={{
+                  width: '100%',
+                  height: `${pct}%`,
+                  borderRadius: 3,
+                  background:
+                    d.clicks === 0 ? '#e2e8f0' : isToday ? '#e11d48' : 'rgba(225, 29, 72, 0.72)',
+                }}
+              />
+            </div>
+          )
+        })}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          fontSize: 10,
+          color: '#64748b',
+          marginTop: 4,
+        }}
+      >
+        <span>{days[0]?.label}</span>
+        <span>5 hari lalu</span>
+        <span>Hari ini ({days[days.length - 1]?.label})</span>
+      </div>
+    </div>
+  )
+}
+
+const ITEM_TYPE_LABEL: Record<TopClickedItem['type'], { label: string; bg: string; fg: string }> = {
+  koi: { label: 'Koi', bg: '#fef2f2', fg: '#be123c' },
+  product: { label: 'Produk', bg: '#eff6ff', fg: '#1d4ed8' },
+  champion: { label: 'Champion', bg: '#fefce8', fg: '#a16207' },
+  ready_champion: { label: 'Ready Champion', bg: '#f0fdf4', fg: '#15803d' },
+}
+
 export default function AdminDashboard({
   stats,
   chartDays,
+  topClickedItems = [],
   koiWithoutPhoto,
   recentInquiries,
   recentTransactions,
@@ -786,6 +879,158 @@ export default function AdminDashboard({
             </p>
           )}
         </div>
+      </div>
+
+      <div className="admin-card" style={{ marginTop: 18 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginBottom: 14,
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Eye size={17} color="#e11d48" />
+              <h2 style={{ fontSize: 16, fontWeight: 800 }}>
+                Analitik 10 Item Paling Banyak Diklik &amp; Dikunjungi
+              </h2>
+            </div>
+            <p style={{ fontSize: 12.5, color: '#64748b', marginTop: 2 }}>
+              Grafik tren klik/kunjungan halaman detail per item selama 10 hari terakhir.
+            </p>
+          </div>
+          <span
+            style={{
+              fontSize: 11.5,
+              fontWeight: 700,
+              padding: '4px 10px',
+              borderRadius: 999,
+              background: '#f1f5f9',
+              color: '#334155',
+            }}
+          >
+            Top {topClickedItems.length} Item
+          </span>
+        </div>
+
+        {topClickedItems.length === 0 ? (
+          <p style={{ fontSize: 13, color: '#64748b' }}>
+            Belum ada data klik atau kunjungan detail item.
+          </p>
+        ) : (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(270px, 1fr))',
+              gap: 12,
+            }}
+          >
+            {topClickedItems.map((item, idx) => {
+              const badge = ITEM_TYPE_LABEL[item.type]
+              return (
+                <div
+                  key={`${item.type}-${item.id}`}
+                  style={{
+                    border: '1px solid #e2e8f0',
+                    borderRadius: 12,
+                    padding: 12,
+                    background: '#ffffff',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div
+                        style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
+                      >
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 800,
+                            padding: '2px 7px',
+                            borderRadius: 6,
+                            background: idx < 3 ? '#e11d48' : '#0f172a',
+                            color: '#ffffff',
+                          }}
+                        >
+                          #{idx + 1}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: 6,
+                            background: badge.bg,
+                            color: badge.fg,
+                          }}
+                        >
+                          {badge.label}
+                        </span>
+                        <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
+                          {item.code}
+                        </span>
+                      </div>
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{
+                          display: 'block',
+                          marginTop: 6,
+                          fontSize: 13.5,
+                          fontWeight: 700,
+                          color: '#0f172a',
+                          textDecoration: 'none',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                        title={item.name}
+                      >
+                        {item.name}
+                      </a>
+                    </div>
+
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      <div style={{ fontSize: 16, fontWeight: 800, color: '#e11d48' }}>
+                        {item.totalClicks.toLocaleString('id-ID')}
+                      </div>
+                      <div style={{ fontSize: 10.5, color: '#64748b', fontWeight: 600 }}>
+                        Total View
+                      </div>
+                    </div>
+                  </div>
+
+                  <Mini10DayClickChart days={item.daily10d} />
+
+                  <div
+                    style={{
+                      marginTop: 6,
+                      fontSize: 11,
+                      color: '#475569',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <span>10 hari terakhir:</span>
+                    <strong>{item.clicks10d.toLocaleString('id-ID')} kunjungan</strong>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </AdminLayout>
   )

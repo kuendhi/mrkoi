@@ -7,6 +7,7 @@ import Inquiry from '#models/inquiry'
 import Transaction from '#models/transaction'
 import Setting from '#models/setting'
 import ActivityLog from '#models/activity_log'
+import { getTopClickedItemsWith10DayHistory } from '#services/click_tracker_service'
 import { DateTime } from 'luxon'
 import { escapeLike } from '../utils/sanitize.js'
 
@@ -28,6 +29,7 @@ export default class AdminService {
       recentTransactions,
       inquiries14d,
       transactions14d,
+      topClickedItems,
     ] = await Promise.all([
       Koi.query().whereNull('deleted_at').where('status', 'available').count('* as total').first(),
       Koi.query().whereNull('deleted_at').where('status', 'reserved').count('* as total').first(),
@@ -46,6 +48,7 @@ export default class AdminService {
       Transaction.query().orderBy('id', 'desc').limit(5),
       Inquiry.query().where('created_at', '>=', start14d.toSQL()!),
       Transaction.query().where('created_at', '>=', start14d.toSQL()!),
+      getTopClickedItemsWith10DayHistory(10),
     ])
 
     const chartDays: { date: string; label: string; revenue: number; inquiries: number }[] = []
@@ -76,6 +79,7 @@ export default class AdminService {
         totalRevenue: Number(revenueRow?.$extras.total ?? 0),
       },
       chartDays,
+      topClickedItems,
       koiWithoutPhoto: noPhotoRows.map((k) => ({ id: k.id, code: k.code, name: k.name })),
       recentInquiries: recentInquiries.map((inq) => ({
         id: inq.id,

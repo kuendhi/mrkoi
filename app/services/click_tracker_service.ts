@@ -1,6 +1,18 @@
 import db from '@adonisjs/lucid/services/db'
+import { DateTime } from 'luxon'
 
 export type TrackableItemType = 'koi' | 'product' | 'champion' | 'ready_champion'
+
+export type TopClickedItemDto = {
+  type: TrackableItemType
+  id: number
+  code: string
+  name: string
+  href: string
+  totalClicks: number
+  clicks10d: number
+  daily10d: { date: string; label: string; clicks: number }[]
+}
 
 const TABLE_MAP: Record<TrackableItemType, string> = {
   koi: 'koi',
@@ -48,6 +60,39 @@ export async function ensureClickCountColumns() {
   }
 }
 
+let dailyTableEnsured = false
+let dailyTablePromise: Promise<void> | null = null
+
+export async function ensureItemClickDailyTable() {
+  if (dailyTableEnsured) return
+  if (dailyTablePromise) return dailyTablePromise
+
+  dailyTablePromise = (async () => {
+    try {
+      await db.rawQuery(`
+        CREATE TABLE IF NOT EXISTS \`item_click_daily\` (
+          \`id\` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+          \`item_type\` VARCHAR(32) NOT NULL,
+          \`item_id\` INT UNSIGNED NOT NULL,
+          \`click_date\` DATE NOT NULL,
+          \`clicks\` INT UNSIGNED NOT NULL DEFAULT 0,
+          UNIQUE KEY \`uniq_item_click_daily\` (\`item_type\`, \`item_id\`, \`click_date\`),
+          KEY \`idx_item_click_date\` (\`click_date\`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `)
+      dailyTableEnsured = true
+    } catch (err) {
+      console.error('[click_tracker] Failed ensuring item_click_daily table:', err)
+    }
+  })()
+
+  try {
+    await dailyTablePromise
+  } finally {
+    dailyTablePromise = null
+  }
+}
+
 export async function incrementItemClick(
   type: TrackableItemType,
   id: number
@@ -57,11 +102,145 @@ export async function incrementItemClick(
   if (!tableName) return null
 
   await ensureClickCountColumns()
+  await ensureItemClickDailyTable()
   try {
     await db.from(tableName).where('id', id).increment('click_count', 1)
+    const todayWib = DateTime.now().setZone('Asia/Jakarta').toISODate()!
+    await db.rawQuery(
+      `INSERT INTO \`item_click_daily\` (\`item_type\`, \`item_id\`, \`click_date\`, \`clicks\`)
+       VALUES (?, ?, ?, 1)
+       ON DUPLICATE KEY UPDATE \`clicks\` = \`clicks\` + 1`,
+      [type, id, todayWib]
+    )
     const row = await db.from(tableName).where('id', id).select('click_count').first()
     return row ? Number(row.click_count ?? 0) : null
   } catch {
     return null
   }
+}
+
+export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<TopClickedItemDto[]> {
+  await ensureClickCountColumns()
+  await ensureItemClickDailyTable()
+
+  const [koiRows, productRows, championRows, readyRows] = await Promise.all([
+    db
+      .from('koi')
+      .whereNull('deleted_at')
+      .select('id', 'code', 'name', 'slug', 'click_count')
+      .orderBy('click_count', 'desc')
+      .orderBy('id', 'desc')
+      .limit(limit)
+      .catch(() => []),
+    db
+      .from('products')
+      .whereNull('deleted_at')
+      .select('id', 'code', 'name', 'slug', 'click_count')
+      .orderBy('click_count', 'desc')
+      .orderBy('id', 'desc')
+      .limit(limit)
+      .catch(() => []),
+    db
+      .from('champions')
+      .whereNull('deleted_at')
+      .select('id', 'title', 'event_name', 'click_count')
+      .orderBy('click_count', 'desc')
+      .orderBy('id', 'desc')
+      .limit(limit)
+      .catch(() => []),
+    db
+      .from('ready_champions')
+      .whereNull('deleted_at')
+      .select('id', 'title', 'event_name', 'click_count')
+      .orderBy('click_count', 'desc')
+      .orderBy('id', 'desc')
+      .limit(limit)
+      .catch(() => []),
+  ])
+
+  const combined: Omit<TopClickedItemDto, 'clicks10d' | 'daily10d'>[] = [
+    ...koiRows.map((r) => ({
+      type: 'koi' as const,
+      id: Number(r.id),
+      code: String(r.code ?? `KOI-${r.id}`),
+      name: String(r.name ?? 'Koi'),
+      href: r.slug ? `/koi/${r.slug}` : `/admin/koi/${r.id}/edit`,
+      totalClicks: Number(r.click_count ?? 0),
+    })),
+    ...productRows.map((r) => ({
+      type: 'product' as const,
+      id: Number(r.id),
+      code: String(r.code ?? `PRD-${r.id}`),
+      name: String(r.name ?? 'Produk'),
+      href: r.slug ? `/produk/${r.slug}` : `/admin/products/${r.id}/edit`,
+      totalClicks: Number(r.click_count ?? 0),
+    })),
+    ...championRows.map((r) => ({
+      type: 'champion' as const,
+      id: Number(r.id),
+      code: `CH-${r.id}`,
+      name: `${String(r.title ?? 'Champion')}${r.event_name ? ` — ${String(r.event_name)}` : ''}`,
+      href: `/champions#champion-${r.id}`,
+      totalClicks: Number(r.click_count ?? 0),
+    })),
+    ...readyRows.map((r) => ({
+      type: 'ready_champion' as const,
+      id: Number(r.id),
+      code: `RC-${r.id}`,
+      name: `${String(r.title ?? 'Ready Champion')}${r.event_name ? ` — ${String(r.event_name)}` : ''}`,
+      href: `/ready-for-champion`,
+      totalClicks: Number(r.click_count ?? 0),
+    })),
+  ]
+
+  combined.sort((a, b) => b.totalClicks - a.totalClicks || b.id - a.id)
+  const top = combined.slice(0, limit)
+  if (top.length === 0) return []
+
+  const endDay = DateTime.now().setZone('Asia/Jakarta').startOf('day')
+  const startDay = endDay.minus({ days: 9 })
+  const days: { iso: string; label: string }[] = []
+  for (let i = 0; i < 10; i++) {
+    const d = startDay.plus({ days: i })
+    days.push({ iso: d.toISODate()!, label: d.toFormat('dd/MM') })
+  }
+
+  const startIso = startDay.toISODate()!
+  let dailyRows: {
+    item_type: string
+    item_id: number
+    click_date: string | Date
+    clicks: number
+  }[] = []
+  try {
+    dailyRows = await db
+      .from('item_click_daily')
+      .where('click_date', '>=', startIso)
+      .select('item_type', 'item_id', 'click_date', 'clicks')
+  } catch {
+    dailyRows = []
+  }
+
+  const lookup = new Map<string, number>()
+  for (const row of dailyRows) {
+    const dateIso =
+      row.click_date instanceof Date
+        ? DateTime.fromJSDate(row.click_date).setZone('Asia/Jakarta').toISODate()!
+        : String(row.click_date).slice(0, 10)
+    lookup.set(`${row.item_type}:${Number(row.item_id)}:${dateIso}`, Number(row.clicks ?? 0))
+  }
+
+  return top.map((item) => {
+    const daily10d = days.map((d) => ({
+      date: d.iso,
+      label: d.label,
+      clicks: lookup.get(`${item.type}:${item.id}:${d.iso}`) ?? 0,
+    }))
+    const clicks10d = daily10d.reduce((sum, d) => sum + d.clicks, 0)
+    return {
+      ...item,
+      clicks10d,
+      daily10d,
+    }
+  })
 }
