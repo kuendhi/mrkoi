@@ -97,6 +97,19 @@ function MiniSparkline({ color, points }: { color: string; points: number[] }) {
   )
 }
 
+const DAY_BAR_COLORS = [
+  '#6366f1',
+  '#3b82f6',
+  '#06b6d4',
+  '#10b981',
+  '#84cc16',
+  '#eab308',
+  '#f97316',
+  '#ec4899',
+  '#8b5cf6',
+  '#e11d48',
+]
+
 function Mini10DayClickChart({
   days,
 }: {
@@ -111,16 +124,16 @@ function Mini10DayClickChart({
           gridTemplateColumns: 'repeat(10, minmax(0, 1fr))',
           alignItems: 'end',
           gap: 4,
-          height: 58,
-          padding: '6px 4px 2px',
+          height: 64,
+          padding: '6px 5px 4px',
           background: '#f8fafc',
           borderRadius: 8,
           border: '1px solid #e2e8f0',
         }}
       >
         {days.map((d, i) => {
-          const pct = d.clicks > 0 ? Math.max(14, Math.round((d.clicks / max) * 100)) : 6
-          const isToday = i === days.length - 1
+          const pct = d.clicks > 0 ? Math.max(18, Math.round((d.clicks / max) * 100)) : 10
+          const color = DAY_BAR_COLORS[i % DAY_BAR_COLORS.length]
           return (
             <div
               key={d.date}
@@ -135,7 +148,7 @@ function Mini10DayClickChart({
               }}
             >
               {d.clicks > 0 && (
-                <span style={{ fontSize: 9, fontWeight: 700, color: '#0f172a', lineHeight: 1 }}>
+                <span style={{ fontSize: 9, fontWeight: 800, color: '#0f172a', lineHeight: 1 }}>
                   {d.clicks}
                 </span>
               )}
@@ -144,8 +157,8 @@ function Mini10DayClickChart({
                   width: '100%',
                   height: `${pct}%`,
                   borderRadius: 3,
-                  background:
-                    d.clicks === 0 ? '#e2e8f0' : isToday ? '#e11d48' : 'rgba(225, 29, 72, 0.72)',
+                  background: color,
+                  opacity: d.clicks > 0 ? 1 : 0.25,
                 }}
               />
             </div>
@@ -154,16 +167,24 @@ function Mini10DayClickChart({
       </div>
       <div
         style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontSize: 10,
-          color: '#64748b',
-          marginTop: 4,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(10, minmax(0, 1fr))',
+          gap: 4,
+          padding: '3px 5px 0',
+          textAlign: 'center',
+          fontSize: 9.5,
+          fontWeight: 700,
         }}
       >
-        <span>{days[0]?.label}</span>
-        <span>5 hari lalu</span>
-        <span>Hari ini ({days[days.length - 1]?.label})</span>
+        {days.map((d, i) => (
+          <span
+            key={d.date}
+            style={{ color: DAY_BAR_COLORS[i % DAY_BAR_COLORS.length] }}
+            title={d.label}
+          >
+            {d.label.slice(0, 2)}
+          </span>
+        ))}
       </div>
     </div>
   )

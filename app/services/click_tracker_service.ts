@@ -252,24 +252,27 @@ export async function getTopClickedItemsWith10DayHistory(limit = 10): Promise<To
   let dailyRows: {
     item_type: string
     item_id: number
-    click_date: string | Date
+    click_date: string
     clicks: number
   }[] = []
   try {
-    dailyRows = await db
+    dailyRows = (await db
       .from('item_click_daily')
       .where('click_date', '>=', startIso)
-      .select('item_type', 'item_id', 'click_date', 'clicks')
+      .select('item_type', 'item_id', 'clicks')
+      .select(db.raw("DATE_FORMAT(click_date, '%Y-%m-%d') as click_date"))) as {
+      item_type: string
+      item_id: number
+      click_date: string
+      clicks: number
+    }[]
   } catch {
     dailyRows = []
   }
 
   const lookup = new Map<string, number>()
   for (const row of dailyRows) {
-    const dateIso =
-      row.click_date instanceof Date
-        ? DateTime.fromJSDate(row.click_date).setZone('Asia/Jakarta').toISODate()!
-        : String(row.click_date).slice(0, 10)
+    const dateIso = String(row.click_date).slice(0, 10)
     lookup.set(`${row.item_type}:${Number(row.item_id)}:${dateIso}`, Number(row.clicks ?? 0))
   }
 
