@@ -11,7 +11,7 @@ export default class InquiryController {
 
   async verify({ request, response }: HttpContext) {
     const rawIds = request.input('koiIds', [])
-    const ids = Array.isArray(rawIds) ? rawIds.map(Number) : []
+    const ids = Array.isArray(rawIds) ? rawIds.slice(0, 50).map(Number) : []
     const service = new KoiService()
     const items = await service.verifyCartIds(ids)
 

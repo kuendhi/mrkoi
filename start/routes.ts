@@ -9,7 +9,7 @@
 
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
-import { inquiryThrottle, loginThrottle } from '#start/limiter'
+import { clickThrottle, inquiryThrottle, loginThrottle, verifyThrottle } from '#start/limiter'
 import router from '@adonisjs/core/services/router'
 
 const HomeController = () => import('#controllers/home_controller')
@@ -26,7 +26,7 @@ const ClickController = () => import('#controllers/click_controller')
 
 router.get('/', [HomeController, 'index']).as('home')
 router.get('/api/live-version', [HomeController, 'liveVersion']).as('home.live_version')
-router.post('/api/item-click', [ClickController, 'store']).as('api.item_click')
+router.post('/api/item-click', [ClickController, 'store']).use(clickThrottle).as('api.item_click')
 router.get('/available-koi', [KoiController, 'index']).as('koi.index')
 router.get('/api/available-koi', [KoiController, 'catalogJson']).as('koi.json')
 router.get('/koi/:slug', [KoiController, 'show']).as('koi.show')
@@ -40,7 +40,10 @@ router.get('/about', [PagesController, 'about']).as('pages.about')
 router.get('/api/about-photos', [PagesController, 'aboutPhotos']).as('pages.about_photos')
 router.get('/contact', [PagesController, 'contact']).as('pages.contact')
 router.get('/inquiry', [InquiryController, 'index']).as('inquiry.index')
-router.post('/inquiry/verify', [InquiryController, 'verify']).as('inquiry.verify')
+router
+  .post('/inquiry/verify', [InquiryController, 'verify'])
+  .use(verifyThrottle)
+  .as('inquiry.verify')
 router.post('/inquiries', [InquiryController, 'store']).use(inquiryThrottle).as('inquiries.store')
 router.get('/search', [SearchController, 'index']).as('search.index')
 router.get('/api/search', [SearchController, 'searchJson']).as('search.json')

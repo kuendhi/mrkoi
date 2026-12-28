@@ -22,3 +22,11 @@ export const inquiryThrottle = limiter.define('inquiry', () => {
 export const loginThrottle = limiter.define('login', () => {
   return limiter.allowRequests(5).every('15 minutes')
 })
+
+export const clickThrottle = limiter.define('item_click', () => {
+  return limiter.allowRequests(60).every('1 minute')
+})
+
+export const verifyThrottle = limiter.define('inquiry_verify', () => {
+  return limiter.allowRequests(30).every('1 minute')
+})
