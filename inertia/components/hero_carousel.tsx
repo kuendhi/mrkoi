@@ -56,7 +56,7 @@ export default function HeroCarouselSection({
         eyebrow: `${t('DIJUAL', 'FOR SALE')} • ${formatProductCategory(p.category).toUpperCase()}`,
         title: p.name.toUpperCase(),
         priceLine: `${formatRupiah(p.priceAmount)}${p.unitLabel ? ` • ${p.unitLabel}` : ''}`,
-        tagLine: `${(p.brand || 'MR KOI BLITAR').toUpperCase()} • STOK ${p.stock}`,
+        tagLine: (p.brand || 'MR KOI BLITAR').toUpperCase(),
         descLine: cleanExcerpt(
           p.description,
           t(
