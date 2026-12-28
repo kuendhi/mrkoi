@@ -686,11 +686,11 @@
   }
 }
 
-/* Swipeable 3D Hero Brochure Card Carousel */
+/* Swipeable 3D Hero Brochure Carousel (Borderless Full-Bleed) */
 .mrkoi-hero-card-shell {
-  width: min(1240px, 100%);
-  margin: 10px auto 0;
-  padding: 0 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
   touch-action: pan-y;
   user-select: none;
 }
@@ -699,13 +699,11 @@
   position: relative;
   perspective: 1400px;
   transform-style: preserve-3d;
-  border-radius: 20px;
+  border-radius: 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 42, 26, 0.28);
-  box-shadow:
-    0 22px 54px rgba(0, 0, 0, 0.65),
-    0 0 36px rgba(217, 4, 41, 0.14);
-  background: #0a0506;
+  border: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 .mrkoi-hero-3d-slide {
@@ -804,11 +802,11 @@
 
 @media (max-width: 700px) {
   .mrkoi-hero-card-shell {
-    padding: 0 8px;
-    margin-top: 6px;
+    padding: 0;
+    margin-top: 0;
   }
   .mrkoi-hero-3d-viewport {
-    border-radius: 16px;
+    border-radius: 0;
   }
   .mrkoi-hero-3d-nav {
     width: 28px;
