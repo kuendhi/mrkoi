@@ -19,7 +19,15 @@
 }
 
 .hlr-hero.hlr-active .hlr-canvas {
-  opacity: 0.42;
+  opacity: 0.55;
+}
+
+.hlr-hero.hlr-active .mrkoi-banner {
+  background: transparent;
+}
+
+.hlr-hero.hlr-active .mrkoi-hero-3d-slide.is-active {
+  z-index: 3;
 }
 
 .hlr-scrim {
@@ -29,9 +37,9 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 85% 75% at 62% 48%,
-    rgba(6, 3, 4, 0.25) 0%,
-    rgba(6, 3, 4, 0.68) 72%,
-    rgba(4, 2, 3, 0.86) 100%
+    rgba(10, 4, 5, 0.38) 0%,
+    rgba(8, 3, 4, 0.72) 68%,
+    rgba(5, 2, 3, 0.9) 100%
   );
 }
 
