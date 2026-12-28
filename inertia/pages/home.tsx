@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import '../css/hero_banner.css'
-import HeroBannerSection from '../components/hero_banner.js'
+import HeroCarouselSection from '../components/hero_carousel.js'
 import PublicLayout from '../components/mrkoi_layout.js'
 import KoiCard from '../components/koi_card.js'
 import type { KoiCardItem } from '../components/koi_card.js'
@@ -138,7 +138,11 @@ export default function Home({
     <PublicLayout activePath="/">
       <Head title={site?.name ?? 'MR KOI Blitar'} />
 
-      {hero && <HeroBannerSection hero={hero} />}
+      <HeroCarouselSection
+        hero={hero}
+        featuredKoi={featuredKoi}
+        featuredProducts={featuredProducts}
+      />
 
       <section id="koleksi" className="mrkoi-container mrkoi-section">
         <div className="mrkoi-section-head">
