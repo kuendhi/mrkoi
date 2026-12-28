@@ -1,0 +1,58 @@
+/* Isolated Hero Liquid Ripple Styles (prefix .hlr-*) */
+.hlr-hero {
+  position: relative;
+  contain: layout paint style;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.hlr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 380ms ease;
+  display: block;
+}
+
+.hlr-hero.hlr-active .hlr-canvas {
+  opacity: 0.42;
+}
+
+.hlr-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 85% 75% at 62% 48%,
+    rgba(6, 3, 4, 0.25) 0%,
+    rgba(6, 3, 4, 0.68) 72%,
+    rgba(4, 2, 3, 0.86) 100%
+  );
+}
+
+.hlr-hero .mrkoi-banner-stage,
+.hlr-hero .mrkoi-banner-features-wrap {
+  position: relative;
+  z-index: 3;
+}
+
+.hlr-hero .mrkoi-banner-fish img {
+  position: relative;
+  z-index: 0;
+}
+
+.hlr-hero .mrkoi-hero-3d-nav,
+.hlr-hero .mrkoi-hero-3d-dots {
+  z-index: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hlr-canvas {
+    display: none;
+  }
+}

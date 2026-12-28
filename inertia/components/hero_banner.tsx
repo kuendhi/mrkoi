@@ -118,6 +118,9 @@ export default function HeroBannerSection({ hero }: { hero: HeroBannerProps }) {
               <img
                 src={hero.imagePath}
                 alt={`${hero.koiLabel ?? 'Hero Koi'} ${hero.koiSizeLabel ?? ''}`.trim()}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             ) : (
               <div

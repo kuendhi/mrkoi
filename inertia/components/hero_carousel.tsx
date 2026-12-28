@@ -1,7 +1,12 @@
 import { Link } from '@adonisjs/inertia/react'
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import '../css/hero-liquid-ripple.css'
 import { formatRupiah } from '../lib/format.js'
+import {
+  createHeroLiquidRipple,
+  type HeroLiquidRippleController,
+} from '../lib/hero_liquid_ripple.js'
 import { useLang } from '../lib/i18n.js'
 import { trackItemClick } from '../lib/track_click.js'
 import HeroBannerSection, { type HeroBannerProps } from './hero_banner.js'
@@ -69,26 +74,53 @@ export default function HeroCarouselSection({
 
   const totalSlides = (hero ? 1 : 0) + sponsorSlides.length
   const [activeIdx, setActiveIdx] = useState(0)
-  const [paused, setPaused] = useState(false)
   const swipeStartX = useRef<number | null>(null)
+  const viewportRef = useRef<HTMLDivElement | null>(null)
+  const controllerRef = useRef<HeroLiquidRippleController | null>(null)
   const safeIdx = totalSlides > 0 ? activeIdx % totalSlides : 0
 
+  const slideImages = useMemo<string[]>(() => {
+    const imgs: string[] = []
+    if (hero?.imagePath) imgs.push(hero.imagePath)
+    for (const s of sponsorSlides) {
+      if (s.photoUrl) imgs.push(s.photoUrl)
+    }
+    return imgs
+  }, [hero, sponsorSlides])
+
   useEffect(() => {
-    if (totalSlides <= 1 || paused) return
-    const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % totalSlides)
-    }, 6500)
-    return () => window.clearInterval(timer)
-  }, [totalSlides, paused])
+    const el = viewportRef.current
+    if (!el || slideImages.length === 0) return
+
+    const ctrl = createHeroLiquidRipple(el, {
+      slides: slideImages,
+      mode: 'radial',
+      durationMs: 1200,
+      autoplayMs: 5500,
+      onSlideChange: (idx) => setActiveIdx(idx),
+    })
+    controllerRef.current = ctrl
+
+    return () => {
+      controllerRef.current = null
+      ctrl.destroy()
+    }
+  }, [slideImages])
 
   if (totalSlides === 0) return null
 
-  const goPrev = () => setActiveIdx((prev) => (prev - 1 + totalSlides) % totalSlides)
-  const goNext = () => setActiveIdx((prev) => (prev + 1) % totalSlides)
+  const goToSlide = (idx: number, origin?: [number, number]) => {
+    const next = ((idx % totalSlides) + totalSlides) % totalSlides
+    setActiveIdx(next)
+    controllerRef.current?.goTo(next, origin)
+  }
+
+  const goPrev = () => goToSlide(safeIdx - 1)
+  const goNext = () => goToSlide(safeIdx + 1)
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     swipeStartX.current = e.clientX
-    setPaused(true)
+    controllerRef.current?.setPaused(true)
   }
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -98,22 +130,22 @@ export default function HeroCarouselSection({
       else if (diff < -45) goNext()
     }
     swipeStartX.current = null
-    setPaused(false)
+    controllerRef.current?.setPaused(false)
   }
 
   return (
     <div
       className="mrkoi-hero-card-shell"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => controllerRef.current?.setPaused(true)}
+      onMouseLeave={() => controllerRef.current?.setPaused(false)}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerCancel={() => {
         swipeStartX.current = null
-        setPaused(false)
+        controllerRef.current?.setPaused(false)
       }}
     >
-      <div className="mrkoi-hero-3d-viewport">
+      <div ref={viewportRef} className="mrkoi-hero-3d-viewport hlr-hero" data-hlr-mode="radial">
         {hero && (
           <div
             className={`mrkoi-hero-3d-slide ${
@@ -297,7 +329,7 @@ export default function HeroCarouselSection({
                   role="tab"
                   aria-selected={safeIdx === idx}
                   aria-label={`Banner ${idx + 1}`}
-                  onClick={() => setActiveIdx(idx)}
+                  onClick={() => goToSlide(idx)}
                   className={`mrkoi-hero-3d-dot ${safeIdx === idx ? 'is-active' : ''}`}
                 />
               ))}
