@@ -33,8 +33,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(10, 10, 10, 0.88);
-  backdrop-filter: blur(12px);
+  background: rgba(10, 10, 12, 0.97);
   border-bottom: 1px solid rgba(217, 4, 41, 0.35);
 }
 
@@ -361,6 +360,7 @@
   min-width: 0;
   height: 100%;
   overflow: hidden;
+  contain: layout style paint;
   transition: transform 200ms ease, border-color 200ms ease;
 }
 

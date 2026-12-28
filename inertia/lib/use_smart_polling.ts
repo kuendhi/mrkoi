@@ -18,6 +18,7 @@ export function useSmartPolling({
 }: SmartPollingOptions) {
   const versionRef = useRef<string | null>(initialVersion ?? null)
   const lastActivityRef = useRef<number>(0)
+  const lastScrollRef = useRef<number>(0)
   const timerRef = useRef<number | null>(null)
   const inFlightRef = useRef<boolean>(false)
   const onlyKey = only.join(',')
@@ -49,6 +50,15 @@ export function useSmartPolling({
     const checkVersion = async () => {
       if (document.visibilityState !== 'visible' || !navigator.onLine || inFlightRef.current) {
         scheduleNext()
+        return
+      }
+
+      // Defer polling while the user is actively scrolling on mobile so momentum stays smooth
+      if (Date.now() - lastScrollRef.current < 1500) {
+        clearTimer()
+        timerRef.current = window.setTimeout(() => {
+          void checkVersion()
+        }, 1600)
         return
       }
 
@@ -92,6 +102,12 @@ export function useSmartPolling({
       lastActivityRef.current = Date.now()
     }
 
+    const markScroll = () => {
+      const now = Date.now()
+      lastActivityRef.current = now
+      lastScrollRef.current = now
+    }
+
     const onVisibilityOrFocus = () => {
       if (document.visibilityState === 'visible') {
         lastActivityRef.current = Date.now()
@@ -101,10 +117,11 @@ export function useSmartPolling({
       }
     }
 
-    const activityEvents = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const
+    const activityEvents = ['pointerdown', 'keydown', 'touchstart'] as const
     for (const evt of activityEvents) {
       window.addEventListener(evt, markActivity, { passive: true })
     }
+    window.addEventListener('scroll', markScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityOrFocus)
     window.addEventListener('focus', onVisibilityOrFocus)
     window.addEventListener('online', onVisibilityOrFocus)
@@ -116,6 +133,7 @@ export function useSmartPolling({
       for (const evt of activityEvents) {
         window.removeEventListener(evt, markActivity)
       }
+      window.removeEventListener('scroll', markScroll)
       document.removeEventListener('visibilitychange', onVisibilityOrFocus)
       window.removeEventListener('focus', onVisibilityOrFocus)
       window.removeEventListener('online', onVisibilityOrFocus)
