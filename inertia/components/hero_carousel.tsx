@@ -1,16 +1,14 @@
 import { Link } from '@adonisjs/inertia/react'
 import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatRupiah, formatSex } from '../lib/format.js'
+import { formatRupiah } from '../lib/format.js'
 import { useLang } from '../lib/i18n.js'
 import { trackItemClick } from '../lib/track_click.js'
 import HeroBannerSection, { type HeroBannerProps } from './hero_banner.js'
-import type { KoiCardItem } from './koi_card.js'
 import { formatProductCategory, type ProductCardItem } from './product_card.js'
 
 type SponsorSlide = {
   key: string
-  kind: 'koi' | 'product'
   id: number
   eyebrow: string
   title: string
@@ -36,22 +34,19 @@ function cleanExcerpt(raw: string | null | undefined, fallback: string): string 
 
 export default function HeroCarouselSection({
   hero,
-  featuredKoi,
   featuredProducts,
 }: {
   hero: HeroBannerProps | null
-  featuredKoi: KoiCardItem[]
   featuredProducts: ProductCardItem[]
 }) {
   const { t } = useLang()
 
   const sponsorSlides = useMemo<SponsorSlide[]>(() => {
-    const productSlides: SponsorSlide[] = featuredProducts
+    return featuredProducts
       .filter((p) => p.status === 'available' && p.stock > 0 && Boolean(p.imagePath))
-      .slice(0, 4)
+      .slice(0, 6)
       .map((p) => ({
         key: `product-${p.id}`,
-        kind: 'product',
         id: p.id,
         eyebrow: `SPONSOR • ${formatProductCategory(p.category).toUpperCase()}`,
         title: p.name.toUpperCase(),
@@ -60,8 +55,8 @@ export default function HeroCarouselSection({
         descLine: cleanExcerpt(
           p.description,
           t(
-            'Nutrisi & perlengkapan koi pilihan untuk menjaga warna cerah, sehat, dan siap kontes.',
-            'Selected koi nutrition & supplies to keep your koi vibrant, healthy, and show-ready.'
+            'Nutrisi & perlengkapan kolam koi pilihan untuk menjaga warna cerah, sehat, dan siap kontes.',
+            'Selected koi nutrition & pond supplies to keep your koi vibrant, healthy, and show-ready.'
           )
         ),
         photoUrl: p.imagePath as string,
@@ -70,40 +65,7 @@ export default function HeroCarouselSection({
         href: `/produk/${p.slug}`,
         ctaLabel: t('Lihat Produk →', 'View Product →'),
       }))
-
-    const koiSlides: SponsorSlide[] = featuredKoi
-      .filter((k) => k.status === 'available' && Boolean(k.primaryPhotoUrl))
-      .slice(0, 2)
-      .map((k) => ({
-        key: `koi-${k.id}`,
-        kind: 'koi',
-        id: k.id,
-        eyebrow: t('SPONSOR • KOI PILIHAN', 'SPONSOR • SELECTED KOI'),
-        title: k.name.toUpperCase(),
-        priceLine: `${formatRupiah(k.priceAmount)} • ${k.sizeCm} cm`,
-        tagLine: `${k.varietyName.toUpperCase()} • ${formatSex(k.sex).toUpperCase()}`,
-        descLine: k.championBadge
-          ? `${k.championBadge} • ${t('Siap kirim ke seluruh Indonesia dengan karantina aman.', 'Ready to ship safely nationwide.')}`
-          : t(
-              'Koi berkualitas langsung dari breeder Blitar, siap kirim dengan packing oksigen aman.',
-              'Quality koi straight from our Blitar breeder, ready for safe shipment.'
-            ),
-        photoUrl: k.primaryPhotoUrl as string,
-        captionTitle: `${k.varietyName} - ${k.sizeCm}cm`,
-        captionMeta: k.code,
-        href: `/koi/${k.slug}`,
-        ctaLabel: t('Lihat Detail Koi →', 'View Koi Details →'),
-      }))
-
-    // Interleave products and koi so brochures rotate smoothly across categories
-    const mixed: SponsorSlide[] = []
-    const maxLen = Math.max(productSlides.length, koiSlides.length)
-    for (let i = 0; i < maxLen; i++) {
-      if (productSlides[i]) mixed.push(productSlides[i])
-      if (koiSlides[i]) mixed.push(koiSlides[i])
-    }
-    return mixed
-  }, [featuredKoi, featuredProducts, t])
+  }, [featuredProducts, t])
 
   const totalSlides = (hero ? 1 : 0) + sponsorSlides.length
   const [activeIdx, setActiveIdx] = useState(0)
@@ -229,7 +191,7 @@ export default function HeroCarouselSection({
                     <div style={{ marginTop: 14 }}>
                       <Link
                         href={slide.href}
-                        onClick={() => trackItemClick(slide.kind, slide.id)}
+                        onClick={() => trackItemClick('product', slide.id)}
                         className="mrkoi-btn-primary"
                         style={{
                           display: 'inline-flex',

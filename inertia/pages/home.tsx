@@ -138,11 +138,7 @@ export default function Home({
     <PublicLayout activePath="/">
       <Head title={site?.name ?? 'MR KOI Blitar'} />
 
-      <HeroCarouselSection
-        hero={hero}
-        featuredKoi={featuredKoi}
-        featuredProducts={featuredProducts}
-      />
+      <HeroCarouselSection hero={hero} featuredProducts={featuredProducts} />
 
       <section id="koleksi" className="mrkoi-container mrkoi-section">
         <div className="mrkoi-section-head">
