@@ -711,49 +711,42 @@
   transform: translate3d(-24%, 0, -140px) rotateY(20deg) scale(0.92);
 }
 
+.mrkoi-hero-3d-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px 6px;
+  background: #0a0303;
+}
+
 .mrkoi-hero-3d-nav {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(10, 10, 14, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 160ms ease, transform 160ms ease;
+  transition: background 160ms ease, border-color 160ms ease;
 }
 
 .mrkoi-hero-3d-nav:hover {
   background: rgba(217, 4, 41, 0.85);
-}
-
-.mrkoi-hero-3d-nav.is-prev {
-  left: 10px;
-}
-
-.mrkoi-hero-3d-nav.is-next {
-  right: 10px;
+  border-color: rgba(217, 4, 41, 0.9);
 }
 
 .mrkoi-hero-3d-dots {
-  position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 5;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(8, 8, 12, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .mrkoi-hero-3d-dot {
@@ -783,10 +776,8 @@
   .mrkoi-hero-3d-nav {
     width: 28px;
     height: 28px;
-    opacity: 0.82;
   }
   .mrkoi-hero-3d-dots {
-    bottom: 6px;
     padding: 4px 8px;
   }
 }

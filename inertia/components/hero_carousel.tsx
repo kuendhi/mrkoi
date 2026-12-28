@@ -301,42 +301,43 @@ export default function HeroCarouselSection({
             </div>
           )
         })}
-
-        {totalSlides > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label={t('Banner sebelumnya', 'Previous banner')}
-              className="mrkoi-hero-3d-nav is-prev"
-            >
-              <ChevronLeft size={20} />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label={t('Banner berikutnya', 'Next banner')}
-              className="mrkoi-hero-3d-nav is-next"
-            >
-              <ChevronRight size={20} />
-            </button>
-
-            <div className="mrkoi-hero-3d-dots" role="tablist" aria-label="Pilih slide banner">
-              {Array.from({ length: totalSlides }).map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={safeIdx === idx}
-                  aria-label={`Banner ${idx + 1}`}
-                  onClick={() => goToSlide(idx)}
-                  className={`mrkoi-hero-3d-dot ${safeIdx === idx ? 'is-active' : ''}`}
-                />
-              ))}
-            </div>
-          </>
-        )}
       </div>
+
+      {totalSlides > 1 && (
+        <div className="mrkoi-hero-3d-controls">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label={t('Banner sebelumnya', 'Previous banner')}
+            className="mrkoi-hero-3d-nav is-prev"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <div className="mrkoi-hero-3d-dots" role="tablist" aria-label="Pilih slide banner">
+            {Array.from({ length: totalSlides }).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                role="tab"
+                aria-selected={safeIdx === idx}
+                aria-label={`Banner ${idx + 1}`}
+                onClick={() => goToSlide(idx)}
+                className={`mrkoi-hero-3d-dot ${safeIdx === idx ? 'is-active' : ''}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label={t('Banner berikutnya', 'Next banner')}
+            className="mrkoi-hero-3d-nav is-next"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      )}
     </div>
   )
 }
