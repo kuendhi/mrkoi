@@ -137,15 +137,13 @@ export default class HomeService {
           vQuery.where('slug', selectedVarietySlug)
         })
       }
-    } else {
-      koiQuery.orderBy('is_featured', 'desc')
     }
 
     const koiRecords = await koiQuery
       .orderByRaw(
         "CASE WHEN status = 'available' THEN 0 WHEN status = 'reserved' THEN 1 ELSE 2 END"
       )
-      .orderBy('id', 'asc')
+      .orderBy('id', 'desc')
 
     const hero: HeroBannerDto | null = heroRecord
       ? {
