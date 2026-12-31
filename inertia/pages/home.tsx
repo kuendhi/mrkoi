@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import '../css/hero_banner.css'
-import HeroCarouselSection from '../components/hero_carousel.js'
+import HeroCarouselSection, { type FullJpgBannerItem } from '../components/hero_carousel.js'
 import PublicLayout from '../components/mrkoi_layout.js'
 import KoiCard from '../components/koi_card.js'
 import type { KoiCardItem } from '../components/koi_card.js'
@@ -61,6 +61,7 @@ type ChampionItem = {
 
 type HomeProps = {
   hero: HeroBanner | null
+  fullJpgBanners?: FullJpgBannerItem[]
   varieties: VarietyPill[]
   featuredKoi: KoiCardItem[]
   featuredProducts: ProductCardItem[]
@@ -74,6 +75,7 @@ const PAGE_SIZE = 10
 
 export default function Home({
   hero,
+  fullJpgBanners = [],
   varieties,
   featuredKoi,
   featuredProducts = [],
@@ -138,7 +140,11 @@ export default function Home({
     <PublicLayout activePath="/">
       <Head title={site?.name ?? 'MR KOI Blitar'} />
 
-      <HeroCarouselSection hero={hero} featuredProducts={featuredProducts} />
+      <HeroCarouselSection
+        hero={hero}
+        fullJpgBanners={fullJpgBanners}
+        featuredProducts={featuredProducts}
+      />
 
       <section id="koleksi" className="mrkoi-container mrkoi-section">
         <div className="mrkoi-section-head">

@@ -41,6 +41,38 @@ export default class MediaService {
     }
   }
 
+  async saveJpegBanner(file: MultipartFile) {
+    const allowedExts = ['jpg', 'jpeg', 'png', 'webp']
+    const ext = (file.extname ?? '').toLowerCase()
+    if (!allowedExts.includes(ext)) {
+      throw new Error('Format gambar banner harus JPG, JPEG, PNG, atau WebP.')
+    }
+    if (!file.tmpPath) {
+      throw new Error('File upload sementara tidak ditemukan.')
+    }
+
+    const uploadDir = app.publicPath('uploads', 'banners')
+    await mkdir(uploadDir, { recursive: true })
+
+    const filename = `${randomUUID()}.jpg`
+    const destPath = join(uploadDir, filename)
+
+    const processed = await sharp(file.tmpPath)
+      .rotate()
+      .resize({ width: 1920, height: 1080, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 88, mozjpeg: true })
+      .toFile(destPath)
+
+    const fileStat = await stat(destPath)
+
+    return {
+      filePath: `/uploads/banners/${filename}`,
+      width: processed.width,
+      height: processed.height,
+      sizeBytes: fileStat.size,
+    }
+  }
+
   async deletePublicFile(filePath: string | null) {
     if (!filePath || !filePath.startsWith('/uploads/')) return
     const relative = filePath.replace(/^\/+/, '')

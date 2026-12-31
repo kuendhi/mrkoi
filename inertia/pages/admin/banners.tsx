@@ -12,6 +12,15 @@ import {
 } from '../../lib/local_photo_queue.js'
 import type { QueuedPhoto } from '../../lib/local_photo_queue.js'
 
+type FullJpgBannerItem = {
+  id: number
+  title: string
+  imagePath: string
+  ctaUrl: string
+  sortOrder: number
+  isActive: boolean
+}
+
 type BannerData = {
   id: number
   eyebrow: string
@@ -51,7 +60,211 @@ function CroppedPreview({ item }: { item: QueuedPhoto }) {
   )
 }
 
-export default function AdminBanners({ banner }: { banner: BannerData }) {
+function FullJpgBannerRow({
+  item,
+  inputStyle,
+}: {
+  item: FullJpgBannerItem
+  inputStyle: React.CSSProperties
+}) {
+  const [title, setTitle] = useState(item.title)
+  const [ctaUrl, setCtaUrl] = useState(item.ctaUrl)
+  const [sortOrder, setSortOrder] = useState(String(item.sortOrder))
+  const [isActive, setIsActive] = useState(item.isActive)
+  const [file, setFile] = useState<File | null>(null)
+  const [saving, setSaving] = useState(false)
+
+  const handleUpdate = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!title.trim()) {
+      toast.error('Judul banner wajib diisi.')
+      return
+    }
+    const fd = new FormData()
+    fd.append('title', title.trim())
+    fd.append('ctaUrl', ctaUrl.trim())
+    fd.append('sortOrder', String(Math.max(0, Number(sortOrder) || 0)))
+    fd.append('isActive', isActive ? '1' : '0')
+    if (file) fd.append('image', file)
+
+    setSaving(true)
+    router.post(`/admin/banners/full-jpg/${item.id}`, fd, {
+      forceFormData: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        setFile(null)
+        toast.success('Banner Full JPG diperbarui.')
+      },
+      onFinish: () => setSaving(false),
+    })
+  }
+
+  const handleDelete = () => {
+    if (!window.confirm(`Hapus banner "${item.title}"?`)) return
+    router.delete(`/admin/banners/full-jpg/${item.id}`, {
+      preserveScroll: true,
+    })
+  }
+
+  return (
+    <form
+      onSubmit={handleUpdate}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(180px, 240px) 1fr',
+        gap: 14,
+        padding: 14,
+        border: '1px solid #e2e8f0',
+        borderRadius: 12,
+        background: '#f8fafc',
+        alignItems: 'start',
+      }}
+    >
+      <div>
+        <img
+          src={item.imagePath}
+          alt={item.title}
+          style={{
+            width: '100%',
+            aspectRatio: '16 / 9',
+            objectFit: 'cover',
+            borderRadius: 8,
+            border: '1px solid #cbd5e1',
+            background: '#050203',
+          }}
+        />
+        <label
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            marginTop: 8,
+            fontSize: 12,
+            fontWeight: 600,
+            color: '#0f172a',
+            cursor: 'pointer',
+          }}
+        >
+          <ImagePlus size={14} />
+          <span>{file ? file.name : 'Ganti Gambar JPG'}</span>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            style={{ display: 'none' }}
+          />
+        </label>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gap: 10,
+        }}
+      >
+        <div>
+          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+            Judul / Keterangan Banner
+          </label>
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+            Link Tujuan Saat Diklik (Opsional)
+          </label>
+          <input
+            type="text"
+            value={ctaUrl}
+            onChange={(e) => setCtaUrl(e.target.value)}
+            placeholder="/available-koi"
+            style={inputStyle}
+          />
+        </div>
+        <div>
+          <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+            Urutan Tampil
+          </label>
+          <input
+            type="number"
+            min={0}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            style={inputStyle}
+          />
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 20 }}>
+          <input
+            id={`jpg-active-${item.id}`}
+            type="checkbox"
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+          />
+          <label htmlFor={`jpg-active-${item.id}`} style={{ fontSize: 13, fontWeight: 600 }}>
+            Aktif di Beranda
+          </label>
+        </div>
+        <div
+          style={{
+            gridColumn: '1 / -1',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginTop: 4,
+          }}
+        >
+          <button
+            type="submit"
+            disabled={saving}
+            style={{
+              background: '#0f172a',
+              color: '#fff',
+              padding: '7px 14px',
+              borderRadius: 8,
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
+            {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              background: '#fef2f2',
+              color: '#dc2626',
+              border: '1px solid #fecaca',
+              padding: '7px 12px',
+              borderRadius: 8,
+              fontWeight: 600,
+              fontSize: 13,
+              cursor: 'pointer',
+            }}
+          >
+            <Trash2 size={14} />
+            <span>Hapus</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  )
+}
+
+export default function AdminBanners({
+  banner,
+  fullJpgBanners = [],
+}: {
+  banner: BannerData
+  fullJpgBanners?: FullJpgBannerItem[]
+}) {
   const form = useForm({
     eyebrow: banner?.eyebrow ?? 'KOLEKSI JUARA',
     title: banner?.title ?? 'JUNIOR 1st CHAMPION',
@@ -80,6 +293,67 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
 
   const cameraRef = useRef<HTMLInputElement | null>(null)
   const galleryRef = useRef<HTMLInputElement | null>(null)
+
+  const [jpgTitle, setJpgTitle] = useState('')
+  const [jpgCtaUrl, setJpgCtaUrl] = useState('/available-koi')
+  const [jpgSortOrder, setJpgSortOrder] = useState('1')
+  const [jpgIsActive, setJpgIsActive] = useState(true)
+  const [jpgFile, setJpgFile] = useState<File | null>(null)
+  const [jpgPreview, setJpgPreview] = useState<string | null>(null)
+  const [jpgSubmitting, setJpgSubmitting] = useState(false)
+  const jpgCameraRef = useRef<HTMLInputElement | null>(null)
+  const jpgGalleryRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (jpgPreview) URL.revokeObjectURL(jpgPreview)
+    }
+  }, [jpgPreview])
+
+  const handlePickJpgFile = (files: FileList | null) => {
+    const picked = files?.[0]
+    if (!picked) return
+    if (jpgPreview) URL.revokeObjectURL(jpgPreview)
+    setJpgFile(picked)
+    setJpgPreview(URL.createObjectURL(picked))
+    if (jpgCameraRef.current) jpgCameraRef.current.value = ''
+    if (jpgGalleryRef.current) jpgGalleryRef.current.value = ''
+  }
+
+  const handleCreateFullJpg = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!jpgTitle.trim()) {
+      toast.error('Judul Banner Full JPG wajib diisi.')
+      return
+    }
+    if (!jpgFile) {
+      toast.error('Pilih gambar JPG/PNG/WebP terlebih dahulu.')
+      return
+    }
+    const fd = new FormData()
+    fd.append('title', jpgTitle.trim())
+    fd.append('ctaUrl', jpgCtaUrl.trim())
+    fd.append('sortOrder', String(Math.max(0, Number(jpgSortOrder) || 1)))
+    fd.append('isActive', jpgIsActive ? '1' : '0')
+    fd.append('image', jpgFile)
+
+    setJpgSubmitting(true)
+    router.post('/admin/banners/full-jpg', fd, {
+      forceFormData: true,
+      preserveScroll: true,
+      onSuccess: () => {
+        setJpgTitle('')
+        setJpgCtaUrl('/available-koi')
+        setJpgSortOrder('1')
+        setJpgIsActive(true)
+        setJpgFile(null)
+        if (jpgPreview) URL.revokeObjectURL(jpgPreview)
+        setJpgPreview(null)
+        toast.success('Banner Full JPG ditambahkan.')
+      },
+      onFinish: () => setJpgSubmitting(false),
+    })
+  }
 
   useEffect(() => {
     let active = true
@@ -654,6 +928,184 @@ export default function AdminBanners({ banner }: { banner: BannerData }) {
           </button>
         </div>
       </form>
+
+      <section className="admin-card" style={{ marginTop: 24 }}>
+        <div style={{ marginBottom: 14 }}>
+          <h2 style={{ fontSize: 19, fontWeight: 800, marginBottom: 4 }}>
+            Banner Full JPG (Slide Gambar Penuh)
+          </h2>
+          <p style={{ fontSize: 13, color: '#64748b' }}>
+            Upload banner desain utuh (format JPG/JPEG) seperti ucapan hari besar atau promo khusus.
+            Banner ini akan tampil bergantian otomatis bersama Banner Hero &amp; Banner Produk di
+            halaman utama.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleCreateFullJpg}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: 12,
+            padding: 14,
+            borderRadius: 12,
+            border: '1px dashed #cbd5e1',
+            background: '#f8fafc',
+            marginBottom: 18,
+          }}
+        >
+          <div>
+            <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>
+              Judul Banner Full JPG
+            </label>
+            <input
+              type="text"
+              value={jpgTitle}
+              onChange={(e) => setJpgTitle(e.target.value)}
+              placeholder="Contoh: Promo Spesial / Tahun Baru 2027"
+              style={inputStyle}
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>
+              Link Tujuan Saat Diklik (Opsional)
+            </label>
+            <input
+              type="text"
+              value={jpgCtaUrl}
+              onChange={(e) => setJpgCtaUrl(e.target.value)}
+              placeholder="/available-koi"
+              style={inputStyle}
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, marginBottom: 4 }}>
+              Urutan Tampil
+            </label>
+            <input
+              type="number"
+              min={0}
+              value={jpgSortOrder}
+              onChange={(e) => setJpgSortOrder(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 20 }}>
+            <input
+              id="new-jpg-active"
+              type="checkbox"
+              checked={jpgIsActive}
+              onChange={(e) => setJpgIsActive(e.target.checked)}
+            />
+            <label htmlFor="new-jpg-active" style={{ fontSize: 13, fontWeight: 600 }}>
+              Aktifkan Sekarang
+            </label>
+          </div>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <input
+                ref={jpgCameraRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => handlePickJpgFile(e.target.files)}
+                style={{ display: 'none' }}
+              />
+              <input
+                ref={jpgGalleryRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => handlePickJpgFile(e.target.files)}
+                style={{ display: 'none' }}
+              />
+              <button
+                type="button"
+                onClick={() => jpgCameraRef.current?.click()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 14px',
+                  borderRadius: 8,
+                  border: '1px solid #cbd5e1',
+                  background: '#fff',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <Camera size={15} />
+                <span>Ambil Foto Kamera</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => jpgGalleryRef.current?.click()}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 14px',
+                  borderRadius: 8,
+                  border: '1px solid #cbd5e1',
+                  background: '#fff',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <ImagePlus size={15} />
+                <span>Pilih Gambar JPG dari Galeri</span>
+              </button>
+            </div>
+
+            {jpgPreview && (
+              <div style={{ marginTop: 12 }}>
+                <img
+                  src={jpgPreview}
+                  alt="Preview Banner Full JPG"
+                  style={{
+                    width: '100%',
+                    maxWidth: 420,
+                    aspectRatio: '16 / 9',
+                    objectFit: 'contain',
+                    borderRadius: 10,
+                    border: '1px solid #cbd5e1',
+                    background: '#050203',
+                  }}
+                />
+              </div>
+            )}
+          </div>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <button
+              type="submit"
+              disabled={jpgSubmitting}
+              style={{
+                background: '#e11d48',
+                color: '#fff',
+                padding: '9px 18px',
+                borderRadius: 10,
+                fontWeight: 700,
+                fontSize: 13.5,
+              }}
+            >
+              {jpgSubmitting ? 'Mengunggah...' : 'Tambah Banner Full JPG'}
+            </button>
+          </div>
+        </form>
+
+        <div style={{ display: 'grid', gap: 12 }}>
+          {fullJpgBanners.length === 0 ? (
+            <p style={{ fontSize: 13, color: '#64748b' }}>Belum ada Banner Full JPG.</p>
+          ) : (
+            fullJpgBanners.map((item) => (
+              <FullJpgBannerRow key={item.id} item={item} inputStyle={inputStyle} />
+            ))
+          )}
+        </div>
+      </section>
     </AdminLayout>
   )
 }

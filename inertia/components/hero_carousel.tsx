@@ -12,6 +12,13 @@ import { trackItemClick } from '../lib/track_click.js'
 import HeroBannerSection, { type HeroBannerProps } from './hero_banner.js'
 import { formatProductCategory, type ProductCardItem } from './product_card.js'
 
+export type FullJpgBannerItem = {
+  id: number
+  title: string
+  imagePath: string
+  ctaUrl: string | null
+}
+
 type SponsorSlide = {
   key: string
   id: number
@@ -39,9 +46,11 @@ function cleanExcerpt(raw: string | null | undefined, fallback: string): string 
 
 export default function HeroCarouselSection({
   hero,
+  fullJpgBanners = [],
   featuredProducts,
 }: {
   hero: HeroBannerProps | null
+  fullJpgBanners?: FullJpgBannerItem[]
   featuredProducts: ProductCardItem[]
 }) {
   const { t } = useLang()
@@ -72,7 +81,9 @@ export default function HeroCarouselSection({
       }))
   }, [featuredProducts, t])
 
-  const totalSlides = (hero ? 1 : 0) + sponsorSlides.length
+  const fullJpgOffset = hero ? 1 : 0
+  const sponsorOffset = fullJpgOffset + fullJpgBanners.length
+  const totalSlides = sponsorOffset + sponsorSlides.length
   const [activeIdx, setActiveIdx] = useState(0)
   const swipeStartX = useRef<number | null>(null)
   const viewportRef = useRef<HTMLDivElement | null>(null)
@@ -82,11 +93,14 @@ export default function HeroCarouselSection({
   const slideImages = useMemo<string[]>(() => {
     const imgs: string[] = []
     if (hero?.imagePath) imgs.push(hero.imagePath)
+    for (const b of fullJpgBanners) {
+      if (b.imagePath) imgs.push(b.imagePath)
+    }
     for (const s of sponsorSlides) {
       if (s.photoUrl) imgs.push(s.photoUrl)
     }
     return imgs
-  }, [hero, sponsorSlides])
+  }, [hero, fullJpgBanners, sponsorSlides])
 
   useEffect(() => {
     const el = viewportRef.current
@@ -157,8 +171,42 @@ export default function HeroCarouselSection({
           </div>
         )}
 
+        {fullJpgBanners.map((jpgBanner, jIdx) => {
+          const slideIdx = fullJpgOffset + jIdx
+          const isCurrent = safeIdx === slideIdx
+          const isNext = (safeIdx + 1) % totalSlides === slideIdx
+          const stateClass = isCurrent ? 'is-active' : isNext ? 'is-next' : 'is-prev'
+          const imgEl = (
+            <img
+              src={jpgBanner.imagePath}
+              alt={jpgBanner.title}
+              className="mrkoi-banner-full-jpg-img"
+              loading={slideIdx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          )
+
+          return (
+            <div
+              key={`full-jpg-${jpgBanner.id}`}
+              className={`mrkoi-hero-3d-slide ${stateClass}`}
+              aria-hidden={!isCurrent}
+            >
+              <section className="mrkoi-banner mrkoi-banner-full-jpg" aria-label={jpgBanner.title}>
+                {jpgBanner.ctaUrl ? (
+                  <Link href={jpgBanner.ctaUrl} className="mrkoi-banner-full-jpg-link">
+                    {imgEl}
+                  </Link>
+                ) : (
+                  <div className="mrkoi-banner-full-jpg-link">{imgEl}</div>
+                )}
+              </section>
+            </div>
+          )
+        })}
+
         {sponsorSlides.map((slide, sIdx) => {
-          const slideIdx = (hero ? 1 : 0) + sIdx
+          const slideIdx = sponsorOffset + sIdx
           const isCurrent = safeIdx === slideIdx
           const isNext = (safeIdx + 1) % totalSlides === slideIdx
           const stateClass = isCurrent ? 'is-active' : isNext ? 'is-next' : 'is-prev'

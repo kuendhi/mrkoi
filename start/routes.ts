@@ -149,6 +149,15 @@ router
     router
       .post('/admin/banners', [AdminMasterController, 'updateBanner'])
       .as('admin.banners.update')
+    router
+      .post('/admin/banners/full-jpg', [AdminMasterController, 'storeFullJpgBanner'])
+      .as('admin.banners.full_jpg.store')
+    router
+      .post('/admin/banners/full-jpg/:id', [AdminMasterController, 'updateFullJpgBanner'])
+      .as('admin.banners.full_jpg.update')
+    router
+      .delete('/admin/banners/full-jpg/:id', [AdminMasterController, 'destroyFullJpgBanner'])
+      .as('admin.banners.full_jpg.destroy')
     router.get('/admin/about', [AdminMasterController, 'about']).as('admin.about')
     router
       .post('/admin/about/profile', [AdminMasterController, 'updateAboutProfile'])

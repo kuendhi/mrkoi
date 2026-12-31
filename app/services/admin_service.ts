@@ -8,6 +8,7 @@ import Transaction from '#models/transaction'
 import Setting from '#models/setting'
 import ActivityLog from '#models/activity_log'
 import { getTopClickedItemsWith10DayHistory } from '#services/click_tracker_service'
+import { ensureDefaultFullJpgBanner } from '#services/home_service'
 import { DateTime } from 'luxon'
 import { escapeLike } from '../utils/sanitize.js'
 
@@ -256,6 +257,22 @@ export default class AdminService {
           isActive: banner.isActive,
         }
       : null
+  }
+
+  async listFullJpgBanners() {
+    await ensureDefaultFullJpgBanner()
+    const rows = await Banner.query()
+      .where('placement', 'hero_jpg')
+      .orderBy('sort_order', 'asc')
+      .orderBy('id', 'desc')
+    return rows.map((b) => ({
+      id: b.id,
+      title: b.title,
+      imagePath: b.imagePath ?? '',
+      ctaUrl: b.ctaUrl ?? '',
+      sortOrder: b.sortOrder,
+      isActive: Boolean(b.isActive),
+    }))
   }
 
   async listInquiries(status?: string) {

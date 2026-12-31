@@ -14,6 +14,13 @@ export interface HeroBannerDto {
   ctaUrl: string | null
 }
 
+export interface FullJpgBannerDto {
+  id: number
+  title: string
+  imagePath: string
+  ctaUrl: string | null
+}
+
 export interface VarietyPillDto {
   id: number
   name: string

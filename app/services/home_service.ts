@@ -1,13 +1,52 @@
 import { createHash } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import Banner from '#models/banner'
+import Setting from '#models/setting'
 import Koi from '#models/koi'
 import Variety from '#models/variety'
 import Champion from '#models/champion'
 import ProductService from '#services/product_service'
 import ReadyChampionService, { ensureReadyChampionsTable } from '#services/ready_champion_service'
 import { ensureClickCountColumns } from '#services/click_tracker_service'
-import type { ChampionDto, HeroBannerDto, KoiCardDto, VarietyPillDto } from '../dto/home_dto.js'
+import type {
+  ChampionDto,
+  FullJpgBannerDto,
+  HeroBannerDto,
+  KoiCardDto,
+  VarietyPillDto,
+} from '../dto/home_dto.js'
+
+let defaultFullJpgSeeded = false
+
+export async function ensureDefaultFullJpgBanner() {
+  if (defaultFullJpgSeeded) return
+  try {
+    const existingFlag = await Setting.findBy('key', 'hero_jpg_seeded')
+    if (existingFlag?.value === '1') {
+      defaultFullJpgSeeded = true
+      return
+    }
+    const existingCount = await Banner.query()
+      .where('placement', 'hero_jpg')
+      .count('* as total')
+      .first()
+    const total = Number(existingCount?.$extras?.total ?? 0)
+    if (total === 0) {
+      await Banner.create({
+        placement: 'hero_jpg',
+        title: 'Selamat Tahun Baru 2027',
+        imagePath: '/images/banners/tahun-baru-2027.jpg',
+        ctaUrl: '/available-koi',
+        isActive: true,
+        sortOrder: 1,
+      })
+    }
+    await Setting.updateOrCreate({ key: 'hero_jpg_seeded' }, { value: '1' })
+    defaultFullJpgSeeded = true
+  } catch {
+    // Ignore if settings/banners table not ready yet
+  }
+}
 
 function normalizeChampionBadges(raw: string | null | undefined): string | null {
   if (!raw) return null
@@ -92,12 +131,19 @@ export default class HomeService {
 
   async getHomeData(selectedVarietySlug?: string) {
     await ensureClickCountColumns()
-    const [heroRecord, varietiesRecords, championsRecords] = await Promise.all([
+    await ensureDefaultFullJpgBanner()
+    const [heroRecord, fullJpgRecords, varietiesRecords, championsRecords] = await Promise.all([
       Banner.query()
         .where('placement', 'hero')
         .where('is_active', true)
         .orderBy('sort_order', 'asc')
         .first(),
+      Banner.query()
+        .where('placement', 'hero_jpg')
+        .where('is_active', true)
+        .whereNotNull('image_path')
+        .orderBy('sort_order', 'asc')
+        .orderBy('id', 'desc'),
       Variety.query().where('is_active', true).orderBy('sort_order', 'asc'),
       Champion.query()
         .whereNull('deleted_at')
@@ -218,8 +264,18 @@ export default class HomeService {
       this.getLiveVersion(),
     ])
 
+    const fullJpgBanners: FullJpgBannerDto[] = fullJpgRecords
+      .filter((b) => Boolean(b.imagePath))
+      .map((b) => ({
+        id: b.id,
+        title: b.title,
+        imagePath: b.imagePath as string,
+        ctaUrl: b.ctaUrl ?? null,
+      }))
+
     return {
       hero,
+      fullJpgBanners,
       varieties,
       featuredKoi,
       featuredProducts,

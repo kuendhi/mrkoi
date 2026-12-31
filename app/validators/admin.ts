@@ -61,6 +61,15 @@ export const adminBannerValidator = vine.compile(
   })
 )
 
+export const adminFullJpgBannerValidator = vine.compile(
+  vine.object({
+    title: vine.string().trim().minLength(2).maxLength(180),
+    ctaUrl: vine.string().trim().maxLength(255).optional(),
+    sortOrder: vine.number().min(0).max(9999).optional(),
+    isActive: vine.boolean().optional(),
+  })
+)
+
 export const adminSettingsValidator = vine.compile(
   vine.object({
     whatsappNumber: vine.string().trim().minLength(8).maxLength(25),

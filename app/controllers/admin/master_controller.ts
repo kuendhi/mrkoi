@@ -14,6 +14,7 @@ import AuditService from '#services/audit_service'
 import {
   adminBannerValidator,
   adminChampionValidator,
+  adminFullJpgBannerValidator,
   adminSettingsValidator,
   adminVarietyValidator,
 } from '#validators/admin'
@@ -305,8 +306,11 @@ export default class MasterController {
 
   async banners({ inertia }: HttpContext) {
     const service = new AdminService()
-    const banner = await service.getHeroBanner()
-    return inertia.render('admin/banners', { banner })
+    const [banner, fullJpgBanners] = await Promise.all([
+      service.getHeroBanner(),
+      service.listFullJpgBanners(),
+    ])
+    return inertia.render('admin/banners', { banner, fullJpgBanners })
   }
 
   async updateBanner({ request, response, session }: HttpContext) {
@@ -358,6 +362,80 @@ export default class MasterController {
     await banner.save()
 
     session.flash('success', 'Banner hero berhasil diperbarui.')
+    return response.redirect().back()
+  }
+
+  async storeFullJpgBanner({ request, response, session }: HttpContext) {
+    const payload = await request.validateUsing(adminFullJpgBannerValidator)
+    const imageFile = request.file('image', {
+      size: '10mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    if (!imageFile || !imageFile.isValid) {
+      session.flash('error', 'Gambar banner JPG wajib diunggah (maks. 10 MB).')
+      return response.redirect().back()
+    }
+
+    const mediaService = new MediaService()
+    const saved = await mediaService.saveJpegBanner(imageFile)
+
+    await Banner.create({
+      placement: 'hero_jpg',
+      title: payload.title,
+      imagePath: saved.filePath,
+      ctaUrl: payload.ctaUrl || null,
+      sortOrder: payload.sortOrder ?? 1,
+      isActive: payload.isActive ?? true,
+    })
+
+    session.flash('success', 'Banner Full JPG berhasil ditambahkan.')
+    return response.redirect().back()
+  }
+
+  async updateFullJpgBanner({ params, request, response, session }: HttpContext) {
+    const banner = await Banner.query()
+      .where('id', params.id)
+      .where('placement', 'hero_jpg')
+      .firstOrFail()
+    const payload = await request.validateUsing(adminFullJpgBannerValidator)
+
+    const imageFile = request.file('image', {
+      size: '10mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp'],
+    })
+    if (imageFile && imageFile.isValid) {
+      const mediaService = new MediaService()
+      const saved = await mediaService.saveJpegBanner(imageFile)
+      if (banner.imagePath) {
+        await mediaService.deletePublicFile(banner.imagePath)
+      }
+      banner.imagePath = saved.filePath
+    }
+
+    banner.merge({
+      title: payload.title,
+      ctaUrl: payload.ctaUrl || null,
+      sortOrder: payload.sortOrder ?? banner.sortOrder,
+      isActive: payload.isActive ?? banner.isActive,
+    })
+    await banner.save()
+
+    session.flash('success', 'Banner Full JPG berhasil diperbarui.')
+    return response.redirect().back()
+  }
+
+  async destroyFullJpgBanner({ params, response, session }: HttpContext) {
+    const banner = await Banner.query()
+      .where('id', params.id)
+      .where('placement', 'hero_jpg')
+      .firstOrFail()
+    const mediaService = new MediaService()
+    if (banner.imagePath) {
+      await mediaService.deletePublicFile(banner.imagePath)
+    }
+    await banner.delete()
+
+    session.flash('success', 'Banner Full JPG berhasil dihapus.')
     return response.redirect().back()
   }
 
