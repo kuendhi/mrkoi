@@ -110,17 +110,20 @@ function FullJpgBannerRow({
     <form
       onSubmit={handleUpdate}
       style={{
-        display: 'grid',
-        gridTemplateColumns: 'minmax(180px, 240px) 1fr',
+        display: 'flex',
+        flexWrap: 'wrap',
         gap: 14,
         padding: 14,
         border: '1px solid #e2e8f0',
         borderRadius: 12,
         background: '#f8fafc',
-        alignItems: 'start',
+        alignItems: 'flex-start',
+        width: '100%',
+        boxSizing: 'border-box',
+        overflow: 'hidden',
       }}
     >
-      <div>
+      <div style={{ flex: '1 1 200px', maxWidth: 240, width: '100%', minWidth: 0 }}>
         <img
           src={item.imagePath}
           alt={item.title}
@@ -131,6 +134,7 @@ function FullJpgBannerRow({
             borderRadius: 8,
             border: '1px solid #cbd5e1',
             background: '#050203',
+            display: 'block',
           }}
         />
         <label
@@ -158,8 +162,11 @@ function FullJpgBannerRow({
 
       <div
         style={{
+          flex: '999 1 260px',
+          minWidth: 0,
+          width: '100%',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
           gap: 10,
         }}
       >
@@ -472,6 +479,7 @@ export default function AdminBanners({
 
   const inputStyle: React.CSSProperties = {
     width: '100%',
+    boxSizing: 'border-box',
     padding: '8px 10px',
     borderRadius: 8,
     border: '1px solid #d4d4d8',
@@ -945,13 +953,14 @@ export default function AdminBanners({
           onSubmit={handleCreateFullJpg}
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
             gap: 12,
             padding: 14,
             borderRadius: 12,
             border: '1px dashed #cbd5e1',
             background: '#f8fafc',
             marginBottom: 18,
+            boxSizing: 'border-box',
           }}
         >
           <div>
